@@ -11,7 +11,7 @@ require (
 	github.com/ELY-Open-Source/CrychicUI v0.0.0-20261110123803-1c55e6a884bb
 	github.com/egoist/mygo v0.10.0
 	github.com/goplus/gogen v1.26.6
-	github.com/goplus/ixgo v1.2.7
+	github.com/goplus/ixgo v1.2.9
 	github.com/yuin/goldmark v1.8.7
 	golang.org/x/image v0.48.0
 )
@@ -22,8 +22,8 @@ require (
 	github.com/ebitengine/purego v0.11.1 // indirect
 	github.com/go-text/typesetting v0.3.5 // indirect
 	github.com/goplus/mod v0.22.1 // indirect
-	github.com/goplus/reflectx v1.8.3 // indirect
-	github.com/goplus/xgo v1.7.6-0.20261116010951-f428a90c7942 // indirect
+	github.com/goplus/reflectx v1.8.4 // indirect
+	github.com/goplus/xgo v1.8.0 // indirect
 	github.com/klauspost/compress v1.18.6 // indirect
 	github.com/qiniu/x v1.19.3 // indirect
 	github.com/ulikunitz/xz v0.5.15 // indirect

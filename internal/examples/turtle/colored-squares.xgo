@@ -8,7 +8,7 @@ func squar() {
 colors := ["red", "orange", "green", "blue", "purple", "black"]
 
 for c <- colors {
-   penColor c
+   color c
    squar
    right 60
 }

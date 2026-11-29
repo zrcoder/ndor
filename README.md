@@ -14,7 +14,7 @@ It contains two drawing modules, both driven by code in [XGo](https://xgo.dev):
 
 ## gui
 
-A native GUI version built with [mygo](https://github.com/egoist/mygo), with one window per module. Switch between `ndor` and `turtle` from the **Window** menu.
+A native GUI version built with [mygo](https://github.com/egoist/mygo), with both modules in one window. Switch between `ndor` and `turtle` using the tabs.
 
 ## cli
 

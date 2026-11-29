@@ -13,7 +13,7 @@ func koch(size float64, depth int) {
     }
 }
 
-penColor "royalblue"
+color "royalblue"
 for range 3 {
     koch 27, 3
     right 120

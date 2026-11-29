@@ -1,7 +1,7 @@
 func branch(size, ratio, angle float64, iterations int) {
-    penColor "black"
+    color "black"
     // Branch length also sets line width; thinner branches draw thinner strokes.
-    penWidth size
+    width size
     pen "down"
     step size
     pen "up"

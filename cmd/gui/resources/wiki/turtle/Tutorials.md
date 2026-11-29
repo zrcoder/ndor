@@ -3,8 +3,8 @@
 重复四次：前进一步，右转 90 度。
 
 ```c
-penColor "lightgreen"
-penWidth 3
+color "lightgreen"
+width 3
 for range 4 {
     step 10
     right 90
@@ -16,7 +16,7 @@ for range 4 {
 每次前进后右转 144 度，五次后恰好回到起点。
 
 ```c
-penColor "orange"
+color "orange"
 for range 5 {
     step 10
     right 144
@@ -51,7 +51,7 @@ func squar() {
 colors := ["red", "green", "blue"]
 
 for c <- colors {
-    penColor c
+    color c
     squar
     right 30
 }
