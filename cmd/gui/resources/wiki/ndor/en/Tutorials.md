@@ -75,7 +75,7 @@ stroke
 You can also draw arcs on ellipses. Similar to arcs, specify ellipse parameters first, then angles:
 
 ```c
-earc 0, 0, 40, 15, 0, 150
+ellipseArc 0, 0, 40, 15, 0, 150
 stroke
 ```
 
@@ -106,13 +106,14 @@ stroke
 
 ## Text
 
-You can draw simple text like coordinates. Only supports letters, numbers and common symbols - no Chinese characters.
+You can draw simple text like coordinates; Chinese is supported too. With the Sketch switch on, text uses a handwriting font stack (Chinese falls back to Kaiti).
 
-Specify the start (left end of the baseline) and text content:
+Write the text content first, then the start (left end of the baseline). The optional fourth argument sets the size for that one call; the default is 13 and each `text` call is independent:
 
 ```c
 color "black"
-text 0, 0, "Hello!"
+text "Hello!", 0, 0
+text "你好 ndor", 0, 40, 24
 ```
 
 ## Clipping
@@ -141,7 +142,7 @@ The example below deliberately rotates only 5 times: six 60° steps make a full 
 
 ```c
 color "steelblue"
-linew 2
+lineWidth 2
 
 for i <- :5 {
     push

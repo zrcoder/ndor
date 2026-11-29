@@ -23,7 +23,7 @@ func TestRunLoop(t *testing.T) {
 
 func TestRunCommandStyle(t *testing.T) {
 	api.CmdQueue = nil
-	code := `color "red"
+	code := `penColor "red"
 step 10
 right 90
 step -5

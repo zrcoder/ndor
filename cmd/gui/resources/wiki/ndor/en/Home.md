@@ -8,7 +8,7 @@ We draw in a 2D coordinate system.
 
 `ndor` uses the [XGo](https://xgo.dev) programming language. Write code in the editor on the right, then click the run button at the bottom right (or press `Ctrl+R`). The help button at the bottom left (or `Ctrl+H`) opens the docs and examples.
 
-Commands such as `circle` and `rectangle` only add shapes to the current path; nothing is painted until you call `fill`, `stroke` or `clip`. `fill` and `stroke` clear the path afterwards unless you pass `preserve`.
+Commands such as `circle` and `rectangle` only add shapes to the current path; nothing is painted until you call `fill`, `stroke` or `clip`. `fill` and `stroke` clear the path afterwards unless you pass `Preserve`.
 
 ## Hello World
 

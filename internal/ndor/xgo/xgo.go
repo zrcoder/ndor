@@ -22,19 +22,6 @@ const preCodes = `
 		_ = math.Pi
 		_ rand.Source
 	)
-
-	const preserve = Preserve
-
-	var (
-		color   = Color
-		dash    = Dash
-		fill    = Fill
-		stroke  = Stroke
-		clip    = Clip
-		pop     = Pop
-		push    = Push
-		clear   = Clear
-	)
 `
 
 // Run interprets code on top of the ndor prelude.

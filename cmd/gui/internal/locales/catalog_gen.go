@@ -213,3 +213,13 @@ func Saved() string { return In(i18n.Locale()).Saved() }
 func (msgs Messages) Saved() string {
 	return Catalog.Format(msgs.locale, "saved", nil)
 }
+
+// Sketch says "Sketch"
+// in the language the app shows.
+func Sketch() string { return In(i18n.Locale()).Sketch() }
+
+// Sketch says "Sketch"
+// in the language of msgs.
+func (msgs Messages) Sketch() string {
+	return Catalog.Format(msgs.locale, "sketch", nil)
+}

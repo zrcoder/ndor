@@ -43,9 +43,13 @@ type state struct {
 	textColor   ui.Color
 	dashes      []float64
 	lineWidth   float64
+	handdrawn   bool
 }
 
-const textFontFamily = "system-ui, sans-serif"
+const (
+	textFontFamily  = "system-ui, sans-serif"
+	defaultTextSize = 13
+)
 
 // pathCmd is one SVG path command, kept as data so a drawing can be replayed
 // with mygo's painter and exported as SVG.
@@ -202,13 +206,14 @@ func (clipOp) draw(p *ui.Painter, tf renderXform) {}
 func (clipOp) svg(b *strings.Builder) {}
 
 type textOp struct {
-	text     string
-	x, y     float64
-	color    ui.Color
-	size     float32
-	angle    float64
-	layout   *ui.TextLayout
-	baseline float32
+	text       string
+	x, y       float64
+	color      ui.Color
+	size       float32
+	angle      float64
+	layout     *ui.TextLayout
+	baseline   float32
+	fontFamily string
 }
 
 func (o textOp) draw(p *ui.Painter, tf renderXform) {
@@ -231,12 +236,11 @@ func (o textOp) svg(b *strings.Builder) {
 	layout := o.layout.Lines()
 	i := 0
 	for line := range strings.SplitSeq(o.text, "\n") {
-		fmt.Fprintf(b, `<text x="%s"`, num(float32(o.x)))
 		y := o.y
 		if i < len(layout) {
 			y = o.y - float64(o.baseline) + float64(layout[i].Baseline)
 		}
-		fmt.Fprintf(b, `" y="%s" font-family="%s" font-size="%s" xml:space="preserve"`, num(float32(y)), textFontFamily, num(o.size))
+		fmt.Fprintf(b, `<text x="%s" y="%s" font-family="%s" font-size="%s" xml:space="preserve"`, num(float32(o.x)), num(float32(y)), o.fontFamily, num(o.size))
 		svgPaint(b, "fill", o.color)
 		if o.angle != 0 {
 			fmt.Fprintf(b, ` transform="rotate(%s %s %s)"`, num(float32(o.angle*180/math.Pi)), num(float32(o.x)), num(float32(o.y)))
@@ -396,6 +400,7 @@ type Context struct {
 	textColor   ui.Color
 	dashes      []float64
 	lineWidth   float64
+	handdrawn   bool
 	stack       []state
 
 	path       path
@@ -426,6 +431,13 @@ func (b *box) add(x, y float32) {
 func (b *box) addRect(r ui.Rect) {
 	b.add(r.X, r.Y)
 	b.add(r.X+r.W, r.Y+r.H)
+}
+
+func (b box) expanded(pad float32) box {
+	if !b.ok {
+		return box{}
+	}
+	return box{x0: b.x0 - pad, y0: b.y0 - pad, x1: b.x1 + pad, y1: b.y1 + pad, ok: true}
 }
 
 // addCurve widens b to the bezier through the x,y pairs, sampled because
@@ -623,21 +635,45 @@ func (c *Context) SetLineWidth(width float64) {
 	c.lineWidth = width
 }
 
-func (c *Context) DrawString(s string, x, y float64) {
+// SetHanddrawn turns the hand-drawn style on for later drawing and text.
+func (c *Context) SetHanddrawn(on bool) {
+	c.handdrawn = on
+}
+
+// paintedPath returns the path to paint and the extra room its wobble needs.
+func (c *Context) paintedPath() (path, float32) {
+	if !c.handdrawn {
+		return c.path, 0
+	}
+	w := float32(c.lineWidth)
+	return handDrawn(c.path, len(c.ops), w), sketchAmplitude(w)
+}
+
+func (c *Context) DrawString(s string, x, y float64, textSize ...float64) {
 	tx, ty := c.matrix.transformPoint(x, y)
 	angle := math.Atan2(c.matrix.YX, c.matrix.XX)
 	scale := math.Hypot(c.matrix.XX, c.matrix.YX)
-	size := float32(13 * scale)
-	if size < 1 {
-		size = 13
+	base := float64(defaultTextSize)
+	if len(textSize) > 0 && textSize[0] > 0 {
+		base = float64(textSize[0])
 	}
-	layout := ui.ShapeText(s, ui.Font{Family: textFontFamily, Size: size}, 0)
+	size := float32(base * scale)
+	if size < 1 {
+		size = float32(base)
+	}
+	fontFamily, svgFamily := textFontFamily, textFontFamily
+	if c.handdrawn {
+		registerDrawFont()
+		fontFamily, svgFamily = drawFontFamily, svgDrawFontFamily
+	}
+	font := ui.Font{Family: fontFamily, Size: size}
+	layout := ui.ShapeText(s, font, 0)
 	lines := layout.Lines()
 	baseline := float32(0)
 	if len(lines) > 0 {
 		baseline = lines[0].Baseline
 	}
-	op := textOp{text: s, x: tx, y: ty, color: c.textColor, size: size, angle: angle, layout: layout, baseline: baseline}
+	op := textOp{text: s, x: tx, y: ty, color: c.textColor, size: size, angle: angle, layout: layout, baseline: baseline, fontFamily: svgFamily}
 	c.ops = append(c.ops, op)
 	// Text is painted under the active clip; its ink must be clipped too,
 	// or an offscreen label enlarges the content box for no drawn pixels.
@@ -674,10 +710,11 @@ func (c *Context) Fill() {
 }
 
 func (c *Context) FillPreserve() {
-	if r, ok := c.pathRect(0); ok {
+	p, pad := c.paintedPath()
+	if r, ok := c.pathRect(pad); ok {
 		c.ink.addRect(r)
 	}
-	c.ops = append(c.ops, fillOp{path: c.path, color: c.fillColor})
+	c.ops = append(c.ops, fillOp{path: p, color: c.fillColor})
 }
 
 func (c *Context) Stroke() {
@@ -690,11 +727,12 @@ func (c *Context) StrokePreserve() {
 	for i, v := range c.dashes {
 		dashes[i] = float32(v)
 	}
-	if r, ok := c.pathRect(float32(c.lineWidth / 2)); ok {
+	p, pad := c.paintedPath()
+	if r, ok := c.pathRect(float32(c.lineWidth/2) + pad); ok {
 		c.ink.addRect(r)
 	}
 	c.ops = append(c.ops, strokeOp{
-		path:   c.path,
+		path:   p,
 		color:  c.strokeColor,
 		width:  float32(c.lineWidth),
 		dashes: dashes,
@@ -702,13 +740,14 @@ func (c *Context) StrokePreserve() {
 }
 
 func (c *Context) Clip() {
-	c.ops = append(c.ops, clipOp{path: c.path, id: len(c.ops)})
-	if c.pathBox.ok {
+	p, pad := c.paintedPath()
+	c.ops = append(c.ops, clipOp{path: p, id: len(c.ops)})
+	if b := c.pathBox.expanded(pad); b.ok {
 		if c.clipBox.ok {
-			c.clipBox.x0, c.clipBox.y0 = max(c.clipBox.x0, c.pathBox.x0), max(c.clipBox.y0, c.pathBox.y0)
-			c.clipBox.x1, c.clipBox.y1 = min(c.clipBox.x1, c.pathBox.x1), min(c.clipBox.y1, c.pathBox.y1)
+			c.clipBox.x0, c.clipBox.y0 = max(c.clipBox.x0, b.x0), max(c.clipBox.y0, b.y0)
+			c.clipBox.x1, c.clipBox.y1 = min(c.clipBox.x1, b.x1), min(c.clipBox.y1, b.y1)
 		} else {
-			c.clipBox = c.pathBox
+			c.clipBox = b
 		}
 	}
 	c.clearPath()
@@ -727,6 +766,7 @@ func (c *Context) Push() {
 		textColor:   c.textColor,
 		dashes:      c.dashes,
 		lineWidth:   c.lineWidth,
+		handdrawn:   c.handdrawn,
 	})
 }
 
@@ -742,6 +782,7 @@ func (c *Context) Pop() {
 	c.textColor = s.textColor
 	c.dashes = s.dashes
 	c.lineWidth = s.lineWidth
+	c.handdrawn = s.handdrawn
 }
 
 func (c *Context) Translate(x, y float64) {

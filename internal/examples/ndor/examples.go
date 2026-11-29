@@ -17,7 +17,6 @@ var (
 	Default Examples
 
 	DefaultNames = []string{
-		"hello world",
 		"bezier",
 		"clip",
 		"crisp",
@@ -28,7 +27,6 @@ var (
 		"lines",
 		"open fill",
 		"rainbow",
-		"rotate",
 		"spiral",
 		"star",
 	}

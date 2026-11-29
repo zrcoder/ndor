@@ -17,5 +17,6 @@
   "save_image": "保存图片",
   "svg_image": "SVG 图片",
   "save_failed": "保存失败",
-  "saved": "已保存"
+  "saved": "已保存",
+  "sketch": "手绘"
 }

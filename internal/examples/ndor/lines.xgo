@@ -16,7 +16,7 @@ for i <- :100 {
     a := 255 * (rand.float64*0.5 + 0.5)
     w := rand.float64*4 + 1
     color r, g, b, a
-    linew w
+    lineWidth w
     from x1, y1
     to x2, y2
     stroke

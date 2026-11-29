@@ -22,17 +22,6 @@ var (
 	_ = math.Pi
 	_ rand.Source
 )
-
-var (
-	step = Step
-	left = Left
-	right = Right
-	color = PenColor
-	width = PenWidth
-	clear = Clear
-	home = Home
-	pen = Pen
-)
 `
 
 // Run interprets code; turtle commands collect in the api CmdQueue.

@@ -6,7 +6,7 @@ import (
 )
 
 func TestColorAlpha(t *testing.T) {
-	p, lineErr := Compile("color 255, 0, 0, 128\n")
+	p, lineErr := Compile("penColor 255, 0, 0, 128\n")
 	if lineErr != nil {
 		t.Fatal(lineErr)
 	}
@@ -17,7 +17,7 @@ func TestColorAlpha(t *testing.T) {
 		t.Fatalf("pen color = %v, want %v", p.state.penColor, want)
 	}
 
-	p, lineErr = Compile("color \"red\"\n")
+	p, lineErr = Compile("penColor \"red\"\n")
 	if lineErr != nil {
 		t.Fatal(lineErr)
 	}

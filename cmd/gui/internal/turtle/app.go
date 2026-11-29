@@ -46,8 +46,8 @@ func New(fsys fs.FS) *App {
 		prog:   turtlelib.New(),
 	}
 	a.ws = comp.NewWorkspace(fsys, comp.WorkspaceConfig{
-		Code: `color "lightgreen"
-width 3
+		Code: `penColor "lightgreen"
+penWidth 3
 for range 4 {
     step 10
     right 90

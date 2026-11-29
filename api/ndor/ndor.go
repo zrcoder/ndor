@@ -51,12 +51,12 @@ func Dash(args ...float64) {
 	ndor.GlobalCtx.SetDash(args...)
 }
 
-func Linew(width float64) {
+func LineWidth(width float64) {
 	ndor.GlobalCtx.SetLineWidth(width)
 }
 
-func Text(x, y float64, s string) {
-	ndor.GlobalCtx.DrawString(s, x, y)
+func Text(s string, x, y float64, textSize ...float64) {
+	ndor.GlobalCtx.DrawString(s, x, y, textSize...)
 }
 
 func Arc(x, y, r, angle1, angle2 float64) {
@@ -65,7 +65,7 @@ func Arc(x, y, r, angle1, angle2 float64) {
 	ndor.GlobalCtx.DrawArc(x, y, r, angle1, angle2)
 }
 
-func Earc(x, y, rx, ry, angle1, angle2 float64) {
+func EllipseArc(x, y, rx, ry, angle1, angle2 float64) {
 	angle1 = ndor.Radians(angle1)
 	angle2 = ndor.Radians(angle2)
 	ndor.GlobalCtx.DrawEllipticalArc(x, y, rx, ry, angle1, angle2)

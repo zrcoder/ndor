@@ -3,8 +3,8 @@
 Move forward then turn right 90 degrees, four times.
 
 ```c
-color "lightgreen"
-width 3
+penColor "lightgreen"
+penWidth 3
 for range 4 {
     step 10
     right 90
@@ -16,7 +16,7 @@ for range 4 {
 Move forward and turn right 144 degrees, five times; the turtle ends exactly back at the start.
 
 ```c
-color "orange"
+penColor "orange"
 for range 5 {
     step 10
     right 144
@@ -51,7 +51,7 @@ func squar() {
 colors := ["red", "green", "blue"]
 
 for c <- colors {
-    color c
+    penColor c
     squar
     right 30
 }

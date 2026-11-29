@@ -4,8 +4,8 @@ scale 40, 40
 from -10, 0
 bezier -8, -8, 8, 8, 10, 0
 color "orange"
-linew 8
-fill preserve
+lineWidth 8
+fill Preserve
 dash 1, 10
 color "lightblue"
 stroke

@@ -11,10 +11,10 @@ for j <- :10 {
 }
 
 color "orange"
-fill preserve
+fill Preserve
 color "green"
-linew 8
-stroke preserve
+lineWidth 8
+stroke Preserve
 color "red"
-linew 4
-stroke preserve
+lineWidth 4
+stroke Preserve

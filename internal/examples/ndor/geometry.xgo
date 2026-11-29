@@ -19,11 +19,11 @@ to -130, 190
 stroke
 
 color "black"
-text -260, 190, "c"
-text -130, 255, "r"
-text 180, 255, "n-1-c"
-text 255, 130, "r"
-text 255, -190, "m-1-c"
-text 120, -265, "n-1-r"
-text -195, -265, "c"
-text -275, -130, "m-1-r"
+text "c", -260, 190
+text "r", -130, 255
+text "n-1-c", 180, 255
+text "r", 255, 130
+text "m-1-c", 255, -190
+text "n-1-r", 120, -265
+text "c", -195, -265
+text "m-1-r", -275, -130

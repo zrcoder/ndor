@@ -77,7 +77,7 @@ stroke
 也可以在椭圆上截取一段得到椭圆曲线。类似圆弧，先指定椭圆的参数，再指定弧的起止角度。
 
 ```c
-earc 0, 0, 40, 15, 0, 150
+ellipseArc 0, 0, 40, 15, 0, 150
 stroke
 ```
 
@@ -108,13 +108,14 @@ stroke
 
 ## 文字
 
-支持在图中写简单的文字，如坐标长度等，仅支持字母和数字及常见符号，不支持汉字。
+支持在图中写简单的文字，如坐标长度等，也支持中文。开启手绘开关时，文字会使用手写字体栈（中文走楷体）。
 
-需要指定文字起点（基线左端）的位置和文字内容，如
+先写文字内容，再写文字起点（基线左端）的坐标；可选的第四个参数指定本次文字的字号，默认是 13，多次 `text` 的字号互相独立：
 
 ```c
 color "black"
-text 0, 0, "Hello!"
+text "Hello!", 0, 0
+text "你好 ndor", 0, 40, 24
 ```
 
 ## 裁剪
@@ -143,7 +144,7 @@ fill
 
 ```c
 color "steelblue"
-linew 2
+lineWidth 2
 
 for i <- :5 {
     push
@@ -153,7 +154,7 @@ for i <- :5 {
     pop
 }
 
-// pop 之后坐标系已恢复：非正方形的矩形方向明显，容易看出它没有跟着旋转
+// pop restores the coordinate system; a non-square rectangle shows any leftover rotation
 color "orange"
 rectangle -8, -25, 16, 50
 fill

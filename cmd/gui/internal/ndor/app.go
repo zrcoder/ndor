@@ -5,6 +5,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/ELY-Open-Source/CrychicUI/choice"
 	"github.com/ELY-Open-Source/CrychicUI/feedback"
 	"github.com/ELY-Open-Source/CrychicUI/icon"
 	"github.com/ELY-Open-Source/CrychicUI/sound"
@@ -23,6 +24,7 @@ type App struct {
 	resultSVGData []byte
 	paintUntil    time.Time
 	painting      bool
+	handdrawn     bool
 	paintImg      *ui.Bitmap
 	codeImg       *ui.Bitmap
 	notice        comp.Notice
@@ -67,13 +69,20 @@ func (a *App) canvas(c *ui.Context) {
 		c.After(time.Until(a.paintUntil))
 	}
 	ui.Themed(c, ui.LightTheme()).WidthPercent(50).Fill().Children(func() {
+		ui.Row(c).Fill().Height(40).Children(func() {
+			ui.Spacer(c)
+			if !painting && a.result != nil {
+				comp.IconButton(c, comp.IconButtonOption{Icon: icon.Must("download"), OnClick: a.saveImage})
+			}
+			toggle := choice.Toggle(c, locales.In(c.Locale()).Sketch(), &a.handdrawn).Margin(0, 18)
+			if toggle.Changed() {
+				ndorlib.SetHanddrawn(a.handdrawn)
+				a.runCode(c)
+			}
+		})
 		if painting || a.result == nil {
 			return
 		}
-		ui.Row(c).Fill().Height(40).Children(func() {
-			ui.Spacer(c)
-			comp.IconButton(c, comp.IconButtonOption{Icon: icon.Must("download"), OnClick: a.saveImage})
-		})
 		ui.Box(c).Grow(1).FillWidth().DrawOver(func(p *ui.Painter, r ui.Rect) {
 			r.X, r.W = r.X+10, max(r.W-20, 0)
 			a.result.Render(p, r)

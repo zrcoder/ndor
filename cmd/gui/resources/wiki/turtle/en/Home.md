@@ -9,7 +9,7 @@ The origin is at the center of the canvas, the `y` axis points up, and the turtl
 ## Hello Turtle
 
 ```c
-color "red"
+penColor "red"
 step 5
 right 90
 step 5

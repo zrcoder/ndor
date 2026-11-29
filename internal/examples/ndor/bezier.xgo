@@ -9,9 +9,9 @@ func points(ps []Point) {
         circle p.x, p.y, 0.5
     }
     color "white"
-    fill preserve
+    fill Preserve
     color "black"
-    linew 4
+    lineWidth 4
     stroke
 }
 
@@ -24,7 +24,7 @@ func connect(ps []Point) {
         to p.x, p.y
     }
     color "#FF2D00"
-    linew 8
+    lineWidth 8
     stroke
 }
 
@@ -37,8 +37,8 @@ func bezierPoints(ps []Point) {
         ps = ps[2:]
     }
     color "#3E606F"
-    linew 16
-    fill preserve
+    lineWidth 16
+    fill Preserve
     color "black"
     stroke
 }

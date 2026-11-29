@@ -23,7 +23,7 @@ func col(x int) {
     to f, half
 }
 
-linew 1
+lineWidth 1
 
 for x <- first:half:minor {
     col x

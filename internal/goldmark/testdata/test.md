@@ -12,9 +12,9 @@ func points(ps []Point) {
         circle p.x, p.y, 0.5
     }
     color "white"
-    fill preserve
+    fill Preserve
     color "black"
-    linew 4
+    lineWidth 4
     stroke
 }
 
@@ -27,7 +27,7 @@ func connect(ps []Point) {
         to p.x, p.y
     }
     color "#FF2D00"
-    linew 8
+    lineWidth 8
     stroke
 }
 
@@ -40,8 +40,8 @@ func bezierPoints(ps []Point) {
         ps = ps[2:]
     }
     color "#3E606F"
-    linew 16
-    fill preserve
+    lineWidth 16
+    fill Preserve
     color "black"
     stroke
 }
@@ -94,7 +94,7 @@ func col(x int) {
     to f, half
 }
 
-linew 1
+lineWidth 1
 
 for x <- first:half:minor {
     col x
@@ -123,8 +123,8 @@ scale 40, 40
 from -10, 0
 bezier -8, -8, 8, 8, 10, 0
 color "orange"
-linew 8
-fill preserve
+lineWidth 8
+fill Preserve
 dash 1, 10
 color "lightblue"
 stroke
@@ -176,22 +176,14 @@ to -130, 190
 stroke
 
 color "black"
-text -260, 190, "c"
-text -130, 255, "r"
-text 180, 255, "n-1-c"
-text 255, 130, "r"
-text 255, -190, "m-1-c"
-text 120, -265, "n-1-r"
-text -195, -265, "c"
-text -275, -130, "m-1-r"
-```
-
-## hello world
-
-```ndor
-color "lightgreen"
-circle 0, 0, 300
-fill
+text "c", -260, 190
+text "r", -130, 255
+text "n-1-c", 180, 255
+text "r", 255, 130
+text "m-1-c", 255, -190
+text "n-1-r", 120, -265
+text "c", -195, -265
+text "m-1-r", -275, -130
 ```
 
 ## line width
@@ -205,7 +197,7 @@ for i <- 100:901:20 {
     x := float64(i) - 500
     from x+50, 500
     to x-50, -500
-    linew w
+    lineWidth w
     stroke
     w += 0.1
 }
@@ -230,7 +222,7 @@ for i <- :100 {
     a := 255 * (rand.float64*0.5 + 0.5)
     w := rand.float64*4 + 1
     color r, g, b, a
-    linew w
+    lineWidth w
     from x1, y1
     to x2, y2
     stroke
@@ -251,13 +243,13 @@ for j <- :10 {
 }
 
 color "orange"
-fill preserve
+fill Preserve
 color "green"
-linew 8
-stroke preserve
+lineWidth 8
+stroke Preserve
 color "red"
-linew 4
-stroke preserve
+lineWidth 4
+stroke Preserve
 ```
 
 ## rainbow
@@ -285,25 +277,6 @@ for c <- colors {
     fill
     r -= 50
 }
-```
-
-## rotate
-
-```ndor
-color "steelblue"
-linew 2
-
-for i <- :5 {
-    push
-    rotate 0, 0, float64(i)*60
-    rectangle 40, -10, 160, 20
-    stroke
-    pop
-}
-
-color "orange"
-rectangle -8, -25, 16, 50
-fill
 ```
 
 ## spiral
@@ -358,8 +331,8 @@ for i <- :n + 1 {
     }
 }
 color 0, 127, 0
-fill preserve
+fill Preserve
 color 0, 127, 0, 130
-linew 16
+lineWidth 16
 stroke
 ```

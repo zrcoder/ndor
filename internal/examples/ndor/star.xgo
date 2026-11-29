@@ -28,7 +28,7 @@ for i <- :n + 1 {
     }
 }
 color 0, 127, 0
-fill preserve
+fill Preserve
 color 0, 127, 0, 130
-linew 16
+lineWidth 16
 stroke

@@ -12,6 +12,8 @@ var (
 	GlobalCtx *Context
 	GlobalErr *xgoerr.LineError
 
+	handdrawnStyle bool
+
 	ErrEmptyInput = &xgoerr.LineError{
 		Number: -1,
 		Msg:    "empty input",
@@ -21,4 +23,8 @@ var (
 func Init() {
 	GlobalErr = nil
 	GlobalCtx = NewContext()
+	GlobalCtx.SetHanddrawn(handdrawnStyle)
 }
+
+// SetHanddrawn turns the hand-drawn style on or off for later compilations.
+func SetHanddrawn(on bool) { handdrawnStyle = on }

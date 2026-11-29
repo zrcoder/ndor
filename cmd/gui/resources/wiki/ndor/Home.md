@@ -8,18 +8,18 @@
 
 `ndor` 使用 [XGo](https://xgo.dev) 编程语言。在右侧编辑区写代码，点击右下角的运行按钮（或按 `Ctrl+R`）执行；左下角的帮助按钮（或按 `Ctrl+H`）打开帮助与示例。
 
-`circle`、`rectangle` 等命令只是把图形加入当前路径，要用 `fill`、`stroke` 或 `clip` 才会画出效果；`fill`/`stroke` 默认会清空路径，加参数 `preserve` 则保留。
+`circle`、`rectangle` 等命令只是把图形加入当前路径，要用 `fill`、`stroke` 或 `clip` 才会画出效果；`fill`/`stroke` 默认会清空路径，加参数 `Preserve` 则保留。
 
 ## Hello World
 
 ```c
-// 设定当前颜色为浅绿
+// Set current color to light green
 color "lightgreen"
 
-// 指定圆心和半径，把圆加入当前路径
+// Add a circle with center and radius to the current path
 circle 0, 0, 300
 
-// 用当前颜色填充当前路径
+// Fill the current path with the current color
 fill
 ```
 

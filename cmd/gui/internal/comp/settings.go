@@ -68,7 +68,7 @@ func (s *Settings) View(c *ui.Context) {
 				}, &s.themeIdx)
 			})
 
-			// Language — mixed: icon for System, text for En/文.
+			// Language mixes an icon for System with short text labels.
 			ui.Column(c).Gap(t.Space(1)).Children(func() {
 				typography.Label(c, m.Language(), typography.LabelOptions{})
 				mixedSegments(c, m.Language(), []choice.SegmentItem{

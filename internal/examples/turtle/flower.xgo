@@ -11,7 +11,7 @@ func petal() {
     left 90
 }
 
-color "deeppink"
+penColor "deeppink"
 for range 10 {
     petal
     right 36
