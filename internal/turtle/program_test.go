@@ -2,6 +2,7 @@ package turtle
 
 import (
 	"math"
+	"strings"
 	"testing"
 )
 
@@ -52,5 +53,27 @@ func TestCompileSubSteps(t *testing.T) {
 	}
 	if len(p.ops) != 25 || p.ops[0].val != -4 {
 		t.Fatalf("negative sub-steps = %+v, want 25 steps of -4px", p.ops[:min(len(p.ops), 3)])
+	}
+}
+
+func TestSVG(t *testing.T) {
+	p, lineErr := Compile("color 255, 0, 0, 128\nwidth 3\nstep 10\nright 90\nstep 10\n")
+	if lineErr != nil {
+		t.Fatal(lineErr)
+	}
+	for !p.Done() {
+		p.Advance()
+	}
+	svg := string(p.SVG())
+	for _, want := range []string{`<polyline`, `stroke="#ff0000"`, `stroke-width="3"`, `stroke-opacity="0.5019608"`} {
+		if !strings.Contains(svg, want) {
+			t.Fatalf("SVG missing %q: %s", want, svg)
+		}
+	}
+	if strings.Contains(svg, `<rect`) {
+		t.Fatalf("SVG has a background rect: %s", svg)
+	}
+	if again := string(p.SVG()); again != svg {
+		t.Fatal("SVG is not stable")
 	}
 }

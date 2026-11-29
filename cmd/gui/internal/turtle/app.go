@@ -5,6 +5,7 @@ import (
 	"math/rand/v2"
 	"time"
 
+	"github.com/ELY-Open-Source/CrychicUI/icon"
 	"github.com/ELY-Open-Source/CrychicUI/sound"
 	"github.com/egoist/mygo/ui"
 
@@ -31,12 +32,14 @@ var stepNotes = [15]float64{
 }
 
 type App struct {
-	ws        *comp.Workspace
-	prog      *turtlelib.Program
-	gopher    []*ui.Bitmap // walk frames; frame 0 is the idle pose
-	animStart time.Time
-	stepTimer time.Time
-	steps     int
+	ws            *comp.Workspace
+	prog          *turtlelib.Program
+	resultSVGData []byte
+	gopher        []*ui.Bitmap // walk frames; frame 0 is the idle pose
+	animStart     time.Time
+	stepTimer     time.Time
+	steps         int
+	notice        comp.Notice
 }
 
 // New builds a turtle app.
@@ -64,6 +67,7 @@ for range 4 {
 
 func (a *App) View(c *ui.Context) {
 	a.ws.View(c)
+	a.notice.View(c)
 }
 
 // runXGoCode compiles the editor's xgo code and starts playback.
@@ -71,6 +75,7 @@ func (a *App) runXGoCode(c *ui.Context) {
 	prog, err := turtlelib.Compile(a.ws.Editor.Buffer.String())
 	if err != nil {
 		a.prog = turtlelib.New()
+		a.resultSVGData = nil
 		a.ws.MakeError(err.Number, err.Msg)
 		c.Invalidate()
 		return
@@ -78,19 +83,19 @@ func (a *App) runXGoCode(c *ui.Context) {
 	a.ws.ClearError()
 
 	a.prog = prog
+	a.resultSVGData = nil
 	if a.prog.Done() {
+		a.resultSVGData = a.prog.SVG()
 		sound.Play(sound.Success)
 	}
 	a.steps = 0
 	a.animStart = time.Now()
 	a.stepTimer = time.Now().Add(-stepDelay)
-	if !a.prog.Done() {
-		c.Invalidate()
-	}
+	c.Invalidate()
 }
 
 // tickStep applies one queued operation per frame.
-func (a *App) tickStep(p *ui.Painter) {
+func (a *App) tickStep(c *ui.Context, p *ui.Painter) {
 	if a.prog.Done() {
 		return
 	}
@@ -103,7 +108,9 @@ func (a *App) tickStep(p *ui.Painter) {
 	a.stepTimer = p.Now()
 
 	if a.prog.Done() {
+		a.resultSVGData = a.prog.SVG()
 		sound.Play(sound.Success)
+		c.Invalidate() // rebuild the view so the download button appears
 		return
 	}
 	a.steps++
@@ -114,13 +121,23 @@ func (a *App) tickStep(p *ui.Painter) {
 }
 
 func (a *App) canvas(c *ui.Context) {
-	ui.Box(c).WidthPercent(50).Fill().Background(ui.RGB(255, 255, 255)).DrawOver(func(p *ui.Painter, r ui.Rect) {
-		a.tickStep(p)
-		// Idle shows frame 0; playback cycles walk frames by time.
-		frame := 0
-		if !a.prog.Done() {
-			frame = int(p.Now().Sub(a.animStart)/gopherFrameDur) % len(a.gopher)
-		}
-		a.prog.Draw(p, r, a.gopher[frame])
+	ui.Themed(c, ui.LightTheme()).WidthPercent(50).Fill().Children(func() {
+		ui.Row(c).Fill().Height(40).Children(func() {
+			ui.Spacer(c)
+			if a.prog.Done() && a.resultSVGData != nil {
+				comp.IconButton(c, comp.IconButtonOption{Icon: icon.Must("download"), OnClick: a.saveImage})
+			}
+		})
+		ui.Box(c).Grow(1).FillWidth().Background(ui.RGB(255, 255, 255)).DrawOver(func(p *ui.Painter, r ui.Rect) {
+			a.tickStep(c, p)
+			// Idle shows frame 0; playback cycles walk frames by time.
+			frame := 0
+			if !a.prog.Done() {
+				frame = int(p.Now().Sub(a.animStart)/gopherFrameDur) % len(a.gopher)
+			}
+			a.prog.Draw(p, r, a.gopher[frame])
+		})
 	})
 }
+
+func (a *App) saveImage() { comp.SaveSVG("turtle.svg", a.resultSVGData, &a.notice) }
