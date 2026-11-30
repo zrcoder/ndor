@@ -107,7 +107,7 @@ func TestLevelBounds(t *testing.T) {
 	if want := (pt{-20, -10}); min != want {
 		t.Fatalf("min = %v, want %v", min, want)
 	}
-	if want := (pt{90, 90}); max != want {
+	if want := (pt{90, 40}); max != want {
 		t.Fatalf("max = %v, want %v", max, want)
 	}
 }

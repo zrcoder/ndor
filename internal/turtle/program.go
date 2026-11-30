@@ -19,7 +19,7 @@ const (
 	starHitRadius = 12
 	// obstacleW/H is the fixed tree size in user units; drawing and collision share it.
 	obstacleW = 5
-	obstacleH = 10
+	obstacleH = 5
 )
 
 // Point and Start use turtle user units: 1 = cell pixels, +Y up.
