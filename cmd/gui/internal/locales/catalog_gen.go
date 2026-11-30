@@ -283,3 +283,13 @@ func StatusIncomplete() string { return In(i18n.Locale()).StatusIncomplete() }
 func (msgs Messages) StatusIncomplete() string {
 	return Catalog.Format(msgs.locale, "status_incomplete", nil)
 }
+
+// JsonInvalid says "Invalid JSON"
+// in the language the app shows.
+func JsonInvalid() string { return In(i18n.Locale()).JsonInvalid() }
+
+// JsonInvalid says "Invalid JSON"
+// in the language of msgs.
+func (msgs Messages) JsonInvalid() string {
+	return Catalog.Format(msgs.locale, "json_invalid", nil)
+}

@@ -1,7 +1,7 @@
 package star
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"fmt"
 	"io/fs"
 	"strings"

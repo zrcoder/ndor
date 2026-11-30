@@ -24,5 +24,6 @@
   "solution": "Solution",
   "status_passed": "Passed!",
   "status_blocked": "Blocked by an obstacle.",
-  "status_incomplete": "Some stars are still dark."
+  "status_incomplete": "Some stars are still dark.",
+  "json_invalid": "Invalid JSON"
 }

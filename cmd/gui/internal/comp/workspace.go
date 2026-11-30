@@ -55,7 +55,7 @@ func NewWorkspace(fsys fs.FS, cfg WorkspaceConfig) *Workspace {
 		OnOpen:        cfg.OnHelp,
 	})
 
-	w.copyBtn = NewCopyButton(func(*ui.Context) string { return w.Editor.Buffer.String() })
+	w.copyBtn = NewCopyButton(func() string { return w.Editor.Buffer.String() })
 	w.settings = NewSettings()
 	return w
 }
@@ -138,7 +138,7 @@ func (w *Workspace) View(c *ui.Context) {
 			ui.Row(c).Fill().Height(36).Children(func() {
 				ui.Spacer(c)
 				w.copyBtn.View(c)
-				IconButton(c, IconButtonOption{Icon: icon.Must("settings"), OnClick: w.settings.Open})
+				w.settings.Button(c)
 			})
 			ui.Box(c.Key("code")).Fill().Children(func() {
 				elem := editor.View(c, w.Editor).Fill()

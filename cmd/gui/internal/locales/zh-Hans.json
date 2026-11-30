@@ -24,5 +24,6 @@
   "solution": "参考答案",
   "status_passed": "过关！",
   "status_blocked": "撞到障碍了。",
-  "status_incomplete": "还有星星没点亮。"
+  "status_incomplete": "还有星星没点亮。",
+  "json_invalid": "JSON 无效"
 }

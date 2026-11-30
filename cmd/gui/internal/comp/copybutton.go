@@ -10,12 +10,12 @@ import (
 
 // CopyButton copies code to the clipboard and shows a check mark briefly.
 type CopyButton struct {
-	getContent func(*ui.Context) string
+	getContent func() string
 	done       time.Time
 }
 
 // NewCopyButton creates a CopyButton.
-func NewCopyButton(getContent func(*ui.Context) string) *CopyButton {
+func NewCopyButton(getContent func() string) *CopyButton {
 	return &CopyButton{getContent: getContent}
 }
 
@@ -31,7 +31,7 @@ func (b *CopyButton) View(c *ui.Context) {
 		ShowSecond: copied,
 		OnClick: func() {
 			sound.Play(sound.Tap)
-			c.Services().WriteClipboard(b.getContent(c))
+			c.Services().WriteClipboard(b.getContent())
 			b.done = c.Now()
 			c.Invalidate()
 		},

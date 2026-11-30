@@ -20,25 +20,33 @@ var (
 )
 
 type Settings struct {
-	open     bool
-	soundOn  bool
-	themeIdx int
-	langIdx  int
+	open      bool
+	soundOn   bool
+	themeIdx  int
+	langIdx   int
+	langReady bool
 }
 
 func NewSettings() *Settings {
 	return &Settings{
 		soundOn:  sound.Enabled(),
 		themeIdx: slices.Index(themeVals, string(mygo.Theme.Source())),
-		langIdx:  slices.Index(langTags, mygo.App.ChosenLocale()),
 	}
 }
 
 func (s *Settings) Open() { s.open = true }
 
+func (s *Settings) Button(c *ui.Context) ui.Element {
+	return IconButton(c, IconButtonOption{Icon: icon.Must("settings"), OnClick: s.Open})
+}
+
 func (s *Settings) View(c *ui.Context) {
 	if !s.open {
 		return
+	}
+	if !s.langReady {
+		s.langIdx = max(slices.Index(langTags, mygo.App.ChosenLocale()), 0)
+		s.langReady = true
 	}
 	m, t := locales.In(c.Locale()), c.Theme()
 	theme0, lang0 := s.themeIdx, s.langIdx
