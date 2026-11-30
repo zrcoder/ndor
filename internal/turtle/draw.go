@@ -64,9 +64,6 @@ func (p *Program) Draw(painter *ui.Painter, r ui.Rect, gopher *ui.Bitmap) {
 
 	if p.level != nil {
 		drawObstacles(painter, p.level.Obstacles, cx, cy, scale)
-		for i, s := range p.level.Stars {
-			drawStar(painter, sx(pt{s.X * cell, s.Y * cell}), sy(pt{s.X * cell, s.Y * cell}), i < len(p.collected) && p.collected[i])
-		}
 	}
 
 	strokeSeg := func(s seg) {
@@ -87,13 +84,20 @@ func (p *Program) Draw(painter *ui.Painter, r ui.Rect, gopher *ui.Bitmap) {
 		strokeSeg(seg{pts: p.state.cur, color: p.state.penColor, width: p.state.penWidth})
 	}
 
+	// Stars go on top of the trail so the line never hides them.
+	if p.level != nil {
+		for i, s := range p.level.Stars {
+			drawStar(painter, sx(pt{s.X * cell, s.Y * cell}), sy(pt{s.X * cell, s.Y * cell}), i < len(p.collected) && p.collected[i])
+		}
+	}
+
 	pos := pt{p.state.x, p.state.y}
 	drawGopher(painter, gopher, sx(pos), sy(pos), p.state.angle)
 }
 
 // drawStar fills and outlines stars; collected stars use brighter colors.
 func drawStar(p *ui.Painter, x, y float32, collected bool) {
-	const radius = 9
+	const radius = gopherDrawSize * 0.6 // star tips stay visible around the gopher sprite
 	path := ui.Path{}
 	for k := range 10 {
 		r := float32(radius)
