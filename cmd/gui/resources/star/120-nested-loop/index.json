@@ -1,0 +1,45 @@
+{
+  "background": "#fff7e6",
+  "start": {
+    "x": -20,
+    "y": 0,
+    "angle": 90
+  },
+  "stars": [
+    {
+      "x": -20,
+      "y": 20
+    },
+    {
+      "x": -10,
+      "y": 30
+    },
+    {
+      "x": -10,
+      "y": 50
+    },
+    {
+      "x": 0,
+      "y": 60
+    }
+  ],
+  "obstacles": [],
+  "name": {
+    "en": "Rows and Columns",
+    "zh-Hans": "行与列"
+  },
+  "starter": "starter.xgo",
+  "solution": "solution.xgo",
+  "hint": {
+    "en": "Walk two rows of three steps.",
+    "zh-Hans": "走两行，每行三步。"
+  },
+  "cursor": {
+    "line": 2,
+    "col": 22
+  },
+  "limits": {
+    "steps": 8,
+    "lines": 8
+  }
+}

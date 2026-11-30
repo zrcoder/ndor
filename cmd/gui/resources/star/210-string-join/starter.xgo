@@ -1,0 +1,2 @@
+word := "g"
+step len(word)*10

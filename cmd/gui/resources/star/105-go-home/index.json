@@ -1,0 +1,38 @@
+{
+  "background": "#fff0f5",
+  "start": {
+    "x": -20,
+    "y": 0,
+    "angle": 90
+  },
+  "stars": [
+    {
+      "x": -20,
+      "y": 20
+    }
+  ],
+  "obstacles": [
+    {
+      "x": -40,
+      "y": 30
+    }
+  ],
+  "name": {
+    "en": "Return Home",
+    "zh-Hans": "回到起点"
+  },
+  "starter": "starter.xgo",
+  "solution": "solution.xgo",
+  "hint": {
+    "en": "Go right, then go home and walk up again.",
+    "zh-Hans": "先向右，再回家，然后向上走。"
+  },
+  "cursor": {
+    "line": 2,
+    "col": 8
+  },
+  "limits": {
+    "steps": 2,
+    "lines": 4
+  }
+}

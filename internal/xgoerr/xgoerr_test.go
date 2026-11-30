@@ -14,4 +14,7 @@ color "unkown"
 	if got := FindLine(code, "circle"); got != -1 {
 		t.Errorf("FindLine() = %v, want -1", got)
 	}
+	if got := FindLine("step\t1\n", "step"); got != 1 {
+		t.Errorf("FindLine() with tab = %v, want 1", got)
+	}
 }

@@ -1,0 +1,10 @@
+n := 2
+if n == 1 {
+	step 10
+} else if n == 2 {
+	step 20
+	right 90
+	step 10
+} else {
+	step 30
+}

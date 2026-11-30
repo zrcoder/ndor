@@ -1,0 +1,38 @@
+{
+  "background": "#f3efff",
+  "start": {
+    "x": -20,
+    "y": 0,
+    "angle": 90
+  },
+  "stars": [
+    {
+      "x": -20,
+      "y": 20
+    }
+  ],
+  "obstacles": [
+    {
+      "x": -40,
+      "y": -20
+    }
+  ],
+  "name": {
+    "en": "Which Way Is Up",
+    "zh-Hans": "哪边是上"
+  },
+  "starter": "starter.xgo",
+  "solution": "solution.xgo",
+  "hint": {
+    "en": "Make n positive so the first branch moves forward.",
+    "zh-Hans": "让 n 为正数，第一个分支就会前进。"
+  },
+  "cursor": {
+    "line": 1,
+    "col": 6
+  },
+  "limits": {
+    "steps": 1,
+    "lines": 6
+  }
+}

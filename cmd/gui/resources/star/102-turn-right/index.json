@@ -1,0 +1,42 @@
+{
+  "background": "#f0fff4",
+  "start": {
+    "x": -20,
+    "y": 0,
+    "angle": 90
+  },
+  "stars": [
+    {
+      "x": -20,
+      "y": 20
+    },
+    {
+      "x": 0,
+      "y": 20
+    }
+  ],
+  "obstacles": [
+    {
+      "x": -40,
+      "y": 30
+    }
+  ],
+  "name": {
+    "en": "Around the Corner",
+    "zh-Hans": "转过街角"
+  },
+  "starter": "starter.xgo",
+  "solution": "solution.xgo",
+  "hint": {
+    "en": "Go up, turn right, then go right.",
+    "zh-Hans": "先向上，再右转，然后向右走。"
+  },
+  "cursor": {
+    "line": 2,
+    "col": 9
+  },
+  "limits": {
+    "steps": 2,
+    "lines": 3
+  }
+}

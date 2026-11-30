@@ -1,0 +1,41 @@
+{
+  "background": "#eef6ff",
+  "start": {
+    "x": -20,
+    "y": 0,
+    "angle": 90
+  },
+  "stars": [
+    {
+      "x": -20,
+      "y": 13.2
+    },
+    {
+      "x": -20,
+      "y": 26.8
+    },
+    {
+      "x": -20,
+      "y": 40
+    }
+  ],
+  "obstacles": [],
+  "name": {
+    "en": "A Row of Numbers",
+    "zh-Hans": "一排数字"
+  },
+  "starter": "starter.xgo",
+  "solution": "solution.xgo",
+  "hint": {
+    "en": "Walk all three distances in the array.",
+    "zh-Hans": "把数组里的三个距离都走完。"
+  },
+  "cursor": {
+    "line": 1,
+    "col": 22
+  },
+  "limits": {
+    "steps": 3,
+    "lines": 4
+  }
+}

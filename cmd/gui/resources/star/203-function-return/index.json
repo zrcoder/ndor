@@ -1,0 +1,33 @@
+{
+  "background": "#f0fff4",
+  "start": {
+    "x": -20,
+    "y": 0,
+    "angle": 90
+  },
+  "stars": [
+    {
+      "x": -20,
+      "y": 30
+    }
+  ],
+  "obstacles": [],
+  "name": {
+    "en": "Better Distance",
+    "zh-Hans": "更好的距离"
+  },
+  "starter": "starter.xgo",
+  "solution": "solution.xgo",
+  "hint": {
+    "en": "Ask distance for three and walk its answer.",
+    "zh-Hans": "向 distance 要 3 的答案，再按答案走。"
+  },
+  "cursor": {
+    "line": 5,
+    "col": 15
+  },
+  "limits": {
+    "steps": 1,
+    "lines": 4
+  }
+}

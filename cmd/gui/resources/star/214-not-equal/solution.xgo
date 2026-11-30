@@ -1,0 +1,6 @@
+n := 2
+if n != 1 {
+	step 20
+} else {
+	step 10
+}

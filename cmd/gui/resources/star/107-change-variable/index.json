@@ -1,0 +1,37 @@
+{
+  "background": "#eef6ff",
+  "start": {
+    "x": -20,
+    "y": 0,
+    "angle": 90
+  },
+  "stars": [
+    {
+      "x": -20,
+      "y": 15.2
+    },
+    {
+      "x": -20,
+      "y": 30
+    }
+  ],
+  "obstacles": [],
+  "name": {
+    "en": "Change Your Mind",
+    "zh-Hans": "改变主意"
+  },
+  "starter": "starter.xgo",
+  "solution": "solution.xgo",
+  "hint": {
+    "en": "Walk ten, then change d and walk again.",
+    "zh-Hans": "先走十步，改掉 d 再走一次。"
+  },
+  "cursor": {
+    "line": 3,
+    "col": 5
+  },
+  "limits": {
+    "steps": 2,
+    "lines": 4
+  }
+}

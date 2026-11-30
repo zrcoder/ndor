@@ -1,0 +1,10 @@
+func up() {
+	step 20
+}
+
+func across() {
+	right 90
+	step 20
+}
+
+up()

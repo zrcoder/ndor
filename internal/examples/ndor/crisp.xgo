@@ -1,44 +1,44 @@
 // crisp
 
 const (
-    half  = 500
-    minor = 10
-    major = 100
+	half  = 500
+	minor = 10
+	major = 100
 )
 
 const (
-    first = -half + minor
-    top   = -half + major
+	first = -half + minor
+	top   = -half + major
 )
 
 func row(y int) {
-    f := float64(y)
-    from -half, f
-    to half, f
+	f := float64(y)
+	from -half, f
+	to half, f
 }
 
 func col(x int) {
-    f := float64(x)
-    from f, -half
-    to f, half
+	f := float64(x)
+	from f, -half
+	to f, half
 }
 
 lineWidth 1
 
-for x <- first:half:minor {
-    col x
+for x in first:half:minor {
+	col x
 }
-for y <- first:half:minor {
-    row y
+for y in first:half:minor {
+	row y
 }
 color 0, 0, 0, 55
 stroke
 
-for x <- top:half:major {
-    col x
+for x in top:half:major {
+	col x
 }
-for y <- top:half:major {
-    row y
+for y in top:half:major {
+	row y
 }
 
 color 0, 0, 0, 120

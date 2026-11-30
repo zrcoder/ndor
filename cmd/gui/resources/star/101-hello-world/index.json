@@ -1,0 +1,33 @@
+{
+  "background": "#eef6ff",
+  "start": {
+    "x": -20,
+    "y": 0,
+    "angle": 90
+  },
+  "stars": [
+    {
+      "x": -20,
+      "y": 20
+    }
+  ],
+  "obstacles": [],
+  "name": {
+    "en": "First Light",
+    "zh-Hans": "第一束星光"
+  },
+  "starter": "starter.xgo",
+  "solution": "solution.xgo",
+  "hint": {
+    "en": "Move forward twenty steps.",
+    "zh-Hans": "向前走二十步。"
+  },
+  "cursor": {
+    "line": 1,
+    "col": 6
+  },
+  "limits": {
+    "steps": 1,
+    "lines": 1
+  }
+}

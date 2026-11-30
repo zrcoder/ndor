@@ -1,0 +1,41 @@
+{
+  "background": "#f3efff",
+  "start": {
+    "x": -20,
+    "y": 0,
+    "angle": 90
+  },
+  "stars": [
+    {
+      "x": -20,
+      "y": 10
+    },
+    {
+      "x": -20,
+      "y": 20
+    },
+    {
+      "x": -20,
+      "y": 30
+    }
+  ],
+  "obstacles": [],
+  "name": {
+    "en": "Three Little Steps",
+    "zh-Hans": "三小步"
+  },
+  "starter": "starter.xgo",
+  "solution": "solution.xgo",
+  "hint": {
+    "en": "Walk three times around the loop.",
+    "zh-Hans": "让循环走三次。"
+  },
+  "cursor": {
+    "line": 1,
+    "col": 17
+  },
+  "limits": {
+    "steps": 3,
+    "lines": 3
+  }
+}

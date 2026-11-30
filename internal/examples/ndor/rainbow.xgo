@@ -4,21 +4,21 @@ color "white"
 clear
 
 colors := [
-    "red",
-    "orange",
-    "yellow",
-    "green",
-    "blue",
-    "violet",
-    "indigo",
-    "white",
+	"red",
+	"orange",
+	"yellow",
+	"green",
+	"blue",
+	"violet",
+	"indigo",
+	"white",
 ]
 
 r := 400.0
 
-for c <- colors {
-    color c
-    arc 0, 0, r, 0, 180
-    fill
-    r -= 50
+for c in colors {
+	color c
+	arc 0, 0, r, 0, 180
+	fill
+	r -= 50
 }

@@ -15,7 +15,8 @@ func init() {
 		Name: "turtle",
 		Path: "github.com/zrcoder/ndor/api/turtle",
 		Deps: map[string]string{
-			"github.com/zrcoder/ndor/internal/parse": "parse",
+			"github.com/zrcoder/ndor/internal/parse":  "parse",
+			"github.com/zrcoder/ndor/internal/xgoerr": "xgoerr",
 		},
 		Interfaces: map[string]reflect.Type{},
 		NamedTypes: map[string]reflect.Type{},

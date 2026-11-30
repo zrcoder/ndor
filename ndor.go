@@ -25,9 +25,9 @@ func Compile(code string) (*Drawing, *xgoerr.LineError) {
 	if err := xgo.Run(code); err != nil {
 		return nil, err
 	}
-	if ndor.GlobalErr != nil {
-		ndor.GlobalErr.Number = xgoerr.FindLine(code, ndor.GlobalErr.Flag)
-		return nil, ndor.GlobalErr
+	if err := xgoerr.TakeGlobalErr(); err != nil {
+		err.Number = xgoerr.FindLine(code, err.Flag)
+		return nil, err
 	}
 	return ndor.GlobalCtx.Drawing, nil
 }

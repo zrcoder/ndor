@@ -18,20 +18,22 @@ type WorkspaceConfig struct {
 	DocModule    string
 	Canvas       func(c *ui.Context)
 	OnRun        func(c *ui.Context)
+	OnHelp       func()
 }
 
 // Workspace lays out the canvas, code editor, help dialog and floating buttons.
 type Workspace struct {
-	Editor   *editor.State
-	cfg      WorkspaceConfig
-	help     *Help
-	settings *Settings
-	copyBtn  *CopyButton
-	helpImg  *ui.Bitmap
-	runImg   *ui.Bitmap
-	errLine  int
-	errMsg   string
-	errVer   uint64
+	Editor      *editor.State
+	cfg         WorkspaceConfig
+	help        *Help
+	settings    *Settings
+	copyBtn     *CopyButton
+	helpImg     *ui.Bitmap
+	runImg      *ui.Bitmap
+	errLine     int
+	errMsg      string
+	errVer      uint64
+	focusEditor bool
 }
 
 // NewWorkspace creates a workspace.
@@ -50,12 +52,16 @@ func NewWorkspace(fsys fs.FS, cfg WorkspaceConfig) *Workspace {
 		Examples:      cfg.Examples,
 		OnPickExample: w.Editor.Buffer.Set,
 		LoadDoc:       assets.DocLoader(fsys, cfg.DocModule),
+		OnOpen:        cfg.OnHelp,
 	})
 
 	w.copyBtn = NewCopyButton(func(*ui.Context) string { return w.Editor.Buffer.String() })
 	w.settings = NewSettings()
 	return w
 }
+
+// FocusEditor focuses the code editor in the next frame.
+func (w *Workspace) FocusEditor() { w.focusEditor = true }
 
 // MakeError marks line, from 1, and shows msg above it.
 func (w *Workspace) MakeError(line int, msg string) {
@@ -135,7 +141,11 @@ func (w *Workspace) View(c *ui.Context) {
 				IconButton(c, IconButtonOption{Icon: icon.Must("settings"), OnClick: w.settings.Open})
 			})
 			ui.Box(c.Key("code")).Fill().Children(func() {
-				editor.View(c, w.Editor).Fill()
+				elem := editor.View(c, w.Editor).Fill()
+				if w.focusEditor {
+					elem.Focus()
+					w.focusEditor = false
+				}
 				w.viewError(c)
 			})
 		})

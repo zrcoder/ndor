@@ -3,7 +3,10 @@
 
 package turtle
 
-import "github.com/zrcoder/ndor/internal/parse"
+import (
+	"github.com/zrcoder/ndor/internal/parse"
+	"github.com/zrcoder/ndor/internal/xgoerr"
+)
 
 // cmd is one micro-operation produced by the user's xgo code.
 type cmd struct {
@@ -20,8 +23,15 @@ func push(kind string, val float64) {
 }
 
 // Step moves the turtle d steps (user units, 1 = 1 grid cell);
-// a negative d moves it backward.
-func Step(d float64) { push("step", d) }
+// a negative d moves it backward. d may be an int or a float.
+func Step(d any) {
+	v, ok := parse.Float(d)
+	if !ok {
+		xgoerr.SetGlobalErr(&xgoerr.LineError{Flag: "step", Msg: "step expects a number"})
+		return
+	}
+	push("step", v)
+}
 
 // Left turns the turtle left by d degrees.
 func Left(d float64) { push("turn", d) }
@@ -34,6 +44,7 @@ func Right(d float64) { push("turn", -d) }
 func Color(args ...any) {
 	c, ok := parse.Color(args...)
 	if !ok {
+		xgoerr.SetGlobalErr(&xgoerr.LineError{Flag: "color", Msg: "invalid color"})
 		return
 	}
 	CmdQueue = append(CmdQueue, cmd{Kind: "setColor", Color: [4]uint8{c.R, c.G, c.B, c.A}})

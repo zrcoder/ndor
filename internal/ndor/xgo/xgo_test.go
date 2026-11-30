@@ -73,8 +73,8 @@ func TestExamples(t *testing.T) {
 			t.Errorf("%s: %v", name, err)
 			continue
 		}
-		if ndor.GlobalErr != nil {
-			t.Errorf("%s: %v", name, ndor.GlobalErr)
+		if err := xgoerr.TakeGlobalErr(); err != nil {
+			t.Errorf("%s: %v", name, err)
 		}
 		if b := ndor.GlobalCtx.Bounds(); b.W <= 0 || b.H <= 0 {
 			t.Errorf("%s: empty drawing", name)

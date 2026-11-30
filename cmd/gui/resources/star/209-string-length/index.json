@@ -1,0 +1,33 @@
+{
+  "background": "#fff7e6",
+  "start": {
+    "x": -20,
+    "y": 0,
+    "angle": 90
+  },
+  "stars": [
+    {
+      "x": -20,
+      "y": 40
+    }
+  ],
+  "obstacles": [],
+  "name": {
+    "en": "Word Length",
+    "zh-Hans": "单词有多长"
+  },
+  "starter": "starter.xgo",
+  "solution": "solution.xgo",
+  "hint": {
+    "en": "Walk ten steps for every letter in star.",
+    "zh-Hans": "star 有几个字母，就走几个十步。"
+  },
+  "cursor": {
+    "line": 1,
+    "col": 11
+  },
+  "limits": {
+    "steps": 1,
+    "lines": 2
+  }
+}

@@ -18,6 +18,7 @@ type HelpConfig struct {
 	Examples      map[string]string
 	OnPickExample func(code string)
 	LoadDoc       func(locale string, tab int) string
+	OnOpen        func()
 }
 
 // Help owns the help dialog, docs viewer and examples overlay state.
@@ -35,8 +36,12 @@ func NewHelp(cfg HelpConfig) *Help {
 	return &Help{cfg: cfg}
 }
 
-// Open shows the help dialog.
+// Open shows the help dialog, or the app's own help when it has one.
 func (h *Help) Open() {
+	if h.cfg.OnOpen != nil {
+		h.cfg.OnOpen()
+		return
+	}
 	h.showDialog = true
 }
 

@@ -1,0 +1,6 @@
+n := 1
+if n > 0 {
+	step 20
+} else {
+	step -20
+}

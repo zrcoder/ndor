@@ -54,6 +54,16 @@ func (msgs Messages) Close() string {
 	return Catalog.Format(msgs.locale, "close", nil)
 }
 
+// Next says "Next level"
+// in the language the app shows.
+func Next() string { return In(i18n.Locale()).Next() }
+
+// Next says "Next level"
+// in the language of msgs.
+func (msgs Messages) Next() string {
+	return Catalog.Format(msgs.locale, "next", nil)
+}
+
 // Sound says "Sound"
 // in the language the app shows.
 func Sound() string { return In(i18n.Locale()).Sound() }
@@ -222,4 +232,54 @@ func Sketch() string { return In(i18n.Locale()).Sketch() }
 // in the language of msgs.
 func (msgs Messages) Sketch() string {
 	return Catalog.Format(msgs.locale, "sketch", nil)
+}
+
+// Hint says "Hint"
+// in the language the app shows.
+func Hint() string { return In(i18n.Locale()).Hint() }
+
+// Hint says "Hint"
+// in the language of msgs.
+func (msgs Messages) Hint() string {
+	return Catalog.Format(msgs.locale, "hint", nil)
+}
+
+// Solution says "Solution"
+// in the language the app shows.
+func Solution() string { return In(i18n.Locale()).Solution() }
+
+// Solution says "Solution"
+// in the language of msgs.
+func (msgs Messages) Solution() string {
+	return Catalog.Format(msgs.locale, "solution", nil)
+}
+
+// StatusPassed says "Passed!"
+// in the language the app shows.
+func StatusPassed() string { return In(i18n.Locale()).StatusPassed() }
+
+// StatusPassed says "Passed!"
+// in the language of msgs.
+func (msgs Messages) StatusPassed() string {
+	return Catalog.Format(msgs.locale, "status_passed", nil)
+}
+
+// StatusBlocked says "Blocked by an obstacle."
+// in the language the app shows.
+func StatusBlocked() string { return In(i18n.Locale()).StatusBlocked() }
+
+// StatusBlocked says "Blocked by an obstacle."
+// in the language of msgs.
+func (msgs Messages) StatusBlocked() string {
+	return Catalog.Format(msgs.locale, "status_blocked", nil)
+}
+
+// StatusIncomplete says "Some stars are still dark."
+// in the language the app shows.
+func StatusIncomplete() string { return In(i18n.Locale()).StatusIncomplete() }
+
+// StatusIncomplete says "Some stars are still dark."
+// in the language of msgs.
+func (msgs Messages) StatusIncomplete() string {
+	return Catalog.Format(msgs.locale, "status_incomplete", nil)
 }

@@ -9,6 +9,7 @@ import (
 	"github.com/ELY-Open-Source/CrychicUI/sound"
 	"github.com/egoist/mygo/ui"
 	ndorlib "github.com/zrcoder/ndor"
+
 	"github.com/zrcoder/ndor/cmd/gui/internal/assets"
 	"github.com/zrcoder/ndor/cmd/gui/internal/comp"
 	"github.com/zrcoder/ndor/cmd/gui/internal/locales"

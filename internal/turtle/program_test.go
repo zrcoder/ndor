@@ -30,6 +30,27 @@ func TestColorAlpha(t *testing.T) {
 	}
 }
 
+func TestCompileInvalidArgs(t *testing.T) {
+	cases := []struct {
+		code string
+		line int
+		msg  string
+	}{
+		{"step \"a\"\n", 1, "step expects a number"},
+		{"step \"3\"\n", 1, "step expects a number"},
+		{"color \"nope\"\n", 1, "invalid color"},
+	}
+	for _, tc := range cases {
+		_, lineErr := Compile(tc.code)
+		if lineErr == nil {
+			t.Fatalf("%q: expected an error", tc.code)
+		}
+		if lineErr.Number != tc.line || lineErr.Msg != tc.msg {
+			t.Fatalf("%q: error = %v, want line %d %q", tc.code, lineErr, tc.line, tc.msg)
+		}
+	}
+}
+
 func TestCompileSubSteps(t *testing.T) {
 	p, lineErr := Compile("step 1000000\n")
 	if lineErr != nil {
@@ -53,6 +74,103 @@ func TestCompileSubSteps(t *testing.T) {
 	}
 	if len(p.ops) != 25 || p.ops[0].val != -4 {
 		t.Fatalf("negative sub-steps = %+v, want 25 steps of -4px", p.ops[:min(len(p.ops), 3)])
+	}
+}
+
+func TestCompileLevelStartAndHome(t *testing.T) {
+	level := Level{
+		Start: Start{X: -2, Y: 1, Angle: 0},
+		Stars: []Point{{-2, 1}},
+	}
+	p, lineErr := CompileLevel("step 1\nhome\n", level)
+	if lineErr != nil {
+		t.Fatal(lineErr)
+	}
+	for !p.Done() {
+		p.Advance()
+	}
+	if p.state.x != -20 || p.state.y != 10 || p.state.angle != 0 {
+		t.Fatalf("home = (%v, %v) @ %v, want start (-20, 10) @ 0", p.state.x, p.state.y, p.state.angle)
+	}
+	if !p.AllCollected() {
+		t.Fatal("home did not collect the star at the start")
+	}
+}
+
+func TestLevelBounds(t *testing.T) {
+	level := Level{
+		Start:     Start{X: -2, Y: 0},
+		Stars:     []Point{{-2, 2}, {2, 2}},
+		Obstacles: []Obstacle{{X: 4, Y: -1}},
+	}
+	min, max := levelBounds(level)
+	if want := (pt{-20, -10}); min != want {
+		t.Fatalf("min = %v, want %v", min, want)
+	}
+	if want := (pt{90, 90}); max != want {
+		t.Fatalf("max = %v, want %v", max, want)
+	}
+}
+
+func TestCompileLevelCollectAndStop(t *testing.T) {
+	level := Level{
+		Start: Start{X: -2, Y: 0, Angle: 90},
+		Stars: []Point{{-2, 2}, {2, 2}},
+	}
+	p, lineErr := CompileLevel("step 2\nright 90\nstep 4\n", level)
+	if lineErr != nil {
+		t.Fatal(lineErr)
+	}
+	var collects int
+	for _, o := range p.ops {
+		if o.kind == "collect" {
+			collects++
+		}
+	}
+	if collects != 2 {
+		t.Fatalf("collect events = %d, want 2", collects)
+	}
+	for !p.Done() {
+		p.Advance()
+	}
+	if !p.AllCollected() || p.Stopped() {
+		t.Fatalf("collected = %v, stopped = %v", p.Collected(), p.Stopped())
+	}
+
+	level.Start = Start{X: 0, Y: 0, Angle: 90}
+	level.Stars = nil
+	level.Obstacles = []Obstacle{{X: -1, Y: 2}}
+	p, lineErr = CompileLevel("step 4\nstep 4\n", level)
+	if lineErr != nil {
+		t.Fatal(lineErr)
+	}
+	var hasStop bool
+	for _, o := range p.ops {
+		if o.kind == "stop" {
+			hasStop = true
+		}
+	}
+	if !hasStop || p.ops[len(p.ops)-1].kind != "stop" {
+		t.Fatalf("stop not inserted at the end: %+v", p.ops)
+	}
+	for !p.Done() {
+		p.Advance()
+	}
+	if !p.Stopped() || p.state.y > 20 {
+		t.Fatalf("stopped = %v, y = %v, want true and y <= 20", p.Stopped(), p.state.y)
+	}
+}
+
+func TestCompileUnaffected(t *testing.T) {
+	p, lineErr := Compile("step 3\n")
+	if lineErr != nil {
+		t.Fatal(lineErr)
+	}
+	if len(p.ops) != 8 || p.steps != 1 || p.lines != 1 {
+		t.Fatalf("basic compile = %d ops, %d steps, %d lines", len(p.ops), p.steps, p.lines)
+	}
+	if p.AllCollected() || p.Stopped() || p.Collected() != nil {
+		t.Fatal("basic compile should have no level events")
 	}
 }
 

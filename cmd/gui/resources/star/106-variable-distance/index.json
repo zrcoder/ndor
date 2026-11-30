@@ -1,0 +1,33 @@
+{
+  "background": "#effcff",
+  "start": {
+    "x": -20,
+    "y": 0,
+    "angle": 90
+  },
+  "stars": [
+    {
+      "x": -20,
+      "y": 20
+    }
+  ],
+  "obstacles": [],
+  "name": {
+    "en": "A Handy Box",
+    "zh-Hans": "顺手的盒子"
+  },
+  "starter": "starter.xgo",
+  "solution": "solution.xgo",
+  "hint": {
+    "en": "Put twenty in d and walk that far.",
+    "zh-Hans": "把 20 放进 d，再按 d 走。"
+  },
+  "cursor": {
+    "line": 1,
+    "col": 6
+  },
+  "limits": {
+    "steps": 1,
+    "lines": 2
+  }
+}

@@ -1,0 +1,2 @@
+word := "sun"
+step len(word)*10

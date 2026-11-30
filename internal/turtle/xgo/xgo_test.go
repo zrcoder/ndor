@@ -52,6 +52,22 @@ func TestStepSign(t *testing.T) {
 	}
 }
 
+func TestStepAcceptsInt(t *testing.T) {
+	api.CmdQueue = nil
+	if err := Run("n := 2\nstep n * 10\nstep 5\nstep 2.5"); err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	want := []float64{20, 5, 2.5}
+	if len(api.CmdQueue) != len(want) {
+		t.Fatalf("got %d commands, want %d: %+v", len(api.CmdQueue), len(want), api.CmdQueue)
+	}
+	for i, v := range want {
+		if c := api.CmdQueue[i]; c.Kind != "step" || c.Val != v {
+			t.Fatalf("step %d = %+v, want step %v", i, c, v)
+		}
+	}
+}
+
 func TestRunErrorLine(t *testing.T) {
 	err := Run("step 5\ncc")
 	if err == nil || err.Error() != "Line 2: undefined: cc" {

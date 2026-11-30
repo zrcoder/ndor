@@ -23,7 +23,7 @@ func Color(args ...any) (icolor.RGBA, bool) {
 	case 3, 4:
 		values := [4]float64{0, 0, 0, 0xff}
 		for i, arg := range args {
-			f, ok := toFloat(arg)
+			f, ok := Float(arg)
 			if !ok {
 				return icolor.RGBA{}, false
 			}
@@ -55,11 +55,9 @@ func hexColor(s string) (icolor.RGBA, bool) {
 	return icolor.RGBA{}, false
 }
 
-func toFloat(param any) (float64, bool) {
+// Float converts an xgo numeric argument to float64.
+func Float(param any) (float64, bool) {
 	switch v := param.(type) {
-	case string:
-		f, err := strconv.ParseFloat(v, 64)
-		return f, err == nil
 	case int:
 		return float64(v), true
 	case uint:

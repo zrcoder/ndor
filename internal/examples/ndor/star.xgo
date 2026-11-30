@@ -1,31 +1,31 @@
 // star
 
 type point struct {
-    x, y float64
+	x, y float64
 }
 
 func genPoints(n int, x, y, r float64) []point {
-    result := make([]point, n)
-    for i, _ <- result {
-        angle := float64(i)*2*math.Pi/float64(n) - math.Pi/2
-        result[i] = point{
-            x: x + r*math.Cos(angle),
-            y: y - r*math.Sin(angle),
-        }
-    }
-    return result
+	result := make([]point, n)
+	for i, _ in result {
+		angle := float64(i)*2*math.Pi/float64(n) - math.Pi/2
+		result[i] = point{
+			x: x + r*math.Cos(angle),
+			y: y - r*math.Sin(angle),
+		}
+	}
+	return result
 }
 
 n := 5
 points := genPoints(n, 0, 0, 400)
-for i <- :n + 1 {
-    index := (i * 2) % n
-    p := points[index]
-    if i == 0 {
-        from p.x, p.y
-    } else {
-        to p.x, p.y
-    }
+for i in :n + 1 {
+	index := (i * 2) % n
+	p := points[index]
+	if i == 0 {
+		from p.x, p.y
+	} else {
+		to p.x, p.y
+	}
 }
 color 0, 127, 0
 fill Preserve

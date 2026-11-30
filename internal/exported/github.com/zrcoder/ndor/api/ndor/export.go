@@ -16,7 +16,8 @@ func init() {
 		Name: "ndor",
 		Path: "github.com/zrcoder/ndor/api/ndor",
 		Deps: map[string]string{
-			"github.com/zrcoder/ndor/internal/ndor": "ndor",
+			"github.com/zrcoder/ndor/internal/ndor":   "ndor",
+			"github.com/zrcoder/ndor/internal/xgoerr": "xgoerr",
 		},
 		Interfaces: map[string]reflect.Type{},
 		NamedTypes: map[string]reflect.Type{},

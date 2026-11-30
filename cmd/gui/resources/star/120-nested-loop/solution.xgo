@@ -1,0 +1,8 @@
+for row := 0; row < 2; row++ {
+	for col := 0; col < 3; col++ {
+		step 10
+	}
+	right 90
+	step 10
+	left 90
+}

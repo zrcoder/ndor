@@ -1,0 +1,6 @@
+ok := false
+if ok {
+	step 20
+}
+right 90
+step 20

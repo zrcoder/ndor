@@ -1,0 +1,4 @@
+for i := 0; i < 4; i++ {
+	step 20
+	right 90
+}

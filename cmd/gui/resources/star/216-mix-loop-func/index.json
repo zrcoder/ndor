@@ -1,0 +1,41 @@
+{
+  "background": "#f3efff",
+  "start": {
+    "x": -20,
+    "y": 0,
+    "angle": 90
+  },
+  "stars": [
+    {
+      "x": -20,
+      "y": 20
+    },
+    {
+      "x": 0,
+      "y": 20
+    },
+    {
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "obstacles": [],
+  "name": {
+    "en": "Turning Helper",
+    "zh-Hans": "会转弯的帮手"
+  },
+  "starter": "starter.xgo",
+  "solution": "solution.xgo",
+  "hint": {
+    "en": "Let the helper turn and repeat it three times.",
+    "zh-Hans": "让帮手转弯，并重复三次。"
+  },
+  "cursor": {
+    "line": 6,
+    "col": 17
+  },
+  "limits": {
+    "steps": 3,
+    "lines": 7
+  }
+}

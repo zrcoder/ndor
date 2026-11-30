@@ -10,7 +10,6 @@ const (
 
 var (
 	GlobalCtx *Context
-	GlobalErr *xgoerr.LineError
 
 	handdrawnStyle bool
 
@@ -21,7 +20,7 @@ var (
 )
 
 func Init() {
-	GlobalErr = nil
+	xgoerr.TakeGlobalErr()
 	GlobalCtx = NewContext()
 	GlobalCtx.SetHanddrawn(handdrawnStyle)
 }

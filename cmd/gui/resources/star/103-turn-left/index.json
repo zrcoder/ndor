@@ -1,0 +1,42 @@
+{
+  "background": "#fff7e6",
+  "start": {
+    "x": -20,
+    "y": 0,
+    "angle": 90
+  },
+  "stars": [
+    {
+      "x": -20,
+      "y": 20
+    },
+    {
+      "x": -40,
+      "y": 20
+    }
+  ],
+  "obstacles": [
+    {
+      "x": 20,
+      "y": 30
+    }
+  ],
+  "name": {
+    "en": "The Other Way",
+    "zh-Hans": "另一个方向"
+  },
+  "starter": "starter.xgo",
+  "solution": "solution.xgo",
+  "hint": {
+    "en": "Go up, turn left, then go left.",
+    "zh-Hans": "先向上，再左转，然后向左走。"
+  },
+  "cursor": {
+    "line": 2,
+    "col": 8
+  },
+  "limits": {
+    "steps": 2,
+    "lines": 3
+  }
+}

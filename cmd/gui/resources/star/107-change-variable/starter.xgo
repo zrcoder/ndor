@@ -1,0 +1,4 @@
+d := 10
+step d
+d = 10
+step d

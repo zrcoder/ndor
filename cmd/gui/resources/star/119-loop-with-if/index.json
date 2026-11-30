@@ -1,0 +1,46 @@
+{
+  "background": "#f0fff4",
+  "start": {
+    "x": -20,
+    "y": 0,
+    "angle": 90
+  },
+  "stars": [
+    {
+      "x": -20,
+      "y": 16.8
+    },
+    {
+      "x": -6.8,
+      "y": 20
+    },
+    {
+      "x": 10,
+      "y": 20
+    }
+  ],
+  "obstacles": [
+    {
+      "x": 20,
+      "y": 30
+    }
+  ],
+  "name": {
+    "en": "Turn in the Middle",
+    "zh-Hans": "中途转弯"
+  },
+  "starter": "starter.xgo",
+  "solution": "solution.xgo",
+  "hint": {
+    "en": "Turn right when i is exactly two.",
+    "zh-Hans": "当 i 正好等于 2 时右转。"
+  },
+  "cursor": {
+    "line": 2,
+    "col": 10
+  },
+  "limits": {
+    "steps": 5,
+    "lines": 6
+  }
+}

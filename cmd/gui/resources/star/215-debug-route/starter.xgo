@@ -1,0 +1,6 @@
+for i := 0; i < 4; i++ {
+	if i == 2 {
+		right 90
+	}
+	step 10
+}

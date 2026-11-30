@@ -1,0 +1,42 @@
+{
+  "background": "#fff7e6",
+  "start": {
+    "x": -20,
+    "y": 0,
+    "angle": 90
+  },
+  "stars": [
+    {
+      "x": -20,
+      "y": 20
+    },
+    {
+      "x": 0,
+      "y": 20
+    }
+  ],
+  "obstacles": [
+    {
+      "x": -40,
+      "y": 30
+    }
+  ],
+  "name": {
+    "en": "Teamwork",
+    "zh-Hans": "搭档合作"
+  },
+  "starter": "starter.xgo",
+  "solution": "solution.xgo",
+  "hint": {
+    "en": "Call both helpers to finish the corner.",
+    "zh-Hans": "两个帮手都调用，才能拐过弯。"
+  },
+  "cursor": {
+    "line": 10,
+    "col": 5
+  },
+  "limits": {
+    "steps": 2,
+    "lines": 9
+  }
+}

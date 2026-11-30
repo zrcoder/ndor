@@ -1,0 +1,38 @@
+{
+  "background": "#f3efff",
+  "start": {
+    "x": -20,
+    "y": 0,
+    "angle": 90
+  },
+  "stars": [
+    {
+      "x": -20,
+      "y": 30
+    }
+  ],
+  "obstacles": [
+    {
+      "x": 20,
+      "y": 30
+    }
+  ],
+  "name": {
+    "en": "Build a Word",
+    "zh-Hans": "拼出一个词"
+  },
+  "starter": "starter.xgo",
+  "solution": "solution.xgo",
+  "hint": {
+    "en": "Join two pieces and walk their length.",
+    "zh-Hans": "把两段文字拼起来，再按长度走。"
+  },
+  "cursor": {
+    "line": 1,
+    "col": 11
+  },
+  "limits": {
+    "steps": 1,
+    "lines": 2
+  }
+}

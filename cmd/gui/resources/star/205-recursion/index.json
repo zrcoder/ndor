@@ -1,0 +1,41 @@
+{
+  "background": "#f3efff",
+  "start": {
+    "x": -20,
+    "y": 0,
+    "angle": 90
+  },
+  "stars": [
+    {
+      "x": -20,
+      "y": 10
+    },
+    {
+      "x": -20,
+      "y": 20
+    },
+    {
+      "x": -20,
+      "y": 30
+    }
+  ],
+  "obstacles": [],
+  "name": {
+    "en": "Echo Walk",
+    "zh-Hans": "回声走路"
+  },
+  "starter": "starter.xgo",
+  "solution": "solution.xgo",
+  "hint": {
+    "en": "Let the helper call itself three times.",
+    "zh-Hans": "让小帮手自己调用三次。"
+  },
+  "cursor": {
+    "line": 8,
+    "col": 6
+  },
+  "limits": {
+    "steps": 3,
+    "lines": 7
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "background": "#fff7e6",
+  "start": {
+    "x": -20,
+    "y": 0,
+    "angle": 90
+  },
+  "stars": [
+    {
+      "x": -20,
+      "y": 20
+    },
+    {
+      "x": 0,
+      "y": 20
+    }
+  ],
+  "obstacles": [],
+  "name": {
+    "en": "Switch On",
+    "zh-Hans": "打开开关"
+  },
+  "starter": "starter.xgo",
+  "solution": "solution.xgo",
+  "hint": {
+    "en": "Turn the flag on so both stars light up.",
+    "zh-Hans": "把开关打开，两颗星星都会亮。"
+  },
+  "cursor": {
+    "line": 1,
+    "col": 7
+  },
+  "limits": {
+    "steps": 2,
+    "lines": 6
+  }
+}

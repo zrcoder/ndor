@@ -1,0 +1,9 @@
+for i := 0; i < 5; i++ {
+	if i%2 == 1 {
+		step 10
+	} else {
+		right 90
+		step 10
+		left 90
+	}
+}

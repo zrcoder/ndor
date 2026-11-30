@@ -1,20 +1,47 @@
 package turtle
 
-import "github.com/egoist/mygo/ui"
+import (
+	"math"
+	"strconv"
 
-// Draw renders the grid, trail and the gopher sprite centered in r.
+	"github.com/egoist/mygo/ui"
+)
+
+// Draw renders the background, grid, level items, trail and the gopher in r.
 func (p *Program) Draw(painter *ui.Painter, r ui.Rect, gopher *ui.Bitmap) {
-	cx, cy := r.X+r.W/2, r.Y+r.H/2
+	// Screen center shows the middle of the level, scaled to fit after 10x growth.
+	scale := float32(1)
+	if p.level != nil {
+		const margin = 24
+		scale = min(r.W/(p.viewMax.X-p.viewMin.X+2*margin), r.H/(p.viewMax.Y-p.viewMin.Y+2*margin), 1)
+	}
+	centerX, centerY := (p.viewMin.X+p.viewMax.X)/2*scale, (p.viewMin.Y+p.viewMax.Y)/2*scale
+	cx, cy := r.X+r.W/2-centerX, r.Y+r.H/2+centerY
+	gridStep := cell * scale
 
-	// Grid lines darken with distance from the origin; the axes are darkest.
+	light := true
+	if p.level != nil {
+		bg, ok := parseCSSColor(p.level.Background)
+		if !ok {
+			bg = ui.RGB(248, 250, 252)
+		}
+		painter.Fill(r, bg, 0)
+		light = isLight(bg)
+	}
+
+	// Grid lines darken with distance from the origin; the axes are strongest.
 	gridColor := func(k int) ui.Color {
+		base := uint8(0)
+		if !light {
+			base = 255
+		}
 		switch {
 		case k == 0:
-			return ui.RGB(150, 150, 150)
+			return ui.RGBA(base, base, base, 0.28)
 		case k%5 == 0:
-			return ui.RGB(220, 220, 220)
+			return ui.RGBA(base, base, base, 0.16)
 		}
-		return ui.RGB(240, 240, 240)
+		return ui.RGBA(base, base, base, 0.08)
 	}
 
 	strokeGrid := func(x0, y0, x1, y1 float32, col ui.Color) {
@@ -23,21 +50,24 @@ func (p *Program) Draw(painter *ui.Painter, r ui.Rect, gopher *ui.Bitmap) {
 		painter.StrokePath(&ln, 1, col)
 	}
 
-	for k := -int(cx / cell); k <= int(cx/cell); k++ {
-		x := cx + float32(k)*cell
-		if x >= r.X && x <= r.X+r.W {
-			strokeGrid(x, r.Y, x, r.Y+r.H, gridColor(k))
-		}
+	for k := int(math.Ceil(float64(r.X-cx) / float64(gridStep))); k <= int(math.Floor(float64(r.X+r.W-cx)/float64(gridStep))); k++ {
+		x := cx + float32(k)*gridStep
+		strokeGrid(x, r.Y, x, r.Y+r.H, gridColor(k))
 	}
-	for k := -int(cy / cell); k <= int(cy/cell); k++ {
-		y := cy + float32(k)*cell
-		if y >= r.Y && y <= r.Y+r.H {
-			strokeGrid(r.X, y, r.X+r.W, y, gridColor(k))
-		}
+	for k := int(math.Ceil(float64(r.Y-cy) / float64(gridStep))); k <= int(math.Floor(float64(r.Y+r.H-cy)/float64(gridStep))); k++ {
+		y := cy + float32(k)*gridStep
+		strokeGrid(r.X, y, r.X+r.W, y, gridColor(k))
 	}
 
-	sx := func(q pt) float32 { return cx + q.X }
-	sy := func(q pt) float32 { return cy - q.Y }
+	sx := func(q pt) float32 { return cx + q.X*scale }
+	sy := func(q pt) float32 { return cy - q.Y*scale }
+
+	if p.level != nil {
+		drawObstacles(painter, p.level.Obstacles, cx, cy, scale)
+		for i, s := range p.level.Stars {
+			drawStar(painter, sx(pt{s.X * cell, s.Y * cell}), sy(pt{s.X * cell, s.Y * cell}), i < len(p.collected) && p.collected[i])
+		}
+	}
 
 	strokeSeg := func(s seg) {
 		if len(s.pts) < 2 {
@@ -59,6 +89,85 @@ func (p *Program) Draw(painter *ui.Painter, r ui.Rect, gopher *ui.Bitmap) {
 
 	pos := pt{p.state.x, p.state.y}
 	drawGopher(painter, gopher, sx(pos), sy(pos), p.state.angle)
+}
+
+// drawStar fills and outlines stars; collected stars use brighter colors.
+func drawStar(p *ui.Painter, x, y float32, collected bool) {
+	const radius = 9
+	path := ui.Path{}
+	for k := range 10 {
+		r := float32(radius)
+		if k%2 == 1 {
+			r *= 0.45
+		}
+		a := -math.Pi/2 + float64(k)*math.Pi/5
+		px, py := x+float32(math.Cos(a))*r, y+float32(math.Sin(a))*r
+		if k == 0 {
+			path.MoveTo(px, py)
+		} else {
+			path.LineTo(px, py)
+		}
+	}
+	path.Close()
+	fill, outline := ui.RGB(170, 175, 180), ui.RGB(110, 115, 120)
+	if collected {
+		fill, outline = ui.RGB(255, 205, 60), ui.RGB(180, 130, 20)
+	}
+	p.FillPath(&path, fill)
+	p.StrokePath(&path, 1.5, outline)
+}
+
+// drawObstacles draws every obstacle as a fixed-size tree; all of them block.
+func drawObstacles(p *ui.Painter, obstacles []Obstacle, cx, cy, scale float32) {
+	for _, o := range obstacles {
+		x, y := cx+o.X*cell*scale, cy-(o.Y+obstacleH)*cell*scale
+		w, h := obstacleW*cell*scale, obstacleH*cell*scale
+		p.Fill(ui.Rect{X: x + w*0.38, Y: y + h*0.5, W: w * 0.24, H: h * 0.5}, ui.RGB(140, 100, 60), 2)
+		path := ui.Path{}
+		path.Circle(x+w/2, y+h*0.45, min(w, h)*0.42)
+		p.FillPath(&path, ui.RGB(60, 160, 80))
+		p.StrokePath(&path, 1.5, ui.RGB(35, 110, 55))
+	}
+}
+
+func parseCSSColor(s string) (ui.Color, bool) {
+	if len(s) < 4 || s[0] != '#' {
+		return ui.Color{}, false
+	}
+	switch len(s) {
+	case 4:
+		v := make([]uint64, 3)
+		for i := range v {
+			n, err := strconv.ParseUint(s[i+1:i+2], 16, 8)
+			if err != nil {
+				return ui.Color{}, false
+			}
+			v[i] = n * 17
+		}
+		return ui.Color{R: uint8(v[0]), G: uint8(v[1]), B: uint8(v[2]), A: 255}, true
+	case 7, 9:
+		n, err := strconv.ParseUint(s[1:], 16, 32)
+		if err != nil {
+			return ui.Color{}, false
+		}
+		if len(s) == 7 {
+			return ui.Color{R: uint8(n >> 16), G: uint8(n >> 8), B: uint8(n), A: 255}, true
+		}
+		return ui.Color{R: uint8(n >> 24), G: uint8(n >> 16), B: uint8(n >> 8), A: uint8(n)}, true
+	}
+	return ui.Color{}, false
+}
+
+func isLight(c ui.Color) bool {
+	return int(c.R)*299+int(c.G)*587+int(c.B)*114 > 150000
+}
+
+func levelPenColor(background string) [4]uint8 {
+	c, ok := parseCSSColor(background)
+	if !ok || c.A == 0 || isLight(c) {
+		return [4]uint8{20, 20, 20, 255}
+	}
+	return [4]uint8{255, 255, 255, 255}
 }
 
 const gopherDrawSize = 35

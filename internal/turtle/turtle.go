@@ -50,18 +50,20 @@ func (t *state) penUp() {
 	t.flushCur()
 }
 
-func (t *state) home() {
-	t.x, t.y, t.angle = 0, 0, 90
+func (t *state) home() { t.homeTo(pt{}, 90) }
+
+func (t *state) homeTo(at pt, angle float32) {
+	t.x, t.y, t.angle = at.X, at.Y, angle
 	t.flushCur()
 	t.startCur()
 }
 
-func (t *state) clear() {
-	t.x, t.y, t.angle = 0, 0, 90
-	t.penColor = [4]uint8{20, 20, 20, 255}
-	t.penWidth = defaultWidth
-	t.segments = nil
-	t.cur = nil
+func (t *state) clear() { t.clearTo(pt{}, 90, [4]uint8{20, 20, 20, 255}) }
+
+func (t *state) clearTo(at pt, angle float32, color [4]uint8) {
+	t.x, t.y, t.angle = at.X, at.Y, angle
+	t.penColor, t.penWidth = color, defaultWidth
+	t.segments, t.cur = nil, nil
 	t.penDown()
 }
 

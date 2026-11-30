@@ -2,6 +2,7 @@ package ndor
 
 import (
 	"github.com/zrcoder/ndor/internal/ndor"
+	"github.com/zrcoder/ndor/internal/xgoerr"
 )
 
 const (
@@ -11,9 +12,7 @@ const (
 func Color(args ...any) {
 	rgba, err := ndor.ParseColor(args...)
 	if err != nil {
-		if ndor.GlobalErr == nil {
-			ndor.GlobalErr = err
-		}
+		xgoerr.SetGlobalErr(err)
 		return
 	}
 	ndor.GlobalCtx.SetRGBA255(int(rgba.R), int(rgba.G), int(rgba.B), int(rgba.A))

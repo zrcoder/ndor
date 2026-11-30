@@ -36,6 +36,22 @@ func (e *LineError) Error() string {
 	return e.Msg
 }
 
+var globalErr *LineError
+
+// SetGlobalErr keeps the first argument error produced while running code.
+func SetGlobalErr(err *LineError) {
+	if globalErr == nil {
+		globalErr = err
+	}
+}
+
+// TakeGlobalErr returns and clears the pending argument error.
+func TakeGlobalErr() *LineError {
+	err := globalErr
+	globalErr = nil
+	return err
+}
+
 // Run compiles code after prelude.
 func Run(code, prelude string) *LineError {
 	_, err := ixgo.RunFile(xgoFile, prelude+lineDirective+code, nil, 0)
@@ -63,22 +79,15 @@ func New(err error) *LineError {
 func FindLine(code, flag string) int {
 	j := 0
 	for line := range strings.SplitSeq(code, "\n") {
-		line = strings.TrimSpace(line)
-		if line == "" {
-			j++
+		j++
+		fields := strings.Fields(line)
+		if len(fields) == 0 {
 			continue
 		}
-		before, _, found := strings.Cut(line, " ")
-		if !found {
-			before, _, found = strings.Cut(line, "(")
+		word, _, _ := strings.Cut(fields[0], "(")
+		if strings.EqualFold(word, flag) {
+			return j
 		}
-		if found {
-			line = before
-		}
-		if strings.ToLower(line[:1])+line[1:] == flag {
-			return j + 1
-		}
-		j++
 	}
 	return -1
 }

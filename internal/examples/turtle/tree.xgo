@@ -1,22 +1,22 @@
 func branch(size, ratio, angle float64, iterations int) {
-    color "black"
-    // Branch length also sets line width; thinner branches draw thinner strokes.
-    width size
-    pen "down"
-    step size
-    pen "up"
+	color "black"
+	// Branch length also sets line width; thinner branches draw thinner strokes.
+	width size
+	pen "down"
+	step size
+	pen "up"
 
-    if iterations > 0 {
-        left angle
-        branch size*ratio, ratio, angle, iterations-1
+	if iterations > 0 {
+		left angle
+		branch size*ratio, ratio, angle, iterations-1
 
-        right angle*2
-        branch size*ratio, ratio, angle, iterations-1
+		right angle*2
+		branch size*ratio, ratio, angle, iterations-1
 
-        left angle
-    }
+		left angle
+	}
 
-    step -size
+	step -size
 }
 
 branch 12, 0.7, 30, 5

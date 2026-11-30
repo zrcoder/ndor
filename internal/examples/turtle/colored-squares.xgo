@@ -1,14 +1,14 @@
 func squar() {
-    for range 4 {
-        step 5
-        right 90
-    }
+	for range 4 {
+		step 5
+		right 90
+	}
 }
 
 colors := ["red", "orange", "green", "blue", "purple", "black"]
 
-for c <- colors {
-   color c
-   squar
-   right 60
+for c in colors {
+	color c
+	squar
+	right 60
 }

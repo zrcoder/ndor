@@ -1,0 +1,33 @@
+{
+  "background": "#fff0f5",
+  "start": {
+    "x": -20,
+    "y": 0,
+    "angle": 90
+  },
+  "stars": [
+    {
+      "x": -20,
+      "y": 30
+    }
+  ],
+  "obstacles": [],
+  "name": {
+    "en": "Lookup Table",
+    "zh-Hans": "查表走路"
+  },
+  "starter": "starter.xgo",
+  "solution": "solution.xgo",
+  "hint": {
+    "en": "Look up the distance for up, not down.",
+    "zh-Hans": "查 up 的距离，不要查 down。"
+  },
+  "cursor": {
+    "line": 2,
+    "col": 12
+  },
+  "limits": {
+    "steps": 1,
+    "lines": 2
+  }
+}

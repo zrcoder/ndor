@@ -1,9 +1,9 @@
 // flower
 
 const (
-    dx, dy = 400, 80
-    delta  = 30
-    all    = 180
+	dx, dy = 400, 80
+	delta  = 30
+	all    = 180
 )
 
 n := all / delta
@@ -11,12 +11,12 @@ degree := 0.0
 
 color 0, 0, 0, 50
 
-for i <- :n {
-    // push/pop starts each rotation from the original coordinate system.
-    push
-    rotate 0, 0, degree
-    ellipse 0, 0, dx, dy
-    fill
-    pop
-    degree += delta
+for i in :n {
+	// push/pop starts each rotation from the original coordinate system.
+	push
+	rotate 0, 0, degree
+	ellipse 0, 0, dx, dy
+	fill
+	pop
+	degree += delta
 }

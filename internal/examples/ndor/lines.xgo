@@ -5,19 +5,19 @@ const width, height = 1024, 1024
 color "snow"
 clear
 
-for i <- :100 {
-    x1 := (rand.float64 - 0.5) * width
-    y1 := (rand.float64 - 0.5) * height
-    x2 := (rand.float64 - 0.5) * width
-    y2 := (rand.float64 - 0.5) * height
-    r := 255 * rand.float64
-    g := 255 * rand.float64
-    b := 255 * rand.float64
-    a := 255 * (rand.float64*0.5 + 0.5)
-    w := rand.float64*4 + 1
-    color r, g, b, a
-    lineWidth w
-    from x1, y1
-    to x2, y2
-    stroke
+for i in :100 {
+	x1 := (rand.float64 - 0.5) * width
+	y1 := (rand.float64 - 0.5) * height
+	x2 := (rand.float64 - 0.5) * width
+	y2 := (rand.float64 - 0.5) * height
+	r := 255 * rand.float64
+	g := 255 * rand.float64
+	b := 255 * rand.float64
+	a := 255 * (rand.float64*0.5 + 0.5)
+	w := rand.float64*4 + 1
+	color r, g, b, a
+	lineWidth w
+	from x1, y1
+	to x2, y2
+	stroke
 }

@@ -25,6 +25,21 @@ func TestHelpShowsAfterOpen(t *testing.T) {
 	}
 }
 
+func TestHelpOpenOverride(t *testing.T) {
+	called := false
+	h := NewHelp(HelpConfig{OnOpen: func() { called = true }})
+	tt := ui.NewTester(func(c *ui.Context) { h.View(c) }, 400, 300)
+
+	h.Open()
+	tt.Frame()
+	if !called {
+		t.Fatal("OnOpen not called")
+	}
+	if tt.HasText("Examples") {
+		t.Fatal("default help dialog still shows")
+	}
+}
+
 func TestHelpExamplesOverlay(t *testing.T) {
 	picked := ""
 	h := NewHelp(HelpConfig{
