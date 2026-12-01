@@ -1,0 +1,25 @@
+{
+  "background": "#fff7e6",
+  "stars": [
+    {
+      "x": 0,
+      "y": 40
+    }
+  ],
+  "name": {
+    "en": "Word Length",
+    "zh-Hans": "单词有多长"
+  },
+  "hint": {
+    "en": "Walk ten steps for every letter in star.",
+    "zh-Hans": "star 有几个字母，就走几个十步。"
+  },
+  "cursor": {
+    "line": 1,
+    "col": 13
+  },
+  "limits": {
+    "steps": 1,
+    "lines": 2
+  }
+}

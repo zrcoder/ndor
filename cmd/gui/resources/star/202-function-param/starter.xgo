@@ -1,6 +1,0 @@
-func walk(d float64) {
-	step d
-}
-
-walk(10)
-walk(10)

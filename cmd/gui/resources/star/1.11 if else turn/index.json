@@ -1,0 +1,35 @@
+{
+  "background": "#fff0f5",
+  "stars": [
+    {
+      "x": 10,
+      "y": 0
+    },
+    {
+      "x": 20,
+      "y": 0
+    }
+  ],
+  "obstacles": [
+    {
+      "x": -20,
+      "y": 30
+    }
+  ],
+  "name": {
+    "en": "Pick a Turn",
+    "zh-Hans": "选择转弯"
+  },
+  "hint": {
+    "en": "Set n above one to take the right turn.",
+    "zh-Hans": "让 n 大于 1，选择右转。"
+  },
+  "cursor": {
+    "line": 1,
+    "col": 7
+  },
+  "limits": {
+    "steps": 1,
+    "lines": 7
+  }
+}

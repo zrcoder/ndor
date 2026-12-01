@@ -1,8 +1,0 @@
-func segment() {
-	step 20
-	right 90
-}
-
-for i := 0; i < 2; i++ {
-	segment()
-}

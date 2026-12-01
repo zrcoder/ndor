@@ -1,0 +1,25 @@
+{
+  "background": "#eef6ff",
+  "stars": [
+    {
+      "x": 0,
+      "y": 20
+    }
+  ],
+  "name": {
+    "en": "Two Questions",
+    "zh-Hans": "两个问题"
+  },
+  "hint": {
+    "en": "Make both a and b positive to reach the far star.",
+    "zh-Hans": "让 a 和 b 都为正，才能拿到远处的星星。"
+  },
+  "cursor": {
+    "line": 2,
+    "col": 8
+  },
+  "limits": {
+    "steps": 1,
+    "lines": 9
+  }
+}

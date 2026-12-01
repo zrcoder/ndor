@@ -1,0 +1,25 @@
+{
+  "background": "#f0fff4",
+  "stars": [
+    {
+      "x": 0,
+      "y": 30
+    }
+  ],
+  "name": {
+    "en": "Better Distance",
+    "zh-Hans": "更好的距离"
+  },
+  "hint": {
+    "en": "Use distance(3) as the step length.",
+    "zh-Hans": "向 distance 要 3 的答案，再按答案走。"
+  },
+  "cursor": {
+    "line": 5,
+    "col": 16
+  },
+  "limits": {
+    "steps": 1,
+    "lines": 4
+  }
+}

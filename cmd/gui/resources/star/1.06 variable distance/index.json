@@ -1,0 +1,25 @@
+{
+  "background": "#effcff",
+  "stars": [
+    {
+      "x": 0,
+      "y": 20
+    }
+  ],
+  "name": {
+    "en": "A Handy Box",
+    "zh-Hans": "顺手的盒子"
+  },
+  "hint": {
+    "en": "Set d to 20, then walk that far.",
+    "zh-Hans": "把 20 放进 d，再按 d 走。"
+  },
+  "cursor": {
+    "line": 1,
+    "col": 8
+  },
+  "limits": {
+    "steps": 1,
+    "lines": 2
+  }
+}

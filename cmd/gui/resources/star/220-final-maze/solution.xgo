@@ -1,9 +1,0 @@
-func walk(d float64) {
-	step d
-}
-
-for i := 0; i < 3; i++ {
-	walk(20)
-	right 90
-}
-walk(20)

@@ -1,0 +1,2 @@
+word := "go"  "!"
+step len(word)*10

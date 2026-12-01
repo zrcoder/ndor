@@ -1,0 +1,28 @@
+{
+  "background": "#effcff",
+  "stars": [
+    {
+      "x": 0,
+      "y": 10
+    },
+    {
+      "x": 0,
+      "y": 20
+    }
+  ],
+  "name": {
+    "en": "A Little Helper",
+    "zh-Hans": "小帮手"
+  },
+  "hint": {
+    "en": "Call the hop helper twice.",
+    "zh-Hans": "把 hop 小帮手调用两次。"
+  },
+  "cursor": {
+    "line": 6
+  },
+  "limits": {
+    "steps": 2,
+    "lines": 5
+  }
+}

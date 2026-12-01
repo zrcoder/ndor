@@ -1,0 +1,37 @@
+{
+  "background": "#fff0f5",
+  "stars": [
+    {
+      "x": 2,
+      "y": 10
+    },
+    {
+      "x": 10,
+      "y": 15
+    },
+    {
+      "x": 18,
+      "y": 20
+    },
+    {
+      "x": 20,
+      "y": 30
+    }
+  ],
+  "name": {
+    "en": "Zigzag Trail",
+    "zh-Hans": "之字形小路"
+  },
+  "hint": {
+    "en": "Turn on every other step of the loop.",
+    "zh-Hans": "循环里隔一步转一次弯。"
+  },
+  "cursor": {
+    "line": 2,
+    "col": 13
+  },
+  "limits": {
+    "steps": 5,
+    "lines": 9
+  }
+}

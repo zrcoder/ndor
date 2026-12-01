@@ -1,0 +1,8 @@
+func walk(n int) {
+	if n > 0 {
+		step 10
+		walk n - 1
+	}
+}
+
+walk 3

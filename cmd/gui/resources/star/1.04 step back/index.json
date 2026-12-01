@@ -1,0 +1,42 @@
+{
+  "background": "#f3efff",
+  "stars": [
+    {
+      "y": 15
+    },
+    {
+      "y": -15
+    }
+  ],
+  "obstacles": [
+    {
+      "x": -5,
+      "y": -25
+    },
+    {
+      "x": -5,
+      "y": 20
+    },
+    {
+      "y": -25
+    },
+    {
+      "y": 20
+    }
+  ],
+  "name": {
+    "en": "Back Up",
+    "zh-Hans": "倒着走"
+  },
+  "hint": {
+    "en": "Walk forward fifteen steps, then walk back thirty.",
+    "zh-Hans": "向前十五步，再后退三十步。"
+  },
+  "cursor": {
+    "line": 2
+  },
+  "limits": {
+    "steps": 2,
+    "lines": 2
+  }
+}

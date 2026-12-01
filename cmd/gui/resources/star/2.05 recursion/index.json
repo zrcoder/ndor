@@ -1,0 +1,33 @@
+{
+  "background": "#f3efff",
+  "stars": [
+    {
+      "x": 0,
+      "y": 10
+    },
+    {
+      "x": 0,
+      "y": 20
+    },
+    {
+      "x": 0,
+      "y": 30
+    }
+  ],
+  "name": {
+    "en": "Echo Walk",
+    "zh-Hans": "回声走路"
+  },
+  "hint": {
+    "en": "Have the helper call itself three times.",
+    "zh-Hans": "让小帮手自己调用三次。"
+  },
+  "cursor": {
+    "line": 8,
+    "col": 7
+  },
+  "limits": {
+    "steps": 3,
+    "lines": 7
+  }
+}

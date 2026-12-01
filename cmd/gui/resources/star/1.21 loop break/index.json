@@ -1,0 +1,33 @@
+{
+  "background": "#f3efff",
+  "stars": [
+    {
+      "x": 0,
+      "y": 10
+    },
+    {
+      "x": 0,
+      "y": 20
+    },
+    {
+      "x": 0,
+      "y": 30
+    }
+  ],
+  "name": {
+    "en": "Stop Early",
+    "zh-Hans": "提前停下"
+  },
+  "hint": {
+    "en": "Stop the loop when i reaches three.",
+    "zh-Hans": "当 i 到 3 时跳出循环。"
+  },
+  "cursor": {
+    "line": 2,
+    "col": 11
+  },
+  "limits": {
+    "steps": 3,
+    "lines": 6
+  }
+}

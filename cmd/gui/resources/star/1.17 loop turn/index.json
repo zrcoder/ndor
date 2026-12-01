@@ -1,0 +1,39 @@
+{
+  "background": "#effcff",
+  "stars": [
+    {
+      "x": 4,
+      "y": 20
+    },
+    {
+      "x": 20,
+      "y": 8
+    },
+    {
+      "x": 6,
+      "y": 0
+    }
+  ],
+  "obstacles": [
+    {
+      "x": 5,
+      "y": 8
+    }
+  ],
+  "name": {
+    "en": "Square Dance",
+    "zh-Hans": "跳个方块舞"
+  },
+  "hint": {
+    "en": "Walk around all four sides of the square.",
+    "zh-Hans": "绕正方形走四条边。"
+  },
+  "cursor": {
+    "line": 1,
+    "col": 18
+  },
+  "limits": {
+    "steps": 4,
+    "lines": 4
+  }
+}

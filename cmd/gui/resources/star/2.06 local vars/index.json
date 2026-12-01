@@ -1,0 +1,28 @@
+{
+  "background": "#effcff",
+  "stars": [
+    {
+      "x": 0,
+      "y": 10
+    },
+    {
+      "x": 0,
+      "y": 20
+    }
+  ],
+  "name": {
+    "en": "Inside the Box",
+    "zh-Hans": "盒子里的秘密"
+  },
+  "hint": {
+    "en": "Walk twice, using the helper's local variable.",
+    "zh-Hans": "用小帮手自己的局部变量，连走两次。"
+  },
+  "cursor": {
+    "line": 4
+  },
+  "limits": {
+    "steps": 2,
+    "lines": 6
+  }
+}

@@ -3,10 +3,12 @@ package star
 
 import (
 	"io/fs"
+	"strconv"
 	"time"
 
 	"github.com/ELY-Open-Source/CrychicUI/feedback"
 	"github.com/ELY-Open-Source/CrychicUI/form"
+	"github.com/ELY-Open-Source/CrychicUI/icon"
 	"github.com/ELY-Open-Source/CrychicUI/sound"
 	"github.com/egoist/mygo/ui"
 
@@ -93,6 +95,44 @@ func (a *App) selectLevel(c *ui.Context, i int) {
 	}
 }
 
+// levelGroups returns level indexes grouped by chapter, from each level id's
+// leading digit: 101 is chapter one, 201 is chapter two.
+func (a *App) levelGroups() [][]int {
+	var groups [][]int
+	for i, id := range a.index.Levels {
+		ch := int(id[0]-'0') - 1
+		for len(groups) <= ch {
+			groups = append(groups, nil)
+		}
+		groups[ch] = append(groups[ch], i)
+	}
+	return groups
+}
+
+// buildLevelMenu offers chapters as submenus, with the current level marked.
+func (a *App) buildLevelMenu(c *ui.Context, menu *ui.Menu) {
+	m := locales.In(c.Locale())
+	for ch, levels := range a.levelGroups() {
+		if len(levels) == 0 {
+			continue
+		}
+		menu.Submenu(m.Chapter()+" "+strconv.Itoa(ch+1), func(sub *ui.Menu) {
+			for _, i := range levels {
+				if sub.Item(a.index.Levels[i]).Radio(i == a.levelSel).Chosen() && i != a.levelSel {
+					sound.Play(sound.Select)
+					a.selectLevel(c, i)
+				}
+			}
+		})
+	}
+}
+
+// reset restores the current level's starter code and canvas.
+func (a *App) reset(c *ui.Context) {
+	a.result.Close()
+	a.selectLevel(c, a.levelSel)
+}
+
 func (a *App) loadSolution(c *ui.Context) {
 	if a.solution == "" {
 		return
@@ -107,17 +147,14 @@ func (a *App) canvas(c *ui.Context) {
 		ui.Column(c).Fill().Children(func() {
 			ui.Row(c).Fill().Height(48).Children(func() {
 				ui.MenuButton(c, a.index.Levels[a.levelSel], func(menu *ui.Menu) {
-					for i, id := range a.index.Levels {
-						if menu.Item(id).Chosen() && i != a.levelSel {
-							sound.Play(sound.Select)
-							a.selectLevel(c, i)
-						}
-					}
+					a.buildLevelMenu(c, menu)
 				}).Margin(0, 2, 0, 10)
 				if a.cfg != nil {
 					hint := a.cfg.Hint.String(c.Locale())
 					form.HelpPopover(c, m.Hint(), hint)
 				}
+				ui.Spacer(c)
+				comp.IconButton(c, comp.IconButtonOption{Icon: icon.Must("rotate-ccw"), OnClick: func() { a.reset(c) }})
 			})
 			ui.Box(c).Grow(1).FillWidth().DrawOver(func(p *ui.Painter, r ui.Rect) {
 				a.tickStep(c, p)

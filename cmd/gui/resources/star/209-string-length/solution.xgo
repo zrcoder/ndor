@@ -1,2 +1,0 @@
-word := "star"
-step len(word)*10

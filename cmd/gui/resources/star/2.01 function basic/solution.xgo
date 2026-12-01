@@ -1,0 +1,6 @@
+func hop() {
+	step 10
+}
+
+hop
+hop

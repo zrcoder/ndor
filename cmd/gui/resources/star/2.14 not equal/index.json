@@ -1,0 +1,25 @@
+{
+  "background": "#f0fff4",
+  "stars": [
+    {
+      "x": 0,
+      "y": 20
+    }
+  ],
+  "name": {
+    "en": "Different Is Better",
+    "zh-Hans": "不一样才好"
+  },
+  "hint": {
+    "en": "Set n to anything but one to take the long path.",
+    "zh-Hans": "让 n 不等于 1，就能走长路。"
+  },
+  "cursor": {
+    "line": 1,
+    "col": 7
+  },
+  "limits": {
+    "steps": 1,
+    "lines": 6
+  }
+}

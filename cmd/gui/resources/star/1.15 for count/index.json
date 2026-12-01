@@ -1,0 +1,33 @@
+{
+  "background": "#f3efff",
+  "stars": [
+    {
+      "x": 0,
+      "y": 10
+    },
+    {
+      "x": 0,
+      "y": 20
+    },
+    {
+      "x": 0,
+      "y": 30
+    }
+  ],
+  "name": {
+    "en": "Three Little Steps",
+    "zh-Hans": "三小步"
+  },
+  "hint": {
+    "en": "Run the loop three times.",
+    "zh-Hans": "让循环走三次。"
+  },
+  "cursor": {
+    "line": 1,
+    "col": 18
+  },
+  "limits": {
+    "steps": 3,
+    "lines": 3
+  }
+}

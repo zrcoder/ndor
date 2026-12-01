@@ -1,4 +1,0 @@
-ds := [...]float64{10, 20, 10}
-for i := 0; i < len(ds); i++ {
-	step ds[i]
-}

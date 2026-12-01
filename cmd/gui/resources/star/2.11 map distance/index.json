@@ -1,0 +1,25 @@
+{
+  "background": "#fff0f5",
+  "stars": [
+    {
+      "x": 0,
+      "y": 30
+    }
+  ],
+  "name": {
+    "en": "Lookup Table",
+    "zh-Hans": "查表走路"
+  },
+  "hint": {
+    "en": "Use the distance for up, not down.",
+    "zh-Hans": "查 up 的距离，不要查 down。"
+  },
+  "cursor": {
+    "line": 2,
+    "col": 16
+  },
+  "limits": {
+    "steps": 1,
+    "lines": 2
+  }
+}

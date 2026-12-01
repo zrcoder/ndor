@@ -1,0 +1,39 @@
+{
+  "background": "#f0fff4",
+  "stars": [
+    {
+      "x": 0,
+      "y": 20
+    },
+    {
+      "x": 20,
+      "y": 16
+    },
+    {
+      "x": 8,
+      "y": 0
+    }
+  ],
+  "obstacles": [
+    {
+      "x": 5,
+      "y": 8
+    }
+  ],
+  "name": {
+    "en": "Star Master",
+    "zh-Hans": "星星大师"
+  },
+  "hint": {
+    "en": "Walk three sides of a square, then one more step.",
+    "zh-Hans": "绕正方形走三条边，再走一步。"
+  },
+  "cursor": {
+    "line": 6,
+    "col": 12
+  },
+  "limits": {
+    "steps": 4,
+    "lines": 8
+  }
+}

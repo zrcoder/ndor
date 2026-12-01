@@ -234,6 +234,16 @@ func (msgs Messages) Sketch() string {
 	return Catalog.Format(msgs.locale, "sketch", nil)
 }
 
+// Chapter says "Chapter"
+// in the language the app shows.
+func Chapter() string { return In(i18n.Locale()).Chapter() }
+
+// Chapter says "Chapter"
+// in the language of msgs.
+func (msgs Messages) Chapter() string {
+	return Catalog.Format(msgs.locale, "chapter", nil)
+}
+
 // Hint says "Hint"
 // in the language the app shows.
 func Hint() string { return In(i18n.Locale()).Hint() }

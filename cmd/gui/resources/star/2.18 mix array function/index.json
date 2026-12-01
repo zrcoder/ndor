@@ -1,0 +1,33 @@
+{
+  "background": "#effcff",
+  "stars": [
+    {
+      "x": 0,
+      "y": 5
+    },
+    {
+      "x": 0,
+      "y": 15
+    },
+    {
+      "x": 0,
+      "y": 30
+    }
+  ],
+  "name": {
+    "en": "Helper and List",
+    "zh-Hans": "帮手和清单"
+  },
+  "hint": {
+    "en": "Let the helper walk every distance in the list.",
+    "zh-Hans": "让帮手走完清单里的每个距离。"
+  },
+  "cursor": {
+    "line": 5,
+    "col": 21
+  },
+  "limits": {
+    "steps": 3,
+    "lines": 7
+  }
+}

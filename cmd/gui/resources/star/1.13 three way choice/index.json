@@ -1,0 +1,29 @@
+{
+  "background": "#f0fff4",
+  "stars": [
+    {
+      "x": 0,
+      "y": 15
+    },
+    {
+      "x": 10,
+      "y": 20
+    }
+  ],
+  "name": {
+    "en": "Three Doors",
+    "zh-Hans": "三扇门"
+  },
+  "hint": {
+    "en": "Set n to two to choose the middle door.",
+    "zh-Hans": "让 n 等于 2，选中间那扇门。"
+  },
+  "cursor": {
+    "line": 1,
+    "col": 7
+  },
+  "limits": {
+    "steps": 2,
+    "lines": 10
+  }
+}

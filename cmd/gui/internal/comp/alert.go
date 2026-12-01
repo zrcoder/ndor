@@ -18,6 +18,9 @@ func (a *Alert) Open() { a.open = true }
 // IsOpen reports whether the alert shows.
 func (a *Alert) IsOpen() bool { return a.open }
 
+// Close dismisses the alert.
+func (a *Alert) Close() { a.close() }
+
 func (a *Alert) close() {
 	if !a.open {
 		return

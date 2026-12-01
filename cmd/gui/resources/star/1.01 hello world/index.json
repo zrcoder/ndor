@@ -1,0 +1,25 @@
+{
+  "background": "#eef6ff",
+  "stars": [
+    {
+      "x": 0,
+      "y": 20
+    }
+  ],
+  "name": {
+    "en": "First Light",
+    "zh-Hans": "第一束星光"
+  },
+  "hint": {
+    "en": "Walk forward twenty steps.",
+    "zh-Hans": "向前走二十步。"
+  },
+  "cursor": {
+    "line": 1,
+    "col": 8
+  },
+  "limits": {
+    "steps": 1,
+    "lines": 1
+  }
+}

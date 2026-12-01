@@ -1,0 +1,8 @@
+func walk(d float64) {
+	step d
+	right 90
+}
+
+for range 4 {
+	walk 20
+}

@@ -1,0 +1,33 @@
+{
+  "background": "#eef6ff",
+  "stars": [
+    {
+      "x": 0,
+      "y": 10
+    },
+    {
+      "x": 0,
+      "y": 20
+    },
+    {
+      "x": 0,
+      "y": 30
+    }
+  ],
+  "name": {
+    "en": "Keep Going",
+    "zh-Hans": "继续前进"
+  },
+  "hint": {
+    "en": "Let the loop run until i reaches three.",
+    "zh-Hans": "让循环一直跑到 i 等于三。"
+  },
+  "cursor": {
+    "line": 2,
+    "col": 10
+  },
+  "limits": {
+    "steps": 3,
+    "lines": 5
+  }
+}

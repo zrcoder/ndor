@@ -1,8 +1,0 @@
-func stride(d float64) {
-	step d
-}
-
-ds := [3]float64{10, 20, 30}
-for i := 0; i < len(ds); i++ {
-	stride(ds[i])
-}

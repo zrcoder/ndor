@@ -1,0 +1,33 @@
+{
+  "background": "#fff7e6",
+  "stars": [
+    {
+      "x": 3,
+      "y": 10
+    },
+    {
+      "x": 17,
+      "y": 10
+    },
+    {
+      "x": 30,
+      "y": 10
+    }
+  ],
+  "name": {
+    "en": "Find the Bug",
+    "zh-Hans": "找出小虫"
+  },
+  "hint": {
+    "en": "The turn happens one step too late; move it earlier.",
+    "zh-Hans": "转弯晚了一步，把它提前。"
+  },
+  "cursor": {
+    "line": 2,
+    "col": 11
+  },
+  "limits": {
+    "steps": 4,
+    "lines": 6
+  }
+}

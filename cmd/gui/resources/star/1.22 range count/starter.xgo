@@ -1,0 +1,3 @@
+for i := range 2 {
+	step (i+1)*5
+}

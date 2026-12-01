@@ -1,0 +1,29 @@
+{
+  "background": "#f0fff4",
+  "stars": [
+    {
+      "y": 30
+    }
+  ],
+  "obstacles": [
+    {
+      "x": 10,
+      "y": 10
+    }
+  ],
+  "name": {
+    "en": "Two Pieces",
+    "zh-Hans": "两段相加"
+  },
+  "hint": {
+    "en": "Add a and b, then walk that far.",
+    "zh-Hans": "把 a 和 b 相加，再走这么远。"
+  },
+  "cursor": {
+    "line": 3
+  },
+  "limits": {
+    "steps": 1,
+    "lines": 3
+  }
+}

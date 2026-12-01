@@ -1,6 +1,7 @@
 package star
 
 import (
+	"encoding/json/v2"
 	"io/fs"
 	"os"
 	"strings"
@@ -28,7 +29,7 @@ func TestTextFallback(t *testing.T) {
 }
 
 func TestMissingCodeFile(t *testing.T) {
-	if _, err := codeFile(testFS(), assetDir+"101-hello-world/", "missing.xgo"); err == nil {
+	if _, err := codeFile(testFS(), assetDir+"1.01 hello world/", "missing.xgo"); err == nil {
 		t.Fatal("missing code file did not fail")
 	}
 }
@@ -50,13 +51,11 @@ func TestLevels(t *testing.T) {
 			t.Fatalf("%s: empty name or code", id)
 		}
 		lines := strings.Split(starter, "\n")
-		if cfg.Cursor.Line < 1 || cfg.Cursor.Line > len(lines) ||
-			cfg.Cursor.Col < 1 || cfg.Cursor.Col > len(lines[cfg.Cursor.Line-1])+1 {
+		// An omitted col defaults to 999, which the editor clamps to the line end.
+		if cfg.Cursor.Line < 1 || cfg.Cursor.Line > len(lines) || cfg.Cursor.Col < 0 {
 			t.Fatalf("%s: cursor out of range: %+v", id, cfg.Cursor)
 		}
-		if _, err := turtle.CompileLevel(starter, cfg.Level); err != nil {
-			t.Fatalf("%s starter: %v", id, err)
-		}
+		// Starters may end on an incomplete expression for the learner to finish.
 		p, lineErr := turtle.CompileLevel(solution, cfg.Level)
 		if lineErr != nil {
 			t.Fatalf("%s solution: %v", id, lineErr)
@@ -75,20 +74,39 @@ func TestLevels(t *testing.T) {
 }
 
 func TestConfigDecodesStart(t *testing.T) {
-	cfg, _, _, err := LoadLevel(testFS(), "101-hello-world")
+	cfg, _, _, err := LoadLevel(testFS(), "1.01 hello world")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Start.X != -20 || cfg.Start.Y != 0 || cfg.Start.Angle != 90 {
+	if cfg.Start.X != 0 || cfg.Start.Y != 0 || cfg.Start.Angle != 90 {
 		t.Fatalf("start = %+v", cfg.Start)
 	}
 	if len(cfg.Stars) != 1 || !strings.HasPrefix(cfg.Background, "#") {
 		t.Fatalf("bad level config: %+v", cfg.Level)
 	}
-	if cfg.Cursor != (Cursor{Line: 1, Col: 6}) {
+	if cfg.Cursor != (Cursor{Line: 1, Col: 8}) {
 		t.Fatalf("cursor = %+v", cfg.Cursor)
 	}
-	if got := cfg.Cursor.pos(); got != (editor.Pos{Line: 0, Col: 5}) {
+	if got := cfg.Cursor.pos(); got != (editor.Pos{Line: 0, Col: 7}) {
 		t.Fatalf("cursor pos = %+v", got)
+	}
+}
+
+func TestCursorColDefault(t *testing.T) {
+	var missing Cursor
+	missing.Col = endOfLine
+	if err := json.Unmarshal([]byte(`{"line": 1}`), &missing); err != nil {
+		t.Fatal(err)
+	}
+	if missing.Col != endOfLine {
+		t.Fatalf("default col = %d, want %d", missing.Col, endOfLine)
+	}
+	var zero Cursor
+	zero.Col = endOfLine
+	if err := json.Unmarshal([]byte(`{"line": 1, "col": 0}`), &zero); err != nil {
+		t.Fatal(err)
+	}
+	if zero.Col != 0 {
+		t.Fatalf("explicit col = %d, want 0", zero.Col)
 	}
 }

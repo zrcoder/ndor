@@ -1,0 +1,8 @@
+for i := range 5 {
+    step 10
+    if i%2 == 1 {
+        left 90
+    } else {
+        right 90
+    }
+}

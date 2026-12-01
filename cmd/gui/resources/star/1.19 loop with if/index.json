@@ -1,0 +1,39 @@
+{
+  "background": "#f0fff4",
+  "stars": [
+    {
+      "x": 0,
+      "y": 17
+    },
+    {
+      "x": 13,
+      "y": 20
+    },
+    {
+      "x": 30,
+      "y": 20
+    }
+  ],
+  "obstacles": [
+    {
+      "x": 40,
+      "y": 30
+    }
+  ],
+  "name": {
+    "en": "Turn in the Middle",
+    "zh-Hans": "中途转弯"
+  },
+  "hint": {
+    "en": "Turn right when i is two.",
+    "zh-Hans": "当 i 正好等于 2 时右转。"
+  },
+  "cursor": {
+    "line": 2,
+    "col": 11
+  },
+  "limits": {
+    "steps": 5,
+    "lines": 6
+  }
+}

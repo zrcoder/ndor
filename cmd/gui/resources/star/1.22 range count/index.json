@@ -1,0 +1,33 @@
+{
+  "background": "#effcff",
+  "stars": [
+    {
+      "x": 0,
+      "y": 5
+    },
+    {
+      "x": 0,
+      "y": 15
+    },
+    {
+      "x": 0,
+      "y": 30
+    }
+  ],
+  "name": {
+    "en": "Count With Range",
+    "zh-Hans": "用 range 数数"
+  },
+  "hint": {
+    "en": "Let i count from zero to two, and use it to set each step.",
+    "zh-Hans": "让 i 从 0 数到 2，并用它决定每次走多远。"
+  },
+  "cursor": {
+    "line": 1,
+    "col": 17
+  },
+  "limits": {
+    "steps": 3,
+    "lines": 3
+  }
+}

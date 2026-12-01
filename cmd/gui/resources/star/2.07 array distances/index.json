@@ -1,0 +1,33 @@
+{
+  "background": "#eef6ff",
+  "stars": [
+    {
+      "x": 0,
+      "y": 10
+    },
+    {
+      "x": 0,
+      "y": 30
+    },
+    {
+      "x": 0,
+      "y": 40
+    }
+  ],
+  "name": {
+    "en": "A Row of Numbers",
+    "zh-Hans": "一排数字"
+  },
+  "hint": {
+    "en": "Walk all three distances in the array.",
+    "zh-Hans": "把数组里的三个距离都走完。"
+  },
+  "cursor": {
+    "line": 1,
+    "col": 18
+  },
+  "limits": {
+    "steps": 3,
+    "lines": 4
+  }
+}

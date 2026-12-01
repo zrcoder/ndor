@@ -1,0 +1,2 @@
+word := "suny"
+step len(word)*10

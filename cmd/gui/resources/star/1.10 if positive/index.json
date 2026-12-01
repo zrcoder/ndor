@@ -1,0 +1,23 @@
+{
+  "background": "#f3efff",
+  "stars": [
+    {
+      "y": 20
+    }
+  ],
+  "name": {
+    "en": "Which Way Is Up",
+    "zh-Hans": "哪边是上"
+  },
+  "hint": {
+    "en": "Make n positive so the first branch moves forward.",
+    "zh-Hans": "让 n 为正数，第一个分支就会前进。"
+  },
+  "cursor": {
+    "line": 1
+  },
+  "limits": {
+    "steps": 1,
+    "lines": 6
+  }
+}

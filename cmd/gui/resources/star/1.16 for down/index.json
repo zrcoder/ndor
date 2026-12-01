@@ -1,0 +1,33 @@
+{
+  "background": "#fff0f5",
+  "stars": [
+    {
+      "x": 0,
+      "y": 10
+    },
+    {
+      "x": 0,
+      "y": 20
+    },
+    {
+      "x": 0,
+      "y": 30
+    }
+  ],
+  "name": {
+    "en": "Counting Down",
+    "zh-Hans": "倒着数"
+  },
+  "hint": {
+    "en": "Count down from three to collect every star.",
+    "zh-Hans": "从三倒数到一，收齐所有星星。"
+  },
+  "cursor": {
+    "line": 1,
+    "col": 11
+  },
+  "limits": {
+    "steps": 3,
+    "lines": 3
+  }
+}

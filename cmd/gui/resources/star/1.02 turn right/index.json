@@ -1,0 +1,35 @@
+{
+  "background": "#f0fff4",
+  "stars": [
+    {
+      "x": 0,
+      "y": 20
+    },
+    {
+      "x": 20,
+      "y": 20
+    }
+  ],
+  "obstacles": [
+    {
+      "x": 10,
+      "y": 10
+    }
+  ],
+  "name": {
+    "en": "Around the Corner",
+    "zh-Hans": "转过街角"
+  },
+  "hint": {
+    "en": "Walk forward, turn right, then walk forward again.",
+    "zh-Hans": "先向上，再右转，然后向右走。"
+  },
+  "cursor": {
+    "line": 3,
+    "col": 0
+  },
+  "limits": {
+    "steps": 2,
+    "lines": 3
+  }
+}

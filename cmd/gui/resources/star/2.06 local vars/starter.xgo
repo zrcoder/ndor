@@ -1,0 +1,7 @@
+func walk(d float64) {
+	x := d
+	step x
+	step 
+}
+
+walk 10

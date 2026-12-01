@@ -1,2 +1,0 @@
-dist := map[string]float64{"up": 30, "down": 10}
-step dist["down"]

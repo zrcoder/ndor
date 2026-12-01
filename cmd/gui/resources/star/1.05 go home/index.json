@@ -1,0 +1,33 @@
+{
+  "background": "#fff0f5",
+  "stars": [
+    {
+      "y": 20
+    },
+    {
+      "x": 20
+    }
+  ],
+  "obstacles": [
+    {
+      "x": 10,
+      "y": 10
+    }
+  ],
+  "name": {
+    "en": "Return Home",
+    "zh-Hans": "回到起点"
+  },
+  "hint": {
+    "en": "Walk forward, go home, turn right, then walk forward again.",
+    "zh-Hans": "先向上，再回家，然后向右走。"
+  },
+  "cursor": {
+    "line": 4,
+    "col": 6
+  },
+  "limits": {
+    "steps": 2,
+    "lines": 4
+  }
+}
