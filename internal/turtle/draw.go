@@ -77,12 +77,8 @@ func (p *Program) Draw(painter *ui.Painter, r ui.Rect, gopher *ui.Bitmap) {
 		}
 		painter.StrokePath(&ln, s.width, ui.Color{R: s.color[0], G: s.color[1], B: s.color[2], A: s.color[3]})
 	}
-	// The planned path shows as a faint dashed guide until the code runs.
+	// The planned path shows as a light blue dashed guide until the code runs.
 	if len(p.ghost) > 0 {
-		base := uint8(0)
-		if !light {
-			base = 255
-		}
 		for _, s := range p.ghost {
 			if len(s.pts) < 2 {
 				continue
@@ -93,7 +89,7 @@ func (p *Program) Draw(painter *ui.Painter, r ui.Rect, gopher *ui.Bitmap) {
 				ln.LineTo(sx(q), sy(q))
 			}
 			ln.Dash(0, 5, 5)
-			painter.StrokePath(&ln, 1.5, ui.RGBA(base, base, base, 0.3))
+			painter.StrokePath(&ln, 1.5, ui.RGBA(120, 180, 240, 0.75))
 		}
 	}
 	for _, s := range p.state.segments {

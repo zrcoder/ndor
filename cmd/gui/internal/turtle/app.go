@@ -41,7 +41,8 @@ type App struct {
 	levelSel int // -1 is free drawing
 	cfg      *Config
 	solution string
-	freeBuf  string // editor text kept while tutorial mode is on
+	guide    *turtlelib.Program // chapter 2's dashed solution trail
+	freeBuf  string             // editor text kept while tutorial mode is on
 	finished bool
 	hint     comp.Alert
 	result   result
@@ -99,7 +100,7 @@ func (a *App) selectLevel(c *ui.Context, i int) {
 	a.ws.ClearError()
 
 	if i < 0 {
-		a.cfg, a.solution = nil, ""
+		a.cfg, a.solution, a.guide = nil, "", nil
 		buf := a.freeBuf
 		if buf == "" {
 			buf = freeCode
@@ -114,7 +115,7 @@ func (a *App) selectLevel(c *ui.Context, i int) {
 
 	cfg, starter, solution, err := LoadLevel(a.fsys, a.index.Levels[i])
 	if err != nil {
-		a.cfg = nil
+		a.cfg, a.guide = nil, nil
 		a.prog = turtlelib.New()
 		if c != nil {
 			c.Invalidate()
@@ -122,6 +123,7 @@ func (a *App) selectLevel(c *ui.Context, i int) {
 		return
 	}
 	a.cfg, a.solution = &cfg, solution
+	a.guide = a.solutionGuide()
 	a.ws.Editor.Buffer.Set(starter)
 	a.ws.Editor.GoTo(cfg.Cursor.pos())
 	a.ws.FocusEditor()
@@ -131,21 +133,30 @@ func (a *App) selectLevel(c *ui.Context, i int) {
 	}
 }
 
-// newProgram returns the level's turtle. Chapter 2 levels also get the
-// solution trail as a light dashed guide until the code runs.
+// solutionGuide returns chapter 2's solution trail, pre-run; other
+// chapters show no dashed guide.
+func (a *App) solutionGuide() *turtlelib.Program {
+	if !strings.HasPrefix(a.index.Levels[a.levelSel], "2.") {
+		return nil
+	}
+	g, err := turtlelib.CompileLevel(a.solution, a.cfg.Level)
+	if err != nil {
+		return nil
+	}
+	for !g.Done() {
+		g.Advance()
+	}
+	return g
+}
+
+// newProgram returns the level's turtle with its dashed solution guide.
 func (a *App) newProgram() *turtlelib.Program {
 	if a.cfg == nil {
 		return turtlelib.New()
 	}
 	p := turtlelib.NewLevel(a.cfg.Level)
-	if !strings.HasPrefix(a.index.Levels[a.levelSel], "2.") {
-		return p
-	}
-	if g, err := turtlelib.CompileLevel(a.solution, a.cfg.Level); err == nil {
-		for !g.Done() {
-			g.Advance()
-		}
-		p.SetGhost(g)
+	if a.guide != nil {
+		p.SetGhost(a.guide)
 	}
 	return p
 }
@@ -243,6 +254,9 @@ func (a *App) runCode(c *ui.Context) {
 	}
 	a.ws.ClearError()
 	a.prog = p
+	if a.guide != nil {
+		p.SetGhost(a.guide)
+	}
 	a.steps = 0
 	a.finished = false
 	a.animStart = time.Now()
