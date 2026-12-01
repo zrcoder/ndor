@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Electric Fan",
+    "zh-Hans": "风扇"
+  },
+  "hint": {
+    "en": "A scaled bezier with a dashed stroke looks like an electric fan.",
+    "zh-Hans": "缩放后的贝塞尔曲线配上虚线描边，像一台风扇。"
+  }
+}

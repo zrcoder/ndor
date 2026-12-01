@@ -1,0 +1,36 @@
+{
+  "background": "#f3efff",
+  "stars": [
+    {
+      "x": -4,
+      "y": 6
+    },
+    {
+      "x": -1,
+      "y": 10
+    },
+    {
+      "x": 0,
+      "y": 3
+    },
+    {
+      "x": 3,
+      "y": -3
+    }
+  ],
+  "name": {
+    "en": "Arrow",
+    "zh-Hans": "箭头"
+  },
+  "hint": {
+    "en": "Go out, come home, and add the other barb.",
+    "zh-Hans": "先走出去，回家，再补另一边箭羽。"
+  },
+  "cursor": {
+    "line": 1
+  },
+  "limits": {
+    "steps": 3,
+    "lines": 6
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "background": "#f0fff4",
+  "stars": [
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 2,
+      "y": -29
+    },
+    {
+      "x": 10,
+      "y": 10
+    },
+    {
+      "x": 13,
+      "y": -22
+    },
+    {
+      "x": 22,
+      "y": -13
+    },
+    {
+      "x": 22,
+      "y": 2
+    }
+  ],
+  "name": {
+    "en": "Hex Spiral",
+    "zh-Hans": "六角螺旋"
+  },
+  "hint": {
+    "en": "Grow a hexagon step by step.",
+    "zh-Hans": "一步一步把六边形放大。"
+  },
+  "cursor": {
+    "line": 1
+  },
+  "limits": {
+    "steps": 5,
+    "lines": 6
+  }
+}

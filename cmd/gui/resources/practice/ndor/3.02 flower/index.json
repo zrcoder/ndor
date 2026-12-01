@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Flower",
+    "zh-Hans": "花瓣"
+  },
+  "hint": {
+    "en": "Rotate an ellipse around the origin in a loop to build a flower.",
+    "zh-Hans": "循环里绕原点旋转再画椭圆，就能组成一朵花。"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "background": "#fff7e6",
+  "stars": [
+    {
+      "x": -8,
+      "y": -10
+    },
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 0,
+      "y": -10
+    },
+    {
+      "x": 8,
+      "y": -10
+    },
+    {
+      "x": 10,
+      "y": 5
+    }
+  ],
+  "name": {
+    "en": "Square Spiral",
+    "zh-Hans": "方形螺旋"
+  },
+  "hint": {
+    "en": "Grow the step by five after every turn.",
+    "zh-Hans": "每次转弯后把步长增加 5。"
+  },
+  "cursor": {
+    "line": 1
+  },
+  "limits": {
+    "steps": 4,
+    "lines": 6
+  }
+}

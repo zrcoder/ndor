@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Rainbow",
+    "zh-Hans": "彩虹"
+  },
+  "hint": {
+    "en": "Loop over colors, drawing a smaller arc each time.",
+    "zh-Hans": "遍历颜色，每次画更小的一段圆弧。"
+  }
+}

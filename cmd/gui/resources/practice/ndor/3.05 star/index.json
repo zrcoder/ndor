@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Star",
+    "zh-Hans": "五角星"
+  },
+  "hint": {
+    "en": "Even-indexed jumps (`index = i*2 % n`) skip every other vertex of the pentagon.",
+    "zh-Hans": "隔一个点跳过去（`index = i*2 % n`）就能画出五角星。"
+  }
+}

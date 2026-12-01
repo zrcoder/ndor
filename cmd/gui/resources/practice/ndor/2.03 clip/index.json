@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Clip",
+    "zh-Hans": "裁剪"
+  },
+  "hint": {
+    "en": "`clip` uses the current path to clip later drawing; repeated `clip`s intersect.",
+    "zh-Hans": "`clip` 用当前路径裁剪之后的内容；多次 clip 取交集。"
+  }
+}

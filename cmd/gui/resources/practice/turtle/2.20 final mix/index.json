@@ -1,0 +1,48 @@
+{
+  "background": "#eef6ff",
+  "stars": [
+    {
+      "x": -7,
+      "y": 2
+    },
+    {
+      "x": -5,
+      "y": -3
+    },
+    {
+      "x": -2,
+      "y": 3
+    },
+    {
+      "x": 0,
+      "y": -1
+    },
+    {
+      "x": 2,
+      "y": -7
+    },
+    {
+      "x": 3,
+      "y": 5
+    },
+    {
+      "x": 5,
+      "y": 0
+    }
+  ],
+  "name": {
+    "en": "The Grand Tour",
+    "zh-Hans": "大巡游"
+  },
+  "hint": {
+    "en": "Three small squares, each turned a third of a circle.",
+    "zh-Hans": "三个小方块，每次转三分之一圈。"
+  },
+  "cursor": {
+    "line": 1
+  },
+  "limits": {
+    "steps": 12,
+    "lines": 7
+  }
+}

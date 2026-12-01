@@ -1,0 +1,40 @@
+{
+  "background": "#f3efff",
+  "stars": [
+    {
+      "x": 0,
+      "y": 11
+    },
+    {
+      "x": 0,
+      "y": 6
+    },
+    {
+      "x": 2,
+      "y": 1
+    },
+    {
+      "x": 9,
+      "y": 15
+    },
+    {
+      "x": 9,
+      "y": 6
+    }
+  ],
+  "name": {
+    "en": "Diamond",
+    "zh-Hans": "菱形"
+  },
+  "hint": {
+    "en": "Alternate 60 and 120 degree turns.",
+    "zh-Hans": "60 度和 120 度的转弯交替。"
+  },
+  "cursor": {
+    "line": 1
+  },
+  "limits": {
+    "steps": 4,
+    "lines": 6
+  }
+}

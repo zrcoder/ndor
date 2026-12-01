@@ -1,0 +1,6 @@
+d := 5
+for range 4 {
+	step d
+	right 120
+	d = d + 5
+}

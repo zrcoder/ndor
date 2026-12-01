@@ -1,0 +1,36 @@
+{
+  "background": "#eef6ff",
+  "stars": [
+    {
+      "x": -3,
+      "y": 7
+    },
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 5,
+      "y": 10
+    },
+    {
+      "x": 7,
+      "y": 3
+    }
+  ],
+  "name": {
+    "en": "Eight-Point Star",
+    "zh-Hans": "八角星"
+  },
+  "hint": {
+    "en": "A 135 degree turn makes eight points.",
+    "zh-Hans": "转 135 度画出八角星。"
+  },
+  "cursor": {
+    "line": 1
+  },
+  "limits": {
+    "steps": 8,
+    "lines": 4
+  }
+}

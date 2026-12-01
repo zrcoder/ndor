@@ -1,0 +1,26 @@
+{
+  "title": {
+    "en": "Ndor",
+    "zh-Hans": "ndor"
+  },
+  "levels": [
+    "1.01 circle",
+    "1.02 line",
+    "1.03 bezier",
+    "1.04 ellipse",
+    "1.05 rectangle",
+    "1.06 arc",
+    "1.07 ellipseArc",
+    "1.08 polygon",
+    "1.09 text",
+    "2.01 color width",
+    "2.02 dash",
+    "2.03 clip",
+    "2.04 push pop rotate",
+    "3.01 fan",
+    "3.02 flower",
+    "3.03 rainbow",
+    "3.04 line width",
+    "3.05 star"
+  ]
+}

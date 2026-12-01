@@ -1,0 +1,7 @@
+for i := 3; i > 0; i-- {
+	for range 4 {
+		step i*5
+		right 90
+	}
+	right 90
+}

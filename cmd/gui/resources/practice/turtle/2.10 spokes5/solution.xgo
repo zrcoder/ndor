@@ -1,0 +1,5 @@
+for i := range 5 {
+	right float64(i)*72
+	step 10
+	home
+}

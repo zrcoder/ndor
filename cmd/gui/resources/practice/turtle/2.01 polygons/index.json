@@ -1,0 +1,60 @@
+{
+  "background": "#eef6ff",
+  "stars": [
+    {
+      "x": 23,
+      "y": -23
+    },
+    {
+      "x": -45,
+      "y": 24
+    },
+    {
+      "x": -40,
+      "y": -25
+    },
+    {
+      "x": 4,
+      "y": 22
+    },
+    {
+      "x": 0,
+      "y": -13
+    },
+    {
+      "x": 41,
+      "y": -16
+    },
+    {
+      "x": -49,
+      "y": -11
+    },
+    {
+      "x": 8,
+      "y": -26
+    },
+    {
+      "x": -32,
+      "y": 17
+    },
+    {
+      "x": 12,
+      "y": 10
+    }
+  ],
+  "name": {
+    "en": "Drawing Polygons",
+    "zh-Hans": "画多边形"
+  },
+  "hint": {
+    "en": "Write polygon(n, side) once. The calls below then draw a triangle, square, pentagon, hexagon and a near-circle.",
+    "zh-Hans": "写一次 polygon(n, side)，下面的调用就会画出三角形、正方形、五边形、六边形和近似圆。"
+  },
+  "cursor": {
+    "line": 2
+  },
+  "limits": {
+    "steps": 60,
+    "lines": 40
+  }
+}

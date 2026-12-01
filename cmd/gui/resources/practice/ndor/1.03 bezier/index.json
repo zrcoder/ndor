@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Curve",
+    "zh-Hans": "曲线"
+  },
+  "hint": {
+    "en": "After `from`, `bezier` with one control point draws a quadratic curve.",
+    "zh-Hans": "`from` 之后，`bezier` 带一个控制点就是二次贝塞尔曲线。"
+  }
+}

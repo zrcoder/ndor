@@ -1,0 +1,8 @@
+func stride(d float64) {
+	step d
+}
+
+ds := [3]float64{5, 10, 15}
+for d <- ds {
+	stride d
+}

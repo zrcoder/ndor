@@ -16,7 +16,7 @@ type IconButtonOption struct {
 
 func IconButton(c *ui.Context, opt IconButtonOption) ui.Element {
 	t := c.Theme()
-	btn := kit.Press(ui.ButtonBase(c).Margin(t.Space(2.5)).Padding(t.Space(2)).Radius(t.Radius))
+	btn := kit.Press(ui.ButtonBase(c).Margin(t.Space(2)).Padding(t.Space(1.5)).Radius(t.Radius))
 	if opt.Primary {
 		btn.Background(btn.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(btn.Hovered())), ui.Snappy)).TextColor(t.AccentText)
 	} else {

@@ -1,0 +1,44 @@
+{
+  "background": "#fff7e6",
+  "stars": [
+    {
+      "x": -9,
+      "y": 3
+    },
+    {
+      "x": -6,
+      "y": -8
+    },
+    {
+      "x": 0,
+      "y": 10
+    },
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 5,
+      "y": -8
+    },
+    {
+      "x": 10,
+      "y": 3
+    }
+  ],
+  "name": {
+    "en": "Five Rays",
+    "zh-Hans": "五条射线"
+  },
+  "hint": {
+    "en": "Space the rays by 72 degrees.",
+    "zh-Hans": "五条射线相隔 72 度。"
+  },
+  "cursor": {
+    "line": 1
+  },
+  "limits": {
+    "steps": 5,
+    "lines": 5
+  }
+}

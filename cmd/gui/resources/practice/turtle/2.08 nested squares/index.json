@@ -1,0 +1,48 @@
+{
+  "background": "#eef6ff",
+  "stars": [
+    {
+      "x": -2,
+      "y": 0
+    },
+    {
+      "x": 0,
+      "y": 15
+    },
+    {
+      "x": 0,
+      "y": -10
+    },
+    {
+      "x": 7,
+      "y": 0
+    },
+    {
+      "x": 10,
+      "y": -10
+    },
+    {
+      "x": 15,
+      "y": 15
+    },
+    {
+      "x": 15,
+      "y": 2
+    }
+  ],
+  "name": {
+    "en": "Squares Inside",
+    "zh-Hans": "层层方块"
+  },
+  "hint": {
+    "en": "Shrink the side by five each round.",
+    "zh-Hans": "每圈把边长减少 5。"
+  },
+  "cursor": {
+    "line": 1
+  },
+  "limits": {
+    "steps": 12,
+    "lines": 7
+  }
+}

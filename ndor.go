@@ -13,9 +13,6 @@ import (
 // as SVG.
 type Drawing = ndor.Drawing
 
-// SetHanddrawn turns the hand-drawn style on or off for later compilations.
-func SetHanddrawn(on bool) { ndor.SetHanddrawn(on) }
-
 // Compile executes the code and returns its recorded drawing.
 func Compile(code string) (*Drawing, *xgoerr.LineError) {
 	if strings.TrimSpace(code) == "" {

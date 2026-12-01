@@ -50,7 +50,7 @@ func SpriteSheet(fsys fs.FS, name string, frames, size int) []*ui.Bitmap {
 // DocLoader returns a wiki loader for a module: Chinese reads its pages,
 // every other language en/.
 func DocLoader(fsys fs.FS, module string) func(locale string, tab int) string {
-	names := [...]string{"Home.md", "Api.md", "Tutorials.md"}
+	names := [...]string{"Home.md", "Api.md"}
 	dir := "resources/wiki/" + module + "/"
 
 	return func(locale string, tab int) string {

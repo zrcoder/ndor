@@ -12,28 +12,28 @@ import (
 
 // WorkspaceConfig configures the shared workspace shell.
 type WorkspaceConfig struct {
-	Code         string
-	ExampleNames []string
-	Examples     map[string]string
-	DocModule    string
-	Canvas       func(c *ui.Context)
-	OnRun        func(c *ui.Context)
-	OnHelp       func()
+	Code       string
+	DocModule  string
+	Canvas     func(c *ui.Context)
+	OnRun      func(c *ui.Context)
+	OnPractice func(level int) // fired on tutorial toggle: 0 to enter, -1 to leave
+	OnHelp     func()          // replaces opening the docs, e.g. with a level hint
 }
 
 // Workspace lays out the canvas, code editor, help dialog and floating buttons.
 type Workspace struct {
-	Editor      *editor.State
-	cfg         WorkspaceConfig
-	help        *Help
-	settings    *Settings
-	copyBtn     *CopyButton
-	helpImg     *ui.Bitmap
-	runImg      *ui.Bitmap
-	errLine     int
-	errMsg      string
-	errVer      uint64
-	focusEditor bool
+	Editor       *editor.State
+	cfg          WorkspaceConfig
+	help         *Help
+	copyBtn      *CopyButton
+	helpImg      *ui.Bitmap
+	runImg       *ui.Bitmap
+	errLine      int
+	errMsg       string
+	errVer       uint64
+	focusEditor  bool
+	settingsOpen bool
+	practice     bool
 }
 
 // NewWorkspace creates a workspace.
@@ -47,17 +47,23 @@ func NewWorkspace(fsys fs.FS, cfg WorkspaceConfig) *Workspace {
 	w.Editor.Buffer.SetLanguage(editor.LanguageNamed("c"))
 
 	w.help = NewHelp(HelpConfig{
-		DialogImg:     assets.Bitmap(fsys, "teacher.png"),
-		ExampleNames:  cfg.ExampleNames,
-		Examples:      cfg.Examples,
-		OnPickExample: w.Editor.Buffer.Set,
-		LoadDoc:       assets.DocLoader(fsys, cfg.DocModule),
-		OnOpen:        cfg.OnHelp,
+		LoadDoc: assets.DocLoader(fsys, cfg.DocModule),
 	})
 
 	w.copyBtn = NewCopyButton(func() string { return w.Editor.Buffer.String() })
-	w.settings = NewSettings()
 	return w
+}
+
+// Docs opens the help document modal.
+func (w *Workspace) Docs() { w.help.Open() }
+
+// openHelp runs the help button action: the app's own when it has one.
+func (w *Workspace) openHelp() {
+	if w.cfg.OnHelp != nil {
+		w.cfg.OnHelp()
+		return
+	}
+	w.help.Open()
 }
 
 // FocusEditor focuses the code editor in the next frame.
@@ -121,15 +127,26 @@ func (w *Workspace) viewError(c *ui.Context) {
 // View renders the workspace.
 func (w *Workspace) View(c *ui.Context) {
 	if c.Shortcut(ui.Ctrl, ui.KeyH) {
-		w.help.Open()
+		w.openHelp()
 		c.Invalidate()
 	}
 	if c.Shortcut(ui.Ctrl, ui.KeyR) {
 		w.cfg.OnRun(c)
 	}
 
+	if pref.Practice != w.practice {
+		w.practice = pref.Practice
+		if w.cfg.OnPractice != nil {
+			level := -1
+			if w.practice {
+				level = 0
+			}
+			w.cfg.OnPractice(level)
+		}
+	}
+
 	w.help.View(c)
-	w.settings.View(c)
+	settingsView(c, &w.settingsOpen)
 	w.markError(c.Theme())
 
 	ui.Row(c.Key("main")).Fill().Children(func() {
@@ -138,7 +155,7 @@ func (w *Workspace) View(c *ui.Context) {
 			ui.Row(c).Fill().Height(36).Children(func() {
 				ui.Spacer(c)
 				w.copyBtn.View(c)
-				w.settings.Button(c)
+				IconButton(c, IconButtonOption{Icon: icon.Must("settings"), OnClick: func() { w.settingsOpen = true }})
 			})
 			ui.Box(c.Key("code")).Fill().Children(func() {
 				elem := editor.View(c, w.Editor).Fill()
@@ -151,5 +168,5 @@ func (w *Workspace) View(c *ui.Context) {
 		})
 	})
 
-	FloatButtons(c, w.helpImg, w.runImg, w.help.Open, func() { w.cfg.OnRun(c) })
+	FloatButtons(c, w.helpImg, w.runImg, w.openHelp, func() { w.cfg.OnRun(c) })
 }

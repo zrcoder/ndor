@@ -1,0 +1,48 @@
+{
+  "background": "#f0fff4",
+  "stars": [
+    {
+      "x": 0,
+      "y": 28
+    },
+    {
+      "x": 0,
+      "y": 7
+    },
+    {
+      "x": 1,
+      "y": 0
+    },
+    {
+      "x": 1,
+      "y": 14
+    },
+    {
+      "x": 1,
+      "y": 21
+    },
+    {
+      "x": 4,
+      "y": 4
+    },
+    {
+      "x": 4,
+      "y": 10
+    }
+  ],
+  "name": {
+    "en": "Waves",
+    "zh-Hans": "波浪"
+  },
+  "hint": {
+    "en": "Swing left and right while moving up.",
+    "zh-Hans": "向上前进的同时左右摆动。"
+  },
+  "cursor": {
+    "line": 1
+  },
+  "limits": {
+    "steps": 8,
+    "lines": 7
+  }
+}

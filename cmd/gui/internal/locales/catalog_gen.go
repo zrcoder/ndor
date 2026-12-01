@@ -134,14 +134,14 @@ func (msgs Messages) Help() string {
 	return Catalog.Format(msgs.locale, "help", nil)
 }
 
-// Examples says "Examples"
+// Practice says "Practice"
 // in the language the app shows.
-func Examples() string { return In(i18n.Locale()).Examples() }
+func Practice() string { return In(i18n.Locale()).Practice() }
 
-// Examples says "Examples"
+// Practice says "Practice"
 // in the language of msgs.
-func (msgs Messages) Examples() string {
-	return Catalog.Format(msgs.locale, "examples", nil)
+func (msgs Messages) Practice() string {
+	return Catalog.Format(msgs.locale, "practice", nil)
 }
 
 // Document says "Document"
@@ -172,16 +172,6 @@ func TabApi() string { return In(i18n.Locale()).TabApi() }
 // in the language of msgs.
 func (msgs Messages) TabApi() string {
 	return Catalog.Format(msgs.locale, "tab_api", nil)
-}
-
-// TabTutorials says "Tutorials"
-// in the language the app shows.
-func TabTutorials() string { return In(i18n.Locale()).TabTutorials() }
-
-// TabTutorials says "Tutorials"
-// in the language of msgs.
-func (msgs Messages) TabTutorials() string {
-	return Catalog.Format(msgs.locale, "tab_tutorials", nil)
 }
 
 // SaveImage says "Save Image"
@@ -224,24 +214,14 @@ func (msgs Messages) Saved() string {
 	return Catalog.Format(msgs.locale, "saved", nil)
 }
 
-// Sketch says "Sketch"
+// Chapter says "Chapter {n, number}"
 // in the language the app shows.
-func Sketch() string { return In(i18n.Locale()).Sketch() }
+func Chapter(n int) string { return In(i18n.Locale()).Chapter(n) }
 
-// Sketch says "Sketch"
+// Chapter says "Chapter {n, number}"
 // in the language of msgs.
-func (msgs Messages) Sketch() string {
-	return Catalog.Format(msgs.locale, "sketch", nil)
-}
-
-// Chapter says "Chapter"
-// in the language the app shows.
-func Chapter() string { return In(i18n.Locale()).Chapter() }
-
-// Chapter says "Chapter"
-// in the language of msgs.
-func (msgs Messages) Chapter() string {
-	return Catalog.Format(msgs.locale, "chapter", nil)
+func (msgs Messages) Chapter(n int) string {
+	return Catalog.Format(msgs.locale, "chapter", map[string]any{"n": n})
 }
 
 // Hint says "Hint"
@@ -292,14 +272,4 @@ func StatusIncomplete() string { return In(i18n.Locale()).StatusIncomplete() }
 // in the language of msgs.
 func (msgs Messages) StatusIncomplete() string {
 	return Catalog.Format(msgs.locale, "status_incomplete", nil)
-}
-
-// JsonInvalid says "Invalid JSON"
-// in the language the app shows.
-func JsonInvalid() string { return In(i18n.Locale()).JsonInvalid() }
-
-// JsonInvalid says "Invalid JSON"
-// in the language of msgs.
-func (msgs Messages) JsonInvalid() string {
-	return Catalog.Format(msgs.locale, "json_invalid", nil)
 }

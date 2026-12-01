@@ -1,0 +1,7 @@
+for range 4 {
+	right 45
+	step 5
+	left 90
+	step 5
+	right 45
+}

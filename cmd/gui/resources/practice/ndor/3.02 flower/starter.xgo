@@ -1,0 +1,4 @@
+color 0, 0, 0, 50
+for i <- :6 {
+    // push -> rotate 0, 0, float64(i)*30 -> ellipse 0, 0, 400, 80 -> fill -> pop
+}

@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Line",
+    "zh-Hans": "直线"
+  },
+  "hint": {
+    "en": "`from` moves the pen, `to` draws a segment; end with `stroke`.",
+    "zh-Hans": "`from` 移到起点，`to` 画线段，最后 `stroke`。"
+  }
+}

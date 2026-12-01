@@ -1,0 +1,46 @@
+{
+  "background": "#fff7e6",
+  "stars": [
+    {
+      "x": 0,
+      "y": 5
+    },
+    {
+      "x": 0,
+      "y": 10
+    },
+    {
+      "x": 2,
+      "y": 0
+    },
+    {
+      "x": 5,
+      "y": 10
+    },
+    {
+      "x": 5,
+      "y": 5
+    }
+  ],
+  "obstacles": [
+    {
+      "x": 8,
+      "y": 3
+    }
+  ],
+  "name": {
+    "en": "A Longer Side",
+    "zh-Hans": "长边"
+  },
+  "hint": {
+    "en": "Alternate a ten-step side with a five-step side.",
+    "zh-Hans": "十步和五步的边交替走。"
+  },
+  "cursor": {
+    "line": 1
+  },
+  "limits": {
+    "steps": 4,
+    "lines": 6
+  }
+}

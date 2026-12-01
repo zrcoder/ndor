@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Rounded Rectangle",
+    "zh-Hans": "圆角矩形"
+  },
+  "hint": {
+    "en": "The fifth `rectangle` argument rounds the corners.",
+    "zh-Hans": "`rectangle` 的第五个参数指定圆角半径。"
+  }
+}

@@ -45,26 +45,6 @@ fill
 	}
 }
 
-func TestSetHanddrawn(t *testing.T) {
-	t.Cleanup(func() { SetHanddrawn(false) })
-	code := `color "black"
-rectangle -100, -60, 200, 120
-stroke`
-	SetHanddrawn(false)
-	plain, lineErr := Compile(code)
-	if lineErr != nil {
-		t.Fatal(lineErr)
-	}
-	SetHanddrawn(true)
-	sketch, lineErr := Compile(code)
-	if lineErr != nil {
-		t.Fatal(lineErr)
-	}
-	if string(plain.SVG()) == string(sketch.SVG()) {
-		t.Fatal("SetHanddrawn(true) did not change the drawing")
-	}
-}
-
 func TestLineWidthAndEllipseArc(t *testing.T) {
 	const code = `color "black"
 lineWidth 3

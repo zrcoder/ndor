@@ -77,6 +77,25 @@ func (p *Program) Draw(painter *ui.Painter, r ui.Rect, gopher *ui.Bitmap) {
 		}
 		painter.StrokePath(&ln, s.width, ui.Color{R: s.color[0], G: s.color[1], B: s.color[2], A: s.color[3]})
 	}
+	// The planned path shows as a faint dashed guide until the code runs.
+	if len(p.ghost) > 0 {
+		base := uint8(0)
+		if !light {
+			base = 255
+		}
+		for _, s := range p.ghost {
+			if len(s.pts) < 2 {
+				continue
+			}
+			ln := ui.Path{}
+			ln.MoveTo(sx(s.pts[0]), sy(s.pts[0]))
+			for _, q := range s.pts[1:] {
+				ln.LineTo(sx(q), sy(q))
+			}
+			ln.Dash(0, 5, 5)
+			painter.StrokePath(&ln, 1.5, ui.RGBA(base, base, base, 0.3))
+		}
+	}
 	for _, s := range p.state.segments {
 		strokeSeg(s)
 	}
@@ -166,12 +185,9 @@ func isLight(c ui.Color) bool {
 	return int(c.R)*299+int(c.G)*587+int(c.B)*114 > 150000
 }
 
-func levelPenColor(background string) [4]uint8 {
-	c, ok := parseCSSColor(background)
-	if !ok || c.A == 0 || isLight(c) {
-		return [4]uint8{20, 20, 20, 255}
-	}
-	return [4]uint8{255, 255, 255, 255}
+// levelPenColor is the default pen color: golden yellow.
+func levelPenColor() [4]uint8 {
+	return [4]uint8{224, 168, 0, 255}
 }
 
 const gopherDrawSize = 35

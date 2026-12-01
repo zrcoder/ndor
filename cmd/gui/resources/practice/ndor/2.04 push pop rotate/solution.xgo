@@ -1,0 +1,14 @@
+color "steelblue"
+lineWidth 2
+
+for i <- :5 {
+    push
+    rotate 0, 0, float64(i)*60
+    rectangle 40, -10, 160, 20
+    stroke
+    pop
+}
+
+color "orange"
+rectangle -8, -25, 16, 50
+fill

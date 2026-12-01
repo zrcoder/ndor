@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Push, Pop and Rotate",
+    "zh-Hans": "状态栈与旋转"
+  },
+  "hint": {
+    "en": "Wrap each `rotate` with `push`/`pop` so rotations do not pile up.",
+    "zh-Hans": "每次 `rotate` 用 `push`/`pop` 包起来，避免旋转叠加。"
+  }
+}

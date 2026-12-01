@@ -1,0 +1,40 @@
+{
+  "background": "#effcff",
+  "stars": [
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 0,
+      "y": 5
+    },
+    {
+      "x": 1,
+      "y": 10
+    },
+    {
+      "x": 7,
+      "y": 10
+    },
+    {
+      "x": 10,
+      "y": 15
+    }
+  ],
+  "name": {
+    "en": "Around the Corner",
+    "zh-Hans": "拐角"
+  },
+  "hint": {
+    "en": "Two turns reach the last star.",
+    "zh-Hans": "两次转弯就能碰到最后的星星。"
+  },
+  "cursor": {
+    "line": 1
+  },
+  "limits": {
+    "steps": 3,
+    "lines": 5
+  }
+}

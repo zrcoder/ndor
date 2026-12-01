@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Color and Line Width",
+    "zh-Hans": "颜色与线宽"
+  },
+  "hint": {
+    "en": "`color` and `lineWidth` affect everything drawn afterwards.",
+    "zh-Hans": "`color` 和 `lineWidth` 只影响之后绘制的内容。"
+  }
+}

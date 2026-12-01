@@ -1,0 +1,4 @@
+for range 8 {
+	step 10
+	right 135
+}

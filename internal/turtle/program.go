@@ -70,6 +70,7 @@ type Program struct {
 	lines        int
 	viewMin      pt
 	viewMax      pt
+	ghost        []seg
 }
 
 // New returns an empty program with a cleared turtle.
@@ -87,7 +88,7 @@ func NewLevel(level Level) *Program {
 	p.homePt = pt{level.Start.X * cell, level.Start.Y * cell}
 	p.viewMin, p.viewMax = levelBounds(level)
 	p.homeAngle = level.Start.Angle
-	p.defaultColor = levelPenColor(level.Background)
+	p.defaultColor = levelPenColor()
 	p.collected = make([]bool, len(level.Stars))
 	p.state.x, p.state.y, p.state.angle = p.homePt.X, p.homePt.Y, p.homeAngle
 	p.state.penColor = p.defaultColor
@@ -272,6 +273,12 @@ func (p *Program) Advance() {
 
 // Collected reports which stars the path has reached.
 func (p *Program) Collected() []bool { return p.collected }
+
+// SetGhost keeps another program's trail to draw as a light dashed guide.
+func (p *Program) SetGhost(q *Program) {
+	q.state.flushCur()
+	p.ghost = q.state.segments
+}
 
 // AllCollected reports whether every star was reached.
 func (p *Program) AllCollected() bool {

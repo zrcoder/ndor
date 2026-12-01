@@ -1,0 +1,40 @@
+{
+  "background": "#effcff",
+  "stars": [
+    {
+      "x": -5,
+      "y": -8
+    },
+    {
+      "x": -4,
+      "y": 11
+    },
+    {
+      "x": 0,
+      "y": 2
+    },
+    {
+      "x": 3,
+      "y": -4
+    },
+    {
+      "x": 9,
+      "y": 0
+    }
+  ],
+  "name": {
+    "en": "Triangle Spiral",
+    "zh-Hans": "三角螺旋"
+  },
+  "hint": {
+    "en": "Turn 120 degrees and lengthen every side.",
+    "zh-Hans": "转 120 度并逐次加长边。"
+  },
+  "cursor": {
+    "line": 1
+  },
+  "limits": {
+    "steps": 4,
+    "lines": 6
+  }
+}

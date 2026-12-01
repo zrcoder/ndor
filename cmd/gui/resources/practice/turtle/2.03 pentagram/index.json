@@ -1,0 +1,44 @@
+{
+  "background": "#effcff",
+  "stars": [
+    {
+      "x": -6,
+      "y": 7
+    },
+    {
+      "x": 0,
+      "y": 15
+    },
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 2,
+      "y": 9
+    },
+    {
+      "x": 9,
+      "y": 11
+    },
+    {
+      "x": 9,
+      "y": 3
+    }
+  ],
+  "name": {
+    "en": "Five-Pointed Star",
+    "zh-Hans": "五角星"
+  },
+  "hint": {
+    "en": "A turn of 144 degrees draws a five-pointed star.",
+    "zh-Hans": "转 144 度画出五角星。"
+  },
+  "cursor": {
+    "line": 1
+  },
+  "limits": {
+    "steps": 5,
+    "lines": 4
+  }
+}

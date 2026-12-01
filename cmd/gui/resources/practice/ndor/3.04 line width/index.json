@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Growing Width",
+    "zh-Hans": "线宽渐变"
+  },
+  "hint": {
+    "en": "Increase `lineWidth` each iteration to grow the strokes.",
+    "zh-Hans": "每次循环增大 `lineWidth`，线条就会越来越粗。"
+  }
+}

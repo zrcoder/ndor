@@ -1,0 +1,48 @@
+{
+  "background": "#fff0f5",
+  "stars": [
+    {
+      "x": 0,
+      "y": -2
+    },
+    {
+      "x": 0,
+      "y": 9
+    },
+    {
+      "x": 0,
+      "y": 3
+    },
+    {
+      "x": 1,
+      "y": -10
+    },
+    {
+      "x": 10,
+      "y": 10
+    },
+    {
+      "x": 10,
+      "y": -10
+    },
+    {
+      "x": 10,
+      "y": 0
+    }
+  ],
+  "name": {
+    "en": "Twin Squares",
+    "zh-Hans": "两个方块"
+  },
+  "hint": {
+    "en": "Draw a square, turn, then draw another.",
+    "zh-Hans": "画一个方块，转一下，再画一个。"
+  },
+  "cursor": {
+    "line": 1
+  },
+  "limits": {
+    "steps": 8,
+    "lines": 7
+  }
+}

@@ -1,0 +1,5 @@
+for range 3 {
+	step 10
+	step -10
+	right 90
+}

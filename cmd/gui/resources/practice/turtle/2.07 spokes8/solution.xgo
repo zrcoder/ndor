@@ -1,0 +1,5 @@
+for i := range 8 {
+	right float64(i)*45
+	step 10
+	home
+}

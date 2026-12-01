@@ -7,16 +7,14 @@
 ![ndor](ndor2.png)
 ![turtle](turtle1.png)
 
-It contains two drawing modules, one coding game and a JSON viewer, all driven by code in [XGo](https://xgo.dev):
+It contains two drawing modules, each with a gamified tutorial mode, all driven by code in [XGo](https://xgo.dev).
 
-- **ndor** — free drawing with a canvas and a shape/path API (`circle`, `rectangle`, `bezier`, `fill`, `stroke`, colors, text, transforms...).
-- **turtle** — turtle graphics on a grid, where a turtle moves with `step`, `left`/`right`, `pen`, `color` and `width`, and the drawing is animated stroke by stroke.
-- **star** — a turtle-based level game for kids: guide Gopher through every star to finish a level. XGo is just the teaching language; the goal is to learn programming and engineering ideas.
-- **JSON** — paste JSON and explore it as a collapsible tree.
+- **ndor** — free drawing with a canvas and a shape/path API (`circle`, `rectangle`, `bezier`, `fill`, `stroke`, colors, text, transforms...). Its tutorial mode adds a level menu, hints, reset and reference solutions.
+- **turtle** — turtle graphics on a grid, where a turtle moves with `step`, `left`/`right`, `pen`, `color` and `width`, and the drawing is animated stroke by stroke. Its tutorial mode is a star-collecting game for kids: guide Gopher through every star to finish a level. XGo is just the teaching language; the goal is to learn programming and engineering ideas.
 
 ## gui
 
-A native GUI version built with [mygo](https://github.com/egoist/mygo), with all three in one window. Switch between `ndor`, `turtle` and `star` using the tabs.
+A native GUI version built with [mygo](https://github.com/egoist/mygo), with both modules in one window. Switch between `ndor` and `turtle` using the tabs.
 
 ## cli
 

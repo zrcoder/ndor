@@ -43,7 +43,6 @@ type state struct {
 	textColor   ui.Color
 	dashes      []float64
 	lineWidth   float64
-	handdrawn   bool
 }
 
 const (
@@ -400,7 +399,6 @@ type Context struct {
 	textColor   ui.Color
 	dashes      []float64
 	lineWidth   float64
-	handdrawn   bool
 	stack       []state
 
 	path       path
@@ -475,9 +473,9 @@ func NewContext() *Context {
 	return &Context{
 		Drawing:     &Drawing{},
 		matrix:      matrix{XX: 1, YY: -1},
-		fillColor:   ui.RGB(255, 255, 255),
+		fillColor:   ui.RGB(0, 0, 0),
 		strokeColor: ui.RGB(0, 0, 0),
-		textColor:   ui.Transparent,
+		textColor:   ui.RGB(0, 0, 0),
 		lineWidth:   1,
 	}
 }
@@ -635,20 +633,6 @@ func (c *Context) SetLineWidth(width float64) {
 	c.lineWidth = width
 }
 
-// SetHanddrawn turns the hand-drawn style on for later drawing and text.
-func (c *Context) SetHanddrawn(on bool) {
-	c.handdrawn = on
-}
-
-// paintedPath returns the path to paint and the extra room its wobble needs.
-func (c *Context) paintedPath() (path, float32) {
-	if !c.handdrawn {
-		return c.path, 0
-	}
-	w := float32(c.lineWidth)
-	return handDrawn(c.path, len(c.ops), w), sketchAmplitude(w)
-}
-
 func (c *Context) DrawString(s string, x, y float64, textSize ...float64) {
 	tx, ty := c.matrix.transformPoint(x, y)
 	angle := math.Atan2(c.matrix.YX, c.matrix.XX)
@@ -662,10 +646,6 @@ func (c *Context) DrawString(s string, x, y float64, textSize ...float64) {
 		size = float32(base)
 	}
 	fontFamily, svgFamily := textFontFamily, textFontFamily
-	if c.handdrawn {
-		registerDrawFont()
-		fontFamily, svgFamily = drawFontFamily, svgDrawFontFamily
-	}
 	font := ui.Font{Family: fontFamily, Size: size}
 	layout := ui.ShapeText(s, font, 0)
 	lines := layout.Lines()
@@ -710,11 +690,10 @@ func (c *Context) Fill() {
 }
 
 func (c *Context) FillPreserve() {
-	p, pad := c.paintedPath()
-	if r, ok := c.pathRect(pad); ok {
+	if r, ok := c.pathRect(0); ok {
 		c.ink.addRect(r)
 	}
-	c.ops = append(c.ops, fillOp{path: p, color: c.fillColor})
+	c.ops = append(c.ops, fillOp{path: c.path, color: c.fillColor})
 }
 
 func (c *Context) Stroke() {
@@ -727,12 +706,11 @@ func (c *Context) StrokePreserve() {
 	for i, v := range c.dashes {
 		dashes[i] = float32(v)
 	}
-	p, pad := c.paintedPath()
-	if r, ok := c.pathRect(float32(c.lineWidth/2) + pad); ok {
+	if r, ok := c.pathRect(float32(c.lineWidth / 2)); ok {
 		c.ink.addRect(r)
 	}
 	c.ops = append(c.ops, strokeOp{
-		path:   p,
+		path:   c.path,
 		color:  c.strokeColor,
 		width:  float32(c.lineWidth),
 		dashes: dashes,
@@ -740,9 +718,8 @@ func (c *Context) StrokePreserve() {
 }
 
 func (c *Context) Clip() {
-	p, pad := c.paintedPath()
-	c.ops = append(c.ops, clipOp{path: p, id: len(c.ops)})
-	if b := c.pathBox.expanded(pad); b.ok {
+	c.ops = append(c.ops, clipOp{path: c.path, id: len(c.ops)})
+	if b := c.pathBox; b.ok {
 		if c.clipBox.ok {
 			c.clipBox.x0, c.clipBox.y0 = max(c.clipBox.x0, b.x0), max(c.clipBox.y0, b.y0)
 			c.clipBox.x1, c.clipBox.y1 = min(c.clipBox.x1, b.x1), min(c.clipBox.y1, b.y1)
@@ -766,7 +743,6 @@ func (c *Context) Push() {
 		textColor:   c.textColor,
 		dashes:      c.dashes,
 		lineWidth:   c.lineWidth,
-		handdrawn:   c.handdrawn,
 	})
 }
 
@@ -782,7 +758,6 @@ func (c *Context) Pop() {
 	c.textColor = s.textColor
 	c.dashes = s.dashes
 	c.lineWidth = s.lineWidth
-	c.handdrawn = s.handdrawn
 }
 
 func (c *Context) Translate(x, y float64) {

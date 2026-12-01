@@ -1,0 +1,28 @@
+func polygon(n int, side float64) {
+	// TODO: repeat n times — step side, then turn 360/n degrees
+}
+
+func jump(x, y float64) {
+	pen "up"
+	home
+	right 90
+	step x
+	left 90
+	step y
+	pen "down"
+}
+
+jump -45, 10
+polygon 3, 14
+
+jump 0, 10
+polygon 4, 12
+
+jump -50, -22
+polygon 5, 10
+
+jump 0, -22
+polygon 6, 8
+
+jump 22, -22
+polygon 12, 5

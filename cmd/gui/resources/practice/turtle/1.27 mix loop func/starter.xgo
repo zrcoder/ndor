@@ -1,0 +1,8 @@
+func segment() {
+	step 20
+	right 90
+}
+
+for range 2 {
+	segment
+}

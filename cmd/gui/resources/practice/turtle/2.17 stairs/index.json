@@ -1,0 +1,48 @@
+{
+  "background": "#f3efff",
+  "stars": [
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 0,
+      "y": 5
+    },
+    {
+      "x": 5,
+      "y": 5
+    },
+    {
+      "x": 5,
+      "y": 10
+    },
+    {
+      "x": 10,
+      "y": 10
+    },
+    {
+      "x": 15,
+      "y": 15
+    },
+    {
+      "x": 20,
+      "y": 20
+    }
+  ],
+  "name": {
+    "en": "Stairs",
+    "zh-Hans": "台阶"
+  },
+  "hint": {
+    "en": "Step, turn, step, turn back.",
+    "zh-Hans": "走一步，转弯，再走一步，再转回来。"
+  },
+  "cursor": {
+    "line": 1
+  },
+  "limits": {
+    "steps": 8,
+    "lines": 6
+  }
+}

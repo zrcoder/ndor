@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Circle",
+    "zh-Hans": "圆"
+  },
+  "hint": {
+    "en": "The smallest thing you can draw: a tiny circle. `circle x, y, r` adds to the path; `fill` paints it.",
+    "zh-Hans": "最小的图形就是一个小圆。`circle x, y, r` 先加入路径，`fill` 再把它画出来。"
+  }
+}

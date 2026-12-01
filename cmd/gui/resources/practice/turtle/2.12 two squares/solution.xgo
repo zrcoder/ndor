@@ -1,0 +1,7 @@
+for range 2 {
+	for range 4 {
+		step 10
+		right 90
+	}
+	right 90
+}

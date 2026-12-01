@@ -1,0 +1,44 @@
+{
+  "background": "#fff0f5",
+  "stars": [
+    {
+      "x": 0,
+      "y": -1
+    },
+    {
+      "x": 0,
+      "y": 10
+    },
+    {
+      "x": 0,
+      "y": -10
+    },
+    {
+      "x": 0,
+      "y": 4
+    },
+    {
+      "x": 5,
+      "y": 0
+    },
+    {
+      "x": 10,
+      "y": 0
+    }
+  ],
+  "name": {
+    "en": "Back and Forth",
+    "zh-Hans": "来回走"
+  },
+  "hint": {
+    "en": "Walk out and back, then turn the corner.",
+    "zh-Hans": "走过去再走回来，然后转弯。"
+  },
+  "cursor": {
+    "line": 1
+  },
+  "limits": {
+    "steps": 6,
+    "lines": 5
+  }
+}

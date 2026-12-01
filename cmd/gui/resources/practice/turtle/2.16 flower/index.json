@@ -1,0 +1,48 @@
+{
+  "background": "#fff7e6",
+  "stars": [
+    {
+      "x": -6,
+      "y": 3
+    },
+    {
+      "x": -5,
+      "y": -5
+    },
+    {
+      "x": -2,
+      "y": 7
+    },
+    {
+      "x": -1,
+      "y": -1
+    },
+    {
+      "x": 2,
+      "y": 3
+    },
+    {
+      "x": 3,
+      "y": -6
+    },
+    {
+      "x": 7,
+      "y": -1
+    }
+  ],
+  "name": {
+    "en": "Little Flower",
+    "zh-Hans": "小花"
+  },
+  "hint": {
+    "en": "Repeat a tiny square, turning a little each time.",
+    "zh-Hans": "重复画小方块，每次转一点。"
+  },
+  "cursor": {
+    "line": 1
+  },
+  "limits": {
+    "steps": 24,
+    "lines": 7
+  }
+}

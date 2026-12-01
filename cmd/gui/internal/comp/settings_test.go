@@ -1,10 +1,22 @@
 package comp
 
-import "testing"
+import (
+	"testing"
 
-func TestNewSettingsDoesNotWaitForApp(t *testing.T) {
-	s := NewSettings()
-	if s == nil {
-		t.Fatal("NewSettings returned nil")
+	"github.com/egoist/mygo"
+)
+
+func TestPrefsPersist(t *testing.T) {
+	mygo.App.SetPath(mygo.PathUserData, t.TempDir())
+	old := pref
+	t.Cleanup(func() { pref = old })
+
+	pref = prefs{Sound: false, Theme: "dark", Practice: true}
+	savePrefs()
+
+	pref = prefs{}
+	readPrefs()
+	if pref != (prefs{Sound: false, Theme: "dark", Practice: true}) {
+		t.Fatalf("prefs after reload = %+v", pref)
 	}
 }

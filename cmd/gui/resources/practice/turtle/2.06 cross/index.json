@@ -1,0 +1,46 @@
+{
+  "background": "#fff0f5",
+  "stars": [
+    {
+      "x": -9,
+      "y": 0
+    },
+    {
+      "x": 0,
+      "y": 10
+    },
+    {
+      "x": 0,
+      "y": -10
+    },
+    {
+      "x": 0,
+      "y": -1
+    },
+    {
+      "x": 10,
+      "y": 0
+    }
+  ],
+  "obstacles": [
+    {
+      "x": 4,
+      "y": 4
+    }
+  ],
+  "name": {
+    "en": "Four Directions",
+    "zh-Hans": "四个方向"
+  },
+  "hint": {
+    "en": "Return home between spokes, turning a quarter each time.",
+    "zh-Hans": "每画一条辐条就回家，再转四分之一圈。"
+  },
+  "cursor": {
+    "line": 1
+  },
+  "limits": {
+    "steps": 4,
+    "lines": 5
+  }
+}

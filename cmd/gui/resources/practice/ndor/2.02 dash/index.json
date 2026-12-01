@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Dashes",
+    "zh-Hans": "虚线"
+  },
+  "hint": {
+    "en": "`dash 8, 4` alternates 8 solid units and 4 blank; `dash` with no args restores solid.",
+    "zh-Hans": "`dash 8, 4` 表示 8 实线、4 空白交替；不带参数就恢复实线。"
+  }
+}
