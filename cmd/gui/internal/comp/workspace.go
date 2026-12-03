@@ -43,7 +43,12 @@ func NewWorkspace(fsys fs.FS, cfg WorkspaceConfig) *Workspace {
 		helpImg: assets.Bitmap(fsys, "teacher_labeled.png"),
 		runImg:  assets.Bitmap(fsys, "gopher_labeled.png"),
 	}
-	w.Editor = &editor.State{Buffer: editor.NewBuffer(cfg.Code)}
+	w.Editor = &editor.State{
+		Buffer:       editor.NewBuffer(cfg.Code),
+		Indent:       editor.IndentDetect,
+		GutterDigits: 2,
+		Label:        "Code",
+	}
 	w.Editor.Buffer.SetLanguage(editor.LanguageNamed("c"))
 
 	w.help = NewHelp(HelpConfig{
@@ -69,7 +74,7 @@ func (w *Workspace) openHelp() {
 // FocusEditor focuses the code editor in the next frame.
 func (w *Workspace) FocusEditor() { w.focusEditor = true }
 
-// MakeError marks line, from 1, and shows msg above it.
+// MakeError marks line, from 1, and shows msg under it.
 func (w *Workspace) MakeError(line int, msg string) {
 	w.errLine, w.errMsg, w.errVer = line, msg, w.Editor.Buffer.Version()
 }
@@ -79,6 +84,7 @@ func (w *Workspace) ClearError() {
 	w.errLine, w.errMsg = 0, ""
 	w.Editor.LineBackgrounds, w.Editor.GutterMarks = nil, nil
 	w.Editor.SetDiagnostics(w.Editor.Buffer.Version(), nil)
+	w.Editor.SetBlocks(nil)
 }
 
 // errorLine returns the error's line from 0, or -1.
@@ -104,24 +110,25 @@ func (w *Workspace) markError(t *ui.Theme) {
 		w.Editor.SetDiagnostics(v, []editor.Diagnostic{{
 			Start: start, End: start + len(buf.Line(line)), Severity: editor.SeverityError, Message: w.errMsg,
 		}})
+		w.Editor.SetBlocks([]editor.Block{errorBlock(line, w.errMsg)})
+	} else {
+		w.Editor.SetBlocks(nil)
 	}
 }
 
-// viewError floats the message above its line.
-func (w *Workspace) viewError(c *ui.Context) {
-	line := w.errorLine()
-	if line < 0 {
-		return
-	}
-	t := c.Theme()
-	top := max(float32(w.Editor.LineTop(line)-w.Editor.ScrollY())+t.Space(5), 0)
-	ui.Row(c.Key("error")).Absolute().Left(t.Space(14)).Top(top).Gap(t.Space(1)).
-		Padding(t.Space(0.5), t.Space(1.5)).Radius(t.Space(0.75)).Background(t.Danger).
-		Shadow(0, 2, 6, 0, ui.RGBA(0, 0, 0, 0.2)).IgnoreInput(true).Children(func() {
-		white := ui.RGB(255, 255, 255)
-		ui.Icon(c, icon.Must("circle-alert")).Size(12, 12).TextColor(white)
-		ui.Text(c, w.errMsg).FontSize(11).TextColor(white).SingleLine()
-	})
+// errorBlock shows the message under its line, moving with the text.
+func errorBlock(line int, msg string) editor.Block {
+	return editor.Block{Line: line, Height: 24, Label: msg, Content: func(c *ui.Context, e ui.Element, _ editor.Block) {
+		t := c.Theme()
+		e.Padding(t.Space(0.5), 0).Children(func() {
+			ui.Row(c).Gap(t.Space(1)).Padding(t.Space(0.5), t.Space(1.5)).Radius(t.Space(0.75)).
+				Background(t.Danger).Shadow(0, 2, 6, 0, ui.RGBA(0, 0, 0, 0.2)).Children(func() {
+				white := ui.RGB(255, 255, 255)
+				ui.Icon(c, icon.Must("circle-alert")).Size(12, 12).TextColor(white)
+				ui.Text(c, msg).FontSize(11).TextColor(white).SingleLine()
+			})
+		})
+	}}
 }
 
 // View renders the workspace.
@@ -163,7 +170,6 @@ func (w *Workspace) View(c *ui.Context) {
 					elem.Focus()
 					w.focusEditor = false
 				}
-				w.viewError(c)
 			})
 		})
 	})

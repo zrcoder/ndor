@@ -26,10 +26,10 @@ func Painting(c *ui.Context, left, right *ui.Bitmap) {
 				ui.Image(c, left).MaxHeightPercent(31)
 			}
 
-			loading.Blocks(c, loading.Options{
+			loading.Blocks(c.Key("painting-spinner"), loading.Options{
 				Size:  80,
 				Color: t.Accent,
-			}).Key("painting-spinner")
+			})
 
 			if right != nil {
 				ui.Image(c, right).MaxHeightPercent(28)
