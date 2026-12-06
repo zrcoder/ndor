@@ -20,9 +20,9 @@ func read(fsys fs.FS, name string) []byte {
 	return data
 }
 
-// Bitmap decodes an embedded PNG from the resources directory.
+// Bitmap decodes an embedded PNG from the assets directory.
 func Bitmap(fsys fs.FS, name string) *ui.Bitmap {
-	b, err := ui.DecodeBitmap(read(fsys, "resources/"+name))
+	b, err := ui.DecodeBitmap(read(fsys, "assets/"+name))
 	if err != nil {
 		panic(err)
 	}
@@ -31,7 +31,7 @@ func Bitmap(fsys fs.FS, name string) *ui.Bitmap {
 
 // SpriteSheet decodes a horizontal sprite sheet into per-frame bitmaps.
 func SpriteSheet(fsys fs.FS, name string, frames, size int) []*ui.Bitmap {
-	img, err := png.Decode(bytes.NewReader(read(fsys, "resources/"+name)))
+	img, err := png.Decode(bytes.NewReader(read(fsys, "assets/"+name)))
 	if err != nil {
 		panic(err)
 	}
@@ -51,7 +51,7 @@ func SpriteSheet(fsys fs.FS, name string, frames, size int) []*ui.Bitmap {
 // every other language en/.
 func DocLoader(fsys fs.FS, module string) func(locale string, tab int) string {
 	names := [...]string{"Home.md", "Api.md"}
-	dir := "resources/wiki/" + module + "/"
+	dir := "assets/wiki/" + module + "/"
 
 	return func(locale string, tab int) string {
 		if tab < 0 || tab >= len(names) {

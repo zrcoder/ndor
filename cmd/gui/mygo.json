@@ -1,7 +1,8 @@
 {
   "name": "Ndor",
-  "identifier": "edu.example.ndor",
+  "identifier": "edu.zrcoder.ndor",
   "version": "0.1.0",
   "out": "build",
+  "icon": "assets/icon.png",
   "i18n": { "dir": "internal/locales", "source": "en" }
 }

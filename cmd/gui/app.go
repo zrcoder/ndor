@@ -10,8 +10,8 @@ import (
 	"github.com/zrcoder/ndor/cmd/gui/internal/turtle"
 )
 
-//go:embed resources
-var resourcesFS embed.FS
+//go:embed assets
+var assetsFS embed.FS
 
 type App struct {
 	ndor        *ndor.App
@@ -22,8 +22,8 @@ type App struct {
 func NewApp() *App {
 	comp.LoadPrefs()
 	return &App{
-		ndor:   ndor.New(resourcesFS),
-		turtle: turtle.New(resourcesFS),
+		ndor:   ndor.New(assetsFS),
+		turtle: turtle.New(assetsFS),
 	}
 }
 

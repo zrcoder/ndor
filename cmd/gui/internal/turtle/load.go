@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	assetDir     = "resources/practice/turtle/"
+	assetDir     = "assets/practice/turtle/"
 	starterFile  = "starter.xgo"
 	solutionFile = "solution.xgo"
 	endOfLine    = 999 // a column past the line end clamps to the end
@@ -62,7 +62,7 @@ type Config struct {
 	} `json:"limits"`
 }
 
-// LoadIndex reads only the top-level manifest from the GUI resources.
+// LoadIndex reads only the top-level manifest from the GUI assets.
 func LoadIndex(fsys fs.FS) (Index, error) {
 	var index Index
 	err := decode(fsys, assetDir+"index.json", &index)

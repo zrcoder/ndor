@@ -9,7 +9,7 @@ import (
 	"github.com/zrcoder/ndor/cmd/gui/internal/comp"
 )
 
-const assetDir = "resources/practice/ndor/"
+const assetDir = "assets/practice/ndor/"
 
 // LevelText is a level string in English and, optionally, Simplified Chinese.
 type LevelText struct {
