@@ -1,0 +1,131 @@
+Flow 用 XGo 代码描述流程图：节点、形状、样式和连线。左侧实时预览，右上角可导出 SVG。它和 `ndor`、`turtle` 并列，适合画框图、流程、依赖关系这类结构图。
+
+## 使用说明
+
+在右侧编辑区写 XGo 代码，点击右下角的运行按钮（或按 `Ctrl+R`）执行；左下角的帮助按钮（或按 `Ctrl+H`）打开文档。
+
+节点的位置和连线走向由 Flow 自动计算，你只需要描述“有哪些节点”和“谁连到谁”。预览右上角的下载按钮把当前图表保存为 `flow.svg`。
+
+## Hello Flow
+
+```c
+a := node("开始")
+a.shape = "diamond"
+b := node("处理")
+b.style = {
+    fill: "red"
+}
+con := connect(a, b, "确认")
+con.animated = true
+```
+
+`node("...")` 新建一个节点并返回它，`connect(a, b, "标签")` 新建一条从 `a` 指向 `b` 的连线。返回值用来设置形状、样式和动画。
+
+## 节点与形状
+
+`node` 的参数是节点文字。文字里可以用 `\n` 换行：
+
+```c
+start := node("第一步\n准备数据")
+start.shape = "oval"
+```
+
+`shape` 支持以下值（不区分大小写），默认是矩形：
+
+| 形状 | 说明 |
+| ---- | ---- |
+| `rectangle` | 矩形（默认），可用 `border-radius` 调圆角 |
+| `diamond` | 菱形，常用于判断 |
+| `circle` | 圆 |
+| `oval` | 椭圆 |
+| `hexagon` | 六边形 |
+
+```c
+check := node("通过？")
+check.shape = "diamond"
+db := node("数据库")
+db.shape = "hexagon"
+end := node("结束")
+end.shape = "circle"
+```
+
+## 样式
+
+给节点的 `style` 赋一个对象，可以设置填充、描边、文字和圆角：
+
+```c
+b := node("成功")
+b.style = {
+    fill: "#dcfce7",
+    stroke: "green",
+    font-color: "#14532d",
+    stroke-width: 2,
+    border-radius: 12,
+    bold: true,
+}
+```
+
+常用键有 `fill`、`stroke`、`font-color`、`stroke-width`、`border-radius`、`bold`、`italic`。颜色可写 `#rgb`、`#rrggbb`、带透明度的 `#rgba`、`#rrggbbaa`，或 `red`、`green`、`blue`、`orange` 等颜色名。完整键、默认值和颜色列表见 API 页。
+
+## 连线与标签
+
+`connect(a, b, "标签")` 画一条从 `a` 到 `b` 的带箭头曲线。标签可以为空：
+
+```c
+a := node("A")
+b := node("B")
+c := node("C")
+connect(a, b, "")
+connect(b, c, "下一步")
+```
+
+连线方向由参数顺序决定，箭头指向第二个节点。节点可以连多条线，也可以从多个节点汇聚到同一个节点。
+
+## 动画连线
+
+把连线的 `animated` 设为 `true`，它就会变成流动的虚线：
+
+```c
+a := node("请求")
+b := node("响应")
+con := connect(a, b, "HTTP")
+con.animated = true
+```
+
+预览里虚线会持续移动，导出的 SVG 也保留了同样的动画。动画只是视觉效果，不影响布局。
+
+## 布局
+
+Flow 根据连线自动做分层布局：
+
+- 有向边决定层级，边的起点在上一层，终点在下一层
+- 同一层的节点水平排列并整体居中
+- 没有连线的节点放在最上层
+- 环形和回边会排在已处理节点的后面，复杂时可能交叉
+
+目前不提供手动坐标、布局方向（比如从左到右）或布局引擎选择。想表达先后关系，就连一条边。
+
+## 导出 SVG
+
+预览右上角的下载按钮会生成独立的 `flow.svg`：
+
+- 包含所有节点、文字、箭头和连线标签
+- 动画连线用 CSS `@keyframes` 实现
+- 尊重系统的“减少动态效果”设置（`prefers-reduced-motion`）
+
+预览和导出使用同一套布局数据。文字宽度在布局时是估算的，个别字体下预览和 SVG 的换行宽度可能略有差异。
+
+## 和 D2 的关系
+
+Flow 的目标是覆盖 D2 里最常用的流程图能力，而不是完整兼容 D2。你可以参考 [D2 Tour](https://d2lang.com/tour) 了解这些概念的背景，但下面这些 D2 特性 Flow 暂不支持：
+
+- 容器、分组和嵌套图
+- 图标、图片、Markdown / LaTeX / HTML 标签
+- `direction`、布局引擎（dagre、ELK、TALA）等布局控制
+- 主题、暗色模式、Sketch 手绘模式
+- 自定义边样式、箭头形状、标签位置
+- 变量、导入、模板、链接和提示
+- PNG / PDF / PPT 等其它导出格式
+- 预览中的平移、缩放和拖拽编辑
+
+如果只需要“节点 + 形状 + 样式 + 连线 + 标签 + 动画”，Flow 就够用了。
