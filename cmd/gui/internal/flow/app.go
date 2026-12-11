@@ -11,14 +11,11 @@ import (
 	flowlib "github.com/zrcoder/ndor/flow"
 )
 
-const freeCode = `a := node("A")
-a.shape = "diamond"
-b := node("B")
-b.style = {
+const freeCode = `a := node("A").shape("diamond")
+b := node("B").style({
     fill: "red"
-}
-con := connect(a, b, "hi")
-con.animated = true
+})
+connect(a, b, "hi").animated(true)
 `
 
 // App is the flow workspace: code on the right, the diagram on the left.

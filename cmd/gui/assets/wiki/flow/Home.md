@@ -21,6 +21,22 @@ con.animated = true
 
 `node("...")` 新建一个节点并返回它，`connect(a, b, "标签")` 新建一条从 `a` 指向 `b` 的连线。返回值用来设置形状、样式和动画。
 
+## 链式调用
+
+返回值也可以直接链式设置，效果和逐行赋值相同：
+
+```c
+node("开始").shape("circle")
+node("判断").shape("diamond").style({
+    fill: "#fef3c7",
+})
+a := node("A")
+b := node("B")
+connect(a, b, "下一步").animated(true)
+```
+
+可链式调用的方法有 `shape(...)`、`style({...})` 和连线上的 `animated(...)`。链式调用和逐行赋值可以混用。
+
 ## 节点与形状
 
 `node` 的参数是节点文字。文字里可以用 `\n` 换行：

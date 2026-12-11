@@ -29,18 +29,24 @@ func Compile(code string) (*Diagram, *xgoerr.LineError) {
 
 var (
 	fieldAssign = regexp.MustCompile(`^(\s*[A-Za-z_]\w*)\.([a-z]\w*)(\s*=)`)
+	// chainCall rewrites the fluent setters. shortcut: it also matches inside
+	// string literals; make it string-aware if labels ever contain ".style(".
+	chainCall   = regexp.MustCompile(`\.(shape|style|animated)\(`)
 	styleAssign = regexp.MustCompile(`\.Style\s*=\s*\{`)
+	styleCall   = regexp.MustCompile(`\.SetStyle\s*\(`)
 )
 
 // normalize rewrites the flow authoring form into XGo the interpreter accepts:
-// lower-case field assignments like a.shape become a.Shape, and bare style
-// keys like fill: "red" become "fill": "red".
+// lower-case field assignments like a.shape become a.Shape, chained setters
+// like .style({...}) become .SetStyle({...}), and bare style keys like
+// fill: "red" become "fill": "red".
 func normalize(code string) string {
 	lines := strings.Split(code, "\n")
 	inStyle, depth := false, 0
 	for i, line := range lines {
 		line = capitalizeField(line)
-		if inStyle || styleAssign.MatchString(line) {
+		line = chainCall.ReplaceAllStringFunc(line, capitalizeCall)
+		if inStyle || styleAssign.MatchString(line) || styleCall.MatchString(line) {
 			line = quoteKeys(line)
 			if inStyle {
 				line = addStyleComma(line)
@@ -57,8 +63,14 @@ func normalize(code string) string {
 	return strings.Join(lines, "\n")
 }
 
-// capitalizeField upper-cases the first letter of an assigned field, matching
-// XGo's own lower-case alias for exported names.
+// capitalizeCall turns a chained .shape(/.style(/.animated( call into the
+// exported setter name, e.g. .style( becomes .SetStyle(.
+func capitalizeCall(m string) string {
+	return ".Set" + strings.ToUpper(m[1:2]) + m[2:]
+}
+
+// capitalizeField upper-cases the first letter of an assigned field; XGo
+// resolves lowercase calls but not struct fields, so a.shape needs this.
 func capitalizeField(line string) string {
 	m := fieldAssign.FindStringSubmatchIndex(line)
 	if m == nil {
@@ -112,7 +124,7 @@ func quoteKeys(s string) string {
 			for k < len(s) && (s[k] == ' ' || s[k] == '\t') {
 				k++
 			}
-			if k < len(s) && s[k] == ':' {
+			if k < len(s) && s[k] == ':' && (k+1 >= len(s) || s[k+1] != '=') {
 				b.WriteByte('"')
 				b.WriteString(s[i:j])
 				b.WriteByte('"')

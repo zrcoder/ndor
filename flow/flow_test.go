@@ -82,6 +82,25 @@ func TestDocsExamples(t *testing.T) {
 	}
 }
 
+func TestChain(t *testing.T) {
+	d, err := Compile(`a := node("A").style({
+    fill: "red",
+}).shape("diamond")
+b := node("B")
+connect(a, b, "hi").animated(true)
+node("C").shape("circle")
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(d.Nodes) != 3 || d.Nodes[0].Kind() != "diamond" || !d.Animated {
+		t.Fatalf("chain: %d nodes, kind %q, animated %v", len(d.Nodes), d.Nodes[0].Kind(), d.Animated)
+	}
+	if !strings.Contains(string(d.SVG()), `fill="#dc2626"`) {
+		t.Fatal("chained style not applied")
+	}
+}
+
 func TestNormalize(t *testing.T) {
 	want := `a := node("A")
 a.Shape = "diamond"

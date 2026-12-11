@@ -5,6 +5,16 @@
 | `node(label)` | Create a node and return it | `label`: node text, a string; `\n` starts a new line |
 | `connect(a, b, label)` | Create an edge from `a` to `b` and return it | `label`: edge text, may be an empty string |
 
+Returned values support chaining:
+
+| Method | Description |
+| ------ | ----------- |
+| `shape(name)` | Set the shape; returns the node |
+| `style({...})` | Set the style; returns the node |
+| `animated(bool)` | Set edge animation; returns the edge |
+
+For example `node("A").style({ fill: "red" })` and `connect(a, b, "").animated(true)`. Chaining is equivalent to field assignment, and the two can be mixed.
+
 ## Node fields
 
 | Field | Type | Description |

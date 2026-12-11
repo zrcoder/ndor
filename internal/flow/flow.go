@@ -31,6 +31,24 @@ type Edge struct {
 	LabelAt            Point
 }
 
+// SetShape sets the node's shape and returns the node, for chaining.
+func (n *Node) SetShape(shape string) *Node {
+	n.Shape = shape
+	return n
+}
+
+// SetStyle sets the node's style and returns the node, for chaining.
+func (n *Node) SetStyle(style map[string]any) *Node {
+	n.Style = style
+	return n
+}
+
+// SetAnimated sets whether the edge animates and returns the edge.
+func (e *Edge) SetAnimated(animated bool) *Edge {
+	e.Animated = animated
+	return e
+}
+
 // Context collects the nodes and edges of one run.
 type Context struct {
 	nodes []*Node

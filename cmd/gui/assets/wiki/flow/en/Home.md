@@ -21,6 +21,22 @@ con.animated = true
 
 `node("...")` creates a node and returns it; `connect(a, b, "label")` creates an edge from `a` to `b`. Use the returned values to set shapes, styles and animation.
 
+## Chaining
+
+The returned values can also set their properties in a chain, equivalent to assigning line by line:
+
+```c
+node("Start").shape("circle")
+node("Check").shape("diamond").style({
+    fill: "#fef3c7",
+})
+a := node("A")
+b := node("B")
+connect(a, b, "Next").animated(true)
+```
+
+The chainable methods are `shape(...)`, `style({...})` and `animated(...)` on an edge. Chaining and line-by-line assignment can be mixed.
+
 ## Nodes and shapes
 
 The argument of `node` is the node's text. Use `\n` to break it into lines:
