@@ -3,19 +3,20 @@ package flow
 import (
 	"math"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	flowlib "github.com/zrcoder/ndor/internal/flow"
 )
 
 var (
-	drawEdgeColor  = ui.RGB(107, 114, 128)
-	drawLabelColor = ui.RGB(55, 65, 81)
+	drawEdgeColor  = s.RGB(107, 114, 128)
+	drawLabelColor = s.RGB(55, 65, 81)
 )
 
 // Draw paints the diagram fitted in r, animating dashed edges.
 func (d *Diagram) Draw(p *ui.Painter, r ui.Rect) {
-	p.Fill(r, ui.RGB(255, 255, 255), 0)
+	p.Fill(r, s.RGB(255, 255, 255), 0)
 	if d.W <= 0 || d.H <= 0 {
 		return
 	}
@@ -50,12 +51,12 @@ func (d *Diagram) Draw(p *ui.Painter, r ui.Rect) {
 			continue
 		}
 		fs := flowlib.LabelSize * scale
-		w, th := p.MeasureText(0, ui.Span{Text: e.Label, Size: fs})
-		w += 10 * scale
+		label := ui.ShapeText(e.Label, s.FontSize(fs), 0)
+		w, th := label.Width+10*scale, label.Height
 		h := max(th, 18*scale)
 		cx, cy := sx(e.LabelAt.X), sy(e.LabelAt.Y)
-		p.Fill(ui.Rect{X: cx - w/2, Y: cy - h/2, W: w, H: h}, ui.RGB(255, 255, 255), 3*scale)
-		p.Text(cx-w/2+5*scale, cy-h/2+(h-th)/2, e.Label, fs, drawLabelColor)
+		p.Fill(ui.Rect{X: cx - w/2, Y: cy - h/2, W: w, H: h}, s.RGB(255, 255, 255), 3*scale)
+		p.Text(label, cx-w/2+5*scale, cy-h/2+(h-th)/2, drawLabelColor)
 	}
 
 	if d.Animated {
@@ -86,20 +87,23 @@ func drawNode(p *ui.Painter, n *flowlib.Node, scale float32, sx, sy func(float32
 	lh := flowlib.LineHeight * scale
 	cy := box.Y + box.H/2
 	for i, line := range n.Lines {
-		span := nodeSpan(line, fs, l)
-		w, th := p.MeasureText(0, span)
-		y := cy + (float32(i)-(float32(len(n.Lines))-1)/2)*lh - th/2
-		p.RichText(box.X+box.W/2-w/2, y, 0, span)
+		spans := []ui.Span{nodeSpan(line, fs, l)}
+		laid := ui.ShapeRichText(spans, s.Of(), 0)
+		y := cy + (float32(i)-(float32(len(n.Lines))-1)/2)*lh - laid.Height/2
+		p.TextSpans(laid, spans, box.X+box.W/2-laid.Width/2, y, toColor(l.Font))
 	}
 }
 
 // nodeSpan carries a node label's font weight, slant and color.
-func nodeSpan(s string, size float32, l flowlib.Look) ui.Span {
-	weight := 0
+func nodeSpan(text string, size float32, l flowlib.Look) ui.Span {
+	attrs := []s.Attr{s.FontSize(size), s.TextColor(toColor(l.Font))}
 	if l.Bold {
-		weight = 700
+		attrs = append(attrs, s.FontWeight(s.Bold))
 	}
-	return ui.Span{Text: s, Size: size, Weight: weight, Italic: l.Italic, Color: toColor(l.Font)}
+	if l.Italic {
+		attrs = append(attrs, s.Italic(true))
+	}
+	return ui.Span{Text: text, Style: s.Of(attrs...)}
 }
 
 func shapePath(n *flowlib.Node, box ui.Rect, radius float32) *ui.Path {
@@ -158,6 +162,6 @@ func ellipse(p *ui.Path, cx, cy, rx, ry float32) {
 	p.Close()
 }
 
-func toColor(c flowlib.RGBA) ui.Color {
-	return ui.RGBA(c.R, c.G, c.B, float32(c.A)/255)
+func toColor(c flowlib.RGBA) s.Color {
+	return s.RGBA(c.R, c.G, c.B, float32(c.A)/255)
 }

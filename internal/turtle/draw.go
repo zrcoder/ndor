@@ -2,8 +2,8 @@ package turtle
 
 import (
 	"math"
-	"strconv"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,28 +23,28 @@ func (p *Program) Draw(painter *ui.Painter, r ui.Rect, gopher *ui.Bitmap) {
 	if p.level != nil {
 		bg, ok := parseCSSColor(p.level.Background)
 		if !ok {
-			bg = ui.RGB(248, 250, 252)
+			bg = s.RGB(248, 250, 252)
 		}
 		painter.Fill(r, bg, 0)
 		light = isLight(bg)
 	}
 
 	// Grid lines darken with distance from the origin; the axes are strongest.
-	gridColor := func(k int) ui.Color {
+	gridColor := func(k int) s.Color {
 		base := uint8(0)
 		if !light {
 			base = 255
 		}
 		switch {
 		case k == 0:
-			return ui.RGBA(base, base, base, 0.28)
+			return s.RGBA(base, base, base, 0.28)
 		case k%5 == 0:
-			return ui.RGBA(base, base, base, 0.16)
+			return s.RGBA(base, base, base, 0.16)
 		}
-		return ui.RGBA(base, base, base, 0.08)
+		return s.RGBA(base, base, base, 0.08)
 	}
 
-	strokeGrid := func(x0, y0, x1, y1 float32, col ui.Color) {
+	strokeGrid := func(x0, y0, x1, y1 float32, col s.Color) {
 		ln := ui.Path{}
 		ln.MoveTo(x0, y0).LineTo(x1, y1)
 		painter.StrokePath(&ln, 1, col)
@@ -66,34 +66,35 @@ func (p *Program) Draw(painter *ui.Painter, r ui.Rect, gopher *ui.Bitmap) {
 		drawObstacles(painter, p.level.Obstacles, cx, cy, scale)
 	}
 
-	strokeSeg := func(s seg) {
-		if len(s.pts) < 2 {
+	strokeSeg := func(sg seg) {
+		if len(sg.pts) < 2 {
 			return
 		}
 		ln := ui.Path{}
-		ln.MoveTo(sx(s.pts[0]), sy(s.pts[0]))
-		for _, q := range s.pts[1:] {
+		ln.MoveTo(sx(sg.pts[0]), sy(sg.pts[0]))
+		for _, q := range sg.pts[1:] {
 			ln.LineTo(sx(q), sy(q))
 		}
-		painter.StrokePath(&ln, s.width, ui.Color{R: s.color[0], G: s.color[1], B: s.color[2], A: s.color[3]})
+		c := sg.color
+		painter.StrokePath(&ln, sg.width, s.RGBA(c[0], c[1], c[2], float32(c[3])/255))
 	}
 	// The planned path shows as a light blue dashed guide until the code runs.
 	if len(p.ghost) > 0 {
-		for _, s := range p.ghost {
-			if len(s.pts) < 2 {
+		for _, sg := range p.ghost {
+			if len(sg.pts) < 2 {
 				continue
 			}
 			ln := ui.Path{}
-			ln.MoveTo(sx(s.pts[0]), sy(s.pts[0]))
-			for _, q := range s.pts[1:] {
+			ln.MoveTo(sx(sg.pts[0]), sy(sg.pts[0]))
+			for _, q := range sg.pts[1:] {
 				ln.LineTo(sx(q), sy(q))
 			}
 			ln.Dash(0, 5, 5)
-			painter.StrokePath(&ln, 1.5, ui.RGBA(120, 180, 240, 0.75))
+			painter.StrokePath(&ln, 1.5, s.RGBA(120, 180, 240, 0.75))
 		}
 	}
-	for _, s := range p.state.segments {
-		strokeSeg(s)
+	for _, sg := range p.state.segments {
+		strokeSeg(sg)
 	}
 	if len(p.state.cur) > 0 {
 		strokeSeg(seg{pts: p.state.cur, color: p.state.penColor, width: p.state.penWidth})
@@ -128,9 +129,9 @@ func drawStar(p *ui.Painter, x, y float32, collected bool) {
 		}
 	}
 	path.Close()
-	fill, outline := ui.RGB(170, 175, 180), ui.RGB(110, 115, 120)
+	fill, outline := s.RGB(170, 175, 180), s.RGB(110, 115, 120)
 	if collected {
-		fill, outline = ui.RGB(255, 205, 60), ui.RGB(180, 130, 20)
+		fill, outline = s.RGB(255, 205, 60), s.RGB(180, 130, 20)
 	}
 	p.FillPath(&path, fill)
 	p.StrokePath(&path, 1.5, outline)
@@ -141,43 +142,23 @@ func drawObstacles(p *ui.Painter, obstacles []Obstacle, cx, cy, scale float32) {
 	for _, o := range obstacles {
 		x, y := cx+o.X*cell*scale, cy-(o.Y+obstacleH)*cell*scale
 		w, h := obstacleW*cell*scale, obstacleH*cell*scale
-		p.Fill(ui.Rect{X: x + w*0.38, Y: y + h*0.5, W: w * 0.24, H: h * 0.5}, ui.RGB(140, 100, 60), 2)
+		p.Fill(ui.Rect{X: x + w*0.38, Y: y + h*0.5, W: w * 0.24, H: h * 0.5}, s.RGB(140, 100, 60), 2)
 		path := ui.Path{}
 		path.Circle(x+w/2, y+h*0.45, min(w, h)*0.42)
-		p.FillPath(&path, ui.RGB(60, 160, 80))
-		p.StrokePath(&path, 1.5, ui.RGB(35, 110, 55))
+		p.FillPath(&path, s.RGB(60, 160, 80))
+		p.StrokePath(&path, 1.5, s.RGB(35, 110, 55))
 	}
 }
 
-func parseCSSColor(s string) (ui.Color, bool) {
-	if len(s) < 4 || s[0] != '#' {
-		return ui.Color{}, false
+func parseCSSColor(v string) (s.Color, bool) {
+	c, err := s.ParseHex(v)
+	if err != nil {
+		return s.Color{}, false
 	}
-	switch len(s) {
-	case 4:
-		v := make([]uint64, 3)
-		for i := range v {
-			n, err := strconv.ParseUint(s[i+1:i+2], 16, 8)
-			if err != nil {
-				return ui.Color{}, false
-			}
-			v[i] = n * 17
-		}
-		return ui.Color{R: uint8(v[0]), G: uint8(v[1]), B: uint8(v[2]), A: 255}, true
-	case 7, 9:
-		n, err := strconv.ParseUint(s[1:], 16, 32)
-		if err != nil {
-			return ui.Color{}, false
-		}
-		if len(s) == 7 {
-			return ui.Color{R: uint8(n >> 16), G: uint8(n >> 8), B: uint8(n), A: 255}, true
-		}
-		return ui.Color{R: uint8(n >> 24), G: uint8(n >> 16), B: uint8(n >> 8), A: uint8(n)}, true
-	}
-	return ui.Color{}, false
+	return c, true
 }
 
-func isLight(c ui.Color) bool {
+func isLight(c s.Color) bool {
 	return int(c.R)*299+int(c.G)*587+int(c.B)*114 > 150000
 }
 
@@ -194,7 +175,7 @@ func drawGopher(p *ui.Painter, sprite *ui.Bitmap, x, y, angle float32) {
 	// The gopher faces up by default, so screen rotation is 90 - angle.
 	screenAngle := 90 - angle
 
-	p.Transform(ui.Rotation(screenAngle), x, y, func() {
+	p.Transform(ui.Rotation(screenAngle).Around(x, y), func() {
 		dst := ui.Rect{X: x - gopherDrawSize/2, Y: y - gopherDrawSize/2, W: gopherDrawSize, H: gopherDrawSize}
 		p.ImageRegion(sprite, ui.Rect{}, dst, ui.ImageOptions{})
 	})

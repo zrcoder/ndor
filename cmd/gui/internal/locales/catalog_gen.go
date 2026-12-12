@@ -36,7 +36,9 @@ func In(locale string) Messages { return Messages{locale} }
 
 // Settings says "Settings"
 // in the language the app shows.
-func Settings() string { return In(i18n.Locale()).Settings() }
+func Settings() string {
+	return i18n.Say(func(l string) string { return In(l).Settings() })
+}
 
 // Settings says "Settings"
 // in the language of msgs.
@@ -46,7 +48,9 @@ func (msgs Messages) Settings() string {
 
 // Close says "Close"
 // in the language the app shows.
-func Close() string { return In(i18n.Locale()).Close() }
+func Close() string {
+	return i18n.Say(func(l string) string { return In(l).Close() })
+}
 
 // Close says "Close"
 // in the language of msgs.
@@ -56,7 +60,9 @@ func (msgs Messages) Close() string {
 
 // Next says "Next level"
 // in the language the app shows.
-func Next() string { return In(i18n.Locale()).Next() }
+func Next() string {
+	return i18n.Say(func(l string) string { return In(l).Next() })
+}
 
 // Next says "Next level"
 // in the language of msgs.
@@ -66,7 +72,9 @@ func (msgs Messages) Next() string {
 
 // Sound says "Sound"
 // in the language the app shows.
-func Sound() string { return In(i18n.Locale()).Sound() }
+func Sound() string {
+	return i18n.Say(func(l string) string { return In(l).Sound() })
+}
 
 // Sound says "Sound"
 // in the language of msgs.
@@ -76,7 +84,9 @@ func (msgs Messages) Sound() string {
 
 // Theme says "Theme"
 // in the language the app shows.
-func Theme() string { return In(i18n.Locale()).Theme() }
+func Theme() string {
+	return i18n.Say(func(l string) string { return In(l).Theme() })
+}
 
 // Theme says "Theme"
 // in the language of msgs.
@@ -86,7 +96,9 @@ func (msgs Messages) Theme() string {
 
 // Language says "Language"
 // in the language the app shows.
-func Language() string { return In(i18n.Locale()).Language() }
+func Language() string {
+	return i18n.Say(func(l string) string { return In(l).Language() })
+}
 
 // Language says "Language"
 // in the language of msgs.
@@ -96,7 +108,9 @@ func (msgs Messages) Language() string {
 
 // System says "System"
 // in the language the app shows.
-func System() string { return In(i18n.Locale()).System() }
+func System() string {
+	return i18n.Say(func(l string) string { return In(l).System() })
+}
 
 // System says "System"
 // in the language of msgs.
@@ -106,7 +120,9 @@ func (msgs Messages) System() string {
 
 // Light says "Light"
 // in the language the app shows.
-func Light() string { return In(i18n.Locale()).Light() }
+func Light() string {
+	return i18n.Say(func(l string) string { return In(l).Light() })
+}
 
 // Light says "Light"
 // in the language of msgs.
@@ -116,7 +132,9 @@ func (msgs Messages) Light() string {
 
 // Dark says "Dark"
 // in the language the app shows.
-func Dark() string { return In(i18n.Locale()).Dark() }
+func Dark() string {
+	return i18n.Say(func(l string) string { return In(l).Dark() })
+}
 
 // Dark says "Dark"
 // in the language of msgs.
@@ -126,7 +144,9 @@ func (msgs Messages) Dark() string {
 
 // Help says "Help"
 // in the language the app shows.
-func Help() string { return In(i18n.Locale()).Help() }
+func Help() string {
+	return i18n.Say(func(l string) string { return In(l).Help() })
+}
 
 // Help says "Help"
 // in the language of msgs.
@@ -136,7 +156,9 @@ func (msgs Messages) Help() string {
 
 // Practice says "Practice"
 // in the language the app shows.
-func Practice() string { return In(i18n.Locale()).Practice() }
+func Practice() string {
+	return i18n.Say(func(l string) string { return In(l).Practice() })
+}
 
 // Practice says "Practice"
 // in the language of msgs.
@@ -146,7 +168,9 @@ func (msgs Messages) Practice() string {
 
 // Document says "Document"
 // in the language the app shows.
-func Document() string { return In(i18n.Locale()).Document() }
+func Document() string {
+	return i18n.Say(func(l string) string { return In(l).Document() })
+}
 
 // Document says "Document"
 // in the language of msgs.
@@ -156,7 +180,9 @@ func (msgs Messages) Document() string {
 
 // TabHome says "Home"
 // in the language the app shows.
-func TabHome() string { return In(i18n.Locale()).TabHome() }
+func TabHome() string {
+	return i18n.Say(func(l string) string { return In(l).TabHome() })
+}
 
 // TabHome says "Home"
 // in the language of msgs.
@@ -166,7 +192,9 @@ func (msgs Messages) TabHome() string {
 
 // TabApi says "API"
 // in the language the app shows.
-func TabApi() string { return In(i18n.Locale()).TabApi() }
+func TabApi() string {
+	return i18n.Say(func(l string) string { return In(l).TabApi() })
+}
 
 // TabApi says "API"
 // in the language of msgs.
@@ -176,7 +204,9 @@ func (msgs Messages) TabApi() string {
 
 // SaveImage says "Save Image"
 // in the language the app shows.
-func SaveImage() string { return In(i18n.Locale()).SaveImage() }
+func SaveImage() string {
+	return i18n.Say(func(l string) string { return In(l).SaveImage() })
+}
 
 // SaveImage says "Save Image"
 // in the language of msgs.
@@ -186,7 +216,9 @@ func (msgs Messages) SaveImage() string {
 
 // SvgImage says "SVG Image"
 // in the language the app shows.
-func SvgImage() string { return In(i18n.Locale()).SvgImage() }
+func SvgImage() string {
+	return i18n.Say(func(l string) string { return In(l).SvgImage() })
+}
 
 // SvgImage says "SVG Image"
 // in the language of msgs.
@@ -196,7 +228,9 @@ func (msgs Messages) SvgImage() string {
 
 // SaveFailed says "Save failed"
 // in the language the app shows.
-func SaveFailed() string { return In(i18n.Locale()).SaveFailed() }
+func SaveFailed() string {
+	return i18n.Say(func(l string) string { return In(l).SaveFailed() })
+}
 
 // SaveFailed says "Save failed"
 // in the language of msgs.
@@ -206,7 +240,9 @@ func (msgs Messages) SaveFailed() string {
 
 // Saved says "Saved"
 // in the language the app shows.
-func Saved() string { return In(i18n.Locale()).Saved() }
+func Saved() string {
+	return i18n.Say(func(l string) string { return In(l).Saved() })
+}
 
 // Saved says "Saved"
 // in the language of msgs.
@@ -216,7 +252,9 @@ func (msgs Messages) Saved() string {
 
 // Chapter says "Chapter {n, number}"
 // in the language the app shows.
-func Chapter(n int) string { return In(i18n.Locale()).Chapter(n) }
+func Chapter(n int) string {
+	return i18n.Say(func(l string) string { return In(l).Chapter(n) })
+}
 
 // Chapter says "Chapter {n, number}"
 // in the language of msgs.
@@ -226,7 +264,9 @@ func (msgs Messages) Chapter(n int) string {
 
 // Hint says "Hint"
 // in the language the app shows.
-func Hint() string { return In(i18n.Locale()).Hint() }
+func Hint() string {
+	return i18n.Say(func(l string) string { return In(l).Hint() })
+}
 
 // Hint says "Hint"
 // in the language of msgs.
@@ -236,7 +276,9 @@ func (msgs Messages) Hint() string {
 
 // Solution says "Solution"
 // in the language the app shows.
-func Solution() string { return In(i18n.Locale()).Solution() }
+func Solution() string {
+	return i18n.Say(func(l string) string { return In(l).Solution() })
+}
 
 // Solution says "Solution"
 // in the language of msgs.
@@ -246,7 +288,9 @@ func (msgs Messages) Solution() string {
 
 // StatusPassed says "Passed!"
 // in the language the app shows.
-func StatusPassed() string { return In(i18n.Locale()).StatusPassed() }
+func StatusPassed() string {
+	return i18n.Say(func(l string) string { return In(l).StatusPassed() })
+}
 
 // StatusPassed says "Passed!"
 // in the language of msgs.
@@ -256,7 +300,9 @@ func (msgs Messages) StatusPassed() string {
 
 // StatusBlocked says "Blocked by an obstacle."
 // in the language the app shows.
-func StatusBlocked() string { return In(i18n.Locale()).StatusBlocked() }
+func StatusBlocked() string {
+	return i18n.Say(func(l string) string { return In(l).StatusBlocked() })
+}
 
 // StatusBlocked says "Blocked by an obstacle."
 // in the language of msgs.
@@ -266,7 +312,9 @@ func (msgs Messages) StatusBlocked() string {
 
 // StatusIncomplete says "Some stars are still dark."
 // in the language the app shows.
-func StatusIncomplete() string { return In(i18n.Locale()).StatusIncomplete() }
+func StatusIncomplete() string {
+	return i18n.Say(func(l string) string { return In(l).StatusIncomplete() })
+}
 
 // StatusIncomplete says "Some stars are still dark."
 // in the language of msgs.

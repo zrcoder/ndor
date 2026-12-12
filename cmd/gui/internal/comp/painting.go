@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/plugins/loading"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -11,28 +12,28 @@ import (
 const PaintingDuration = 1200 * time.Millisecond
 
 // PaintingActive reports whether the painting overlay shows until.
-func PaintingActive(c *ui.Context, until time.Time) bool {
-	return !c.Preferences().ReduceMotion && time.Now().Before(until)
+func PaintingActive(until time.Time) bool {
+	return !ui.Current().Preferences().ReduceMotion && time.Now().Before(until)
 }
 
 // Painting draws the painting overlay across the window.
-func Painting(c *ui.Context, left, right *ui.Bitmap) {
-	t := c.Theme()
-	ui.Row(c.Key("painting")).Absolute().Top(0).Bottom(0).Left(0).Right(0).Center().PassThrough().Children(func() {
-		ui.Row(c).Radius(t.Space(2.5)).
-			Background(ui.RGBA(255, 255, 255, 0.6)).Border(1, t.Border).
-			Shadow(0, 10, 30, 0, ui.RGBA(0, 0, 0, 0.3)).Label("Painting").Children(func() {
+func Painting(left, right *ui.Bitmap) {
+	ui.Row().Key("painting").Style(s.Position(s.Absolute), s.Top(0), s.Bottom(0), s.Left(0), s.Right(0),
+		s.Align(s.Center), s.Justify(s.Center)).PassThrough(true).Children(func() {
+		ui.Row().Style(s.Radius(10), s.Background(s.RGBA(255, 255, 255, 0.6)),
+			s.BorderWidth(1), s.BorderColor(s.Palette.Border),
+			s.Shadow(s.BoxShadow{Y: 10, Blur: 30, Color: s.RGBA(0, 0, 0, 0.3)})).Label("Painting").Children(func() {
 			if left != nil {
-				ui.Image(c, left).MaxHeightPercent(31)
+				ui.Image(left).Style(s.MaxHeight(s.Percent(31)))
 			}
 
-			loading.Blocks(c.Key("painting-spinner"), loading.Options{
+			loading.Blocks(loading.Options{
 				Size:  80,
-				Color: t.Accent,
+				Color: s.Palette.Accent,
 			})
 
 			if right != nil {
-				ui.Image(c, right).MaxHeightPercent(28)
+				ui.Image(right).Style(s.MaxHeight(s.Percent(28)))
 			}
 		})
 	})

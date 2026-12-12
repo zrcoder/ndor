@@ -1,62 +1,56 @@
 package turtle
 
 import (
-	"github.com/ELY-Open-Source/CrychicUI/feedback"
-	"github.com/ELY-Open-Source/CrychicUI/icon"
-	"github.com/ELY-Open-Source/CrychicUI/kit"
-	"github.com/ELY-Open-Source/CrychicUI/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-
 	"github.com/zrcoder/ndor/cmd/gui/internal/comp"
+	"github.com/zrcoder/ndor/cmd/gui/internal/icon"
 	"github.com/zrcoder/ndor/cmd/gui/internal/locales"
 )
 
 // result is the level-end feedback shown until it is dismissed.
 type result struct {
 	comp.Alert
-	tone  feedback.Tone
+	tone  comp.Tone
 	title string
 	stars int
 }
 
-func (r *result) show(tone feedback.Tone, title string, stars int) {
+func (r *result) show(tone comp.Tone, title string, stars int) {
 	r.tone, r.title, r.stars = tone, title, stars
 	r.Open()
 }
 
-func (a *App) resultView(c *ui.Context) {
-	if !a.result.IsOpen() {
-		return
-	}
-	a.result.View(c, a.result.tone, a.result.title, "", func(close func()) {
-		r, t, m := &a.result, c.Theme(), locales.In(c.Locale())
-		if r.stars > 0 {
-			ui.Row(c).Gap(t.Space(0.5)).Children(func() {
+func (a *App) resultView() {
+	a.result.WatchClose()
+	ui.Show(a.result.IsOpen, func() {
+		c := ui.Current()
+		a.result.View(a.result.tone, a.result.title, "", func(close func()) {
+			r := &a.result
+			m := locales.In(c.Locale())
+			// UI Row with gap
+			ui.Row().Style(s.Gap(2)).Children(func() {
 				for i := range 3 {
-					star, color := icon.Must("star"), t.TextMuted
+					star, color := icon.Must("star"), s.Palette.TextMuted
 					if i < r.stars {
-						star, color = icon.Filled("star"), t.Warning
+						star, color = icon.Filled("star"), s.Palette.Warning
 					}
-					ui.Icon(c, star).Size(16, 16).TextColor(color)
+					ui.Icon(star).Style(s.Width(16), s.Height(16), s.TextColor(color))
 				}
 			})
-		}
-		if r.tone == feedback.ToneSuccess && a.levelSel+1 < len(a.index.Levels) {
-			next := alertIcon(c, m.Next(), "arrow-right")
-			if kit.Clicked(next, sound.Tap) {
-				a.selectLevel(c, a.levelSel+1)
-				close()
+			if r.tone == comp.ToneSuccess && a.levelSel+1 < len(a.index.Levels) {
+				alertIcon(m.Next(), "arrow-right").OnClick(func() {
+					a.selectLevel(a.levelSel + 1)
+					close()
+				})
 			}
-		}
+		})
 	})
 }
 
-func alertIcon(c *ui.Context, label, glyph string) ui.Element {
-	t := c.Theme()
-	b := ui.ButtonBase(c).Label(label).Tooltip(label).Size(t.Space(7), t.Space(7)).Center().Radius(t.Radius)
-	if b.Hovered() {
-		b.Background(t.SurfaceHover)
-	}
-	b.Children(func() { ui.Icon(c, icon.Must(glyph)).Size(16, 16).TextColor(t.Text) })
+func alertIcon(label, glyph string) ui.Element {
+	b := ui.ButtonBase().Label(label).Tooltip(label).Style(s.Width(28), s.Height(28), s.Align(s.Center), s.Justify(s.Center), s.Radius(6))
+	b = b.Style(s.Hover(s.Background(s.Palette.SurfaceHover)))
+	b.Children(func() { ui.Icon(icon.Must(glyph)).Style(s.Width(16), s.Height(16), s.TextColor(s.Palette.Text)) })
 	return b
 }

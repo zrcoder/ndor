@@ -4,10 +4,11 @@ package flow
 import (
 	"io/fs"
 
-	"github.com/ELY-Open-Source/CrychicUI/icon"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/zrcoder/ndor/cmd/gui/internal/comp"
+	"github.com/zrcoder/ndor/cmd/gui/internal/icon"
 	flowlib "github.com/zrcoder/ndor/flow"
 )
 
@@ -25,50 +26,6 @@ type App struct {
 	notice  comp.Notice
 }
 
-// New creates a flow app.
-func New(fsys fs.FS) *App {
-	a := &App{}
-	a.ws = comp.NewWorkspace(fsys, comp.WorkspaceConfig{
-		Code:      freeCode,
-		DocModule: "flow",
-		Canvas:    a.canvas,
-		OnRun:     a.runCode,
-	})
-	a.compile()
-	return a
-}
-
-func (a *App) View(c *ui.Context) {
-	a.ws.View(c)
-	a.notice.View(c)
-}
-
-func (a *App) canvas(c *ui.Context) {
-	ui.Themed(c, ui.LightTheme()).WidthPercent(50).Fill().Children(func() {
-		ui.Box(c).Fill().Background(ui.RGB(255, 255, 255)).DrawOver(func(p *ui.Painter, r ui.Rect) {
-			if a.diagram != nil {
-				a.diagram.Draw(p, r)
-			}
-		})
-		ui.Row(c).Absolute().Top(0).Left(0).Right(0).Height(48).Children(func() {
-			ui.Spacer(c)
-			if a.diagram != nil {
-				comp.IconButton(c, comp.IconButtonOption{Icon: icon.Must("download"), OnClick: a.saveImage})
-			}
-		})
-	})
-}
-
-func (a *App) saveImage() {
-	comp.SaveSVG("flow.svg", a.diagram.SVG(), &a.notice)
-}
-
-func (a *App) runCode(c *ui.Context) {
-	a.compile()
-	c.Invalidate()
-}
-
-// compile renders the editor's code into the preview and surfaces its error.
 func (a *App) compile() {
 	diagram, lineErr := flowlib.Compile(a.ws.Editor.Buffer.String())
 	if lineErr != nil {
@@ -78,4 +35,46 @@ func (a *App) compile() {
 	}
 	a.ws.ClearError()
 	a.diagram = diagram
+}
+
+// New creates a flow app.
+func New(fsys fs.FS) *App {
+	a := &App{}
+	a.ws = comp.NewWorkspace(fsys, comp.WorkspaceConfig{
+		Code:      freeCode,
+		DocModule: "flow",
+		Canvas:    a.canvas,
+		OnRun:     a.runCode,
+	})
+	return a
+}
+
+func (a *App) View() {
+	a.ws.View()
+	a.notice.View()
+}
+
+func (a *App) canvas() {
+	ui.Themed(ui.LightTheme()).Style(s.Width(s.Percent(50)), s.Height(s.Fill)).Children(func() {
+		ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.RGB(255, 255, 255))).DrawOver(func(p *ui.Painter, r ui.Rect) {
+			if a.diagram != nil {
+				a.diagram.Draw(p, r)
+			}
+		})
+		ui.Row().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Height(48)).Children(func() {
+			ui.Spacer()
+			if a.diagram != nil {
+				comp.IconButton(comp.IconButtonOption{Icon: icon.Must("download"), OnClick: a.saveImage})
+			}
+		})
+	})
+}
+
+func (a *App) saveImage() {
+	comp.SaveSVG("flow.svg", a.diagram.SVG(), &a.notice)
+}
+
+func (a *App) runCode() {
+	a.compile()
+	a.ws.Bump()
 }

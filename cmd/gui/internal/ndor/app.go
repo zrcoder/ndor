@@ -4,15 +4,14 @@ import (
 	"io/fs"
 	"time"
 
-	"github.com/ELY-Open-Source/CrychicUI/form"
-	"github.com/ELY-Open-Source/CrychicUI/icon"
-	"github.com/ELY-Open-Source/CrychicUI/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	ndorlib "github.com/zrcoder/ndor"
-
 	"github.com/zrcoder/ndor/cmd/gui/internal/assets"
 	"github.com/zrcoder/ndor/cmd/gui/internal/comp"
+	"github.com/zrcoder/ndor/cmd/gui/internal/icon"
 	"github.com/zrcoder/ndor/cmd/gui/internal/locales"
+	"github.com/zrcoder/ndor/cmd/gui/internal/sound"
 )
 
 const freeCode = `color "lightgreen"
@@ -49,11 +48,13 @@ func New(fsys fs.FS) *App {
 		levelSel: -1,
 	}
 	a.ws = comp.NewWorkspace(fsys, comp.WorkspaceConfig{
-		Code:       freeCode,
-		DocModule:  "ndor",
-		Canvas:     a.canvas,
-		OnRun:      a.runCode,
-		OnPractice: func(level int) { a.selectLevel(nil, level) },
+		Code:      freeCode,
+		DocModule: "ndor",
+		Canvas:    a.canvas,
+		OnRun:     a.runCode,
+		OnPractice: func(level int) {
+			a.selectLevel(level)
+		},
 		OnHelp: func() {
 			if a.level != nil {
 				a.hint.Open()
@@ -65,89 +66,100 @@ func New(fsys fs.FS) *App {
 	return a
 }
 
-func (a *App) View(c *ui.Context) {
-	a.ws.View(c)
-	a.hintView(c)
+func (a *App) View() {
+	a.ws.View()
+	a.hintView()
 
-	painting := comp.PaintingActive(c, a.paintUntil)
-	if a.painting && !painting {
-		sound.Play(sound.Success)
-	}
-	a.painting = painting
-	if painting {
-		comp.Painting(c, a.paintImg, a.codeImg)
-	}
-	a.notice.View(c)
+	// The painting overlay follows the workspace's Bump, and a timer ends it.
+	a.ws.Live(func() {
+		painting := comp.PaintingActive(a.paintUntil)
+		if a.painting && !painting {
+			sound.Play(sound.Success)
+		}
+		a.painting = painting
+		if painting {
+			comp.Painting(a.paintImg, a.codeImg)
+		}
+	})
+	a.notice.View()
 }
 
-func (a *App) canvas(c *ui.Context) {
-	painting := comp.PaintingActive(c, a.paintUntil)
-	if painting {
-		c.After(time.Until(a.paintUntil))
-	}
-	m := locales.In(c.Locale())
-	ui.Themed(c, ui.LightTheme()).WidthPercent(50).Fill().Children(func() {
-		ui.Row(c).Fill().Height(40).Children(func() {
+func (a *App) canvas() {
+	m := locales.In(ui.Current().Locale())
+	painting := comp.PaintingActive(a.paintUntil)
+	ui.Themed(ui.LightTheme()).Style(s.Width(s.Percent(50)), s.Height(s.Fill)).Children(func() {
+		ui.Row().Style(s.Width(s.Fill), s.Height(40)).Children(func() {
 			if a.level != nil {
-				ui.MenuButton(c, a.level.Name.String(c.Locale()), func(menu *ui.Menu) {
-					a.buildLevelMenu(c, menu)
-				}).Margin(0, 2, 0, 10)
-				form.HelpPopover(c, m.Hint(), a.level.Hint.String(c.Locale()))
-				ui.Spacer(c)
-				comp.IconButton(c, comp.IconButtonOption{Icon: icon.Must("rotate-ccw"), OnClick: func() { a.reset(c) }})
+				ui.MenuButton(a.level.Name.String(ui.Current().Locale()), func(menu *ui.Menu) {
+					a.buildLevelMenu(menu)
+				}).Style(s.Margin(0, 2, 0, 10))
+				comp.HelpPopover(m.Hint(), a.level.Hint.String(ui.Current().Locale()))
+				ui.Spacer()
+				comp.IconButton(comp.IconButtonOption{Icon: icon.Must("rotate-ccw"), OnClick: func() { a.reset() }})
 				if a.levelSel+1 < len(a.levels.Items) {
-					comp.IconButton(c, comp.IconButtonOption{Icon: icon.Must("arrow-right"), OnClick: func() { a.selectLevel(c, a.levelSel+1) }})
+					comp.IconButton(comp.IconButtonOption{Icon: icon.Must("arrow-right"), OnClick: func() { a.selectLevel(a.levelSel + 1) }})
 				}
 			} else {
-				ui.Spacer(c)
-				if !painting && a.result != nil {
-					comp.IconButton(c, comp.IconButtonOption{Icon: icon.Must("download"), OnClick: a.saveImage})
+				ui.Spacer()
+				if a.result != nil && !painting {
+					comp.IconButton(comp.IconButtonOption{Icon: icon.Must("download"), OnClick: a.saveImage})
 				}
 			}
 		})
 		if painting || a.result == nil {
 			return
 		}
-		ui.Box(c).Grow(1).FillWidth().DrawOver(func(p *ui.Painter, r ui.Rect) {
+		ui.Box().Style(s.Grow(1), s.Width(s.Fill)).DrawOver(func(p *ui.Painter, r ui.Rect) {
 			r.X, r.W = r.X+10, max(r.W-20, 0)
 			a.result.Render(p, r)
 		})
 	})
 }
 
+// Bump triggers a view rebuild.
+func (a *App) Bump() { a.ws.Bump() }
+
 // reset restores the current level or free code.
-func (a *App) reset(c *ui.Context) {
+func (a *App) reset() {
+	// Use Bump instead of c.Invalidate
+	a.Bump()
 	if a.level != nil {
-		a.selectLevel(c, a.levelSel)
+		a.selectLevel(a.levelSel)
 		return
 	}
 	a.result = nil
 	a.resultSVGData = nil
 	a.ws.Editor.Buffer.Set(freeCode)
-	c.Invalidate()
 }
 
 // buildLevelMenu offers chapters as submenus.
-func (a *App) buildLevelMenu(c *ui.Context, menu *ui.Menu) {
-	m := locales.In(c.Locale())
+func (a *App) buildLevelMenu(menu *ui.Menu) {
+	m := locales.In(ui.Current().Locale())
 	for ch, items := range a.levels.levelGroups() {
 		if len(items) == 0 {
 			continue
 		}
 		menu.Submenu(m.Chapter(ch+1), func(sub *ui.Menu) {
 			for _, i := range items {
-				name := a.levels.Items[i].Name.String(c.Locale())
-				if sub.Item(name).Radio(i == a.levelSel).Chosen() && i != a.levelSel {
-					sound.Play(sound.Select)
-					a.selectLevel(c, i)
+				name := a.levels.Items[i].Name.String(ui.Current().Locale())
+				// OnClick replacement for .Chosen()
+				item := sub.Item(name)
+				if i == a.levelSel {
+					item.Radio(true)
+				} else {
+					item.Radio(false)
 				}
+				item.OnClick(func() {
+					a.selectLevel(i)
+					sound.Play(sound.Select)
+				})
 			}
 		})
 	}
 }
 
 // selectLevel loads a level's starter code and reference drawing; -1 is free.
-func (a *App) selectLevel(c *ui.Context, i int) {
+func (a *App) selectLevel(i int) {
 	if i < -1 || i >= len(a.levels.Items) {
 		return
 	}
@@ -166,23 +178,18 @@ func (a *App) selectLevel(c *ui.Context, i int) {
 			buf = freeCode
 		}
 		a.ws.Editor.Buffer.Set(buf)
-		if c != nil {
-			c.Invalidate()
-		}
 		return
 	}
 
 	lv := &a.levels.Items[i]
 	a.level = lv
 	a.ws.Editor.Buffer.Set(lv.Starter)
-	if c != nil {
-		c.Invalidate()
-	}
 }
 
+// saveImage writes the current drawing to a file.
 func (a *App) saveImage() { comp.SaveSVG("ndor.svg", a.resultSVGData, &a.notice) }
 
-func (a *App) runCode(c *ui.Context) {
+func (a *App) runCode() {
 	code := a.ws.Editor.Buffer.String()
 
 	d, lineErr := ndorlib.Compile(code)
@@ -190,7 +197,7 @@ func (a *App) runCode(c *ui.Context) {
 		a.result = nil
 		a.resultSVGData = nil
 		a.ws.MakeError(lineErr.Number, lineErr.Msg)
-		c.Invalidate()
+		a.Bump()
 		return
 	}
 	a.ws.ClearError()
@@ -199,5 +206,6 @@ func (a *App) runCode(c *ui.Context) {
 	a.resultSVGData = d.SVG()
 	a.paintUntil = time.Now().Add(comp.PaintingDuration)
 	sound.Play(sound.Swipe)
-	c.Invalidate()
+	a.Bump()
+	ui.Current().After(comp.PaintingDuration, a.Bump)
 }

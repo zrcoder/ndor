@@ -12,16 +12,17 @@ var testCheckIcon = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/s
 
 func TestIconButton(t *testing.T) {
 	clicks := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		IconButton(c, IconButtonOption{
+	tt := ui.NewTester(func() {
+		IconButton(IconButtonOption{
 			Icon: testCopyIcon,
 			OnClick: func() {
 				clicks++
 			},
 		})
 	}, 100, 50)
+	tt.Frame()
 
-	tt.ClickAt(50, 25)
+	tt.ClickAt(ui.Point{X: 50, Y: 25})
 	if clicks != 1 {
 		t.Errorf("expected 1 click, got %d", clicks)
 	}
@@ -29,8 +30,8 @@ func TestIconButton(t *testing.T) {
 
 func TestIconButtonWithCheck(t *testing.T) {
 	clicks := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		IconButton(c, IconButtonOption{
+	tt := ui.NewTester(func() {
+		IconButton(IconButtonOption{
 			Icon:       testCopyIcon,
 			SecondIcon: testCheckIcon,
 			ShowSecond: true,
@@ -39,8 +40,9 @@ func TestIconButtonWithCheck(t *testing.T) {
 			},
 		})
 	}, 100, 50)
+	tt.Frame()
 
-	tt.ClickAt(50, 25)
+	tt.ClickAt(ui.Point{X: 50, Y: 25})
 	if clicks != 1 {
 		t.Errorf("expected 1 click, got %d", clicks)
 	}

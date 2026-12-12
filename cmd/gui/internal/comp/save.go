@@ -4,8 +4,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/ELY-Open-Source/CrychicUI/feedback"
 	"github.com/egoist/mygo"
+
 	"github.com/zrcoder/ndor/cmd/gui/internal/locales"
 )
 
@@ -36,9 +36,9 @@ func notifySave(notice *Notice, err error) {
 	mygo.RunOnMain(func() {
 		m := locales.In(mygo.App.Locale())
 		if err != nil {
-			notice.Show(feedback.ToneDanger, m.SaveFailed(), err.Error(), 3*time.Second)
+			notice.Show(ToneDanger, m.SaveFailed(), err.Error(), 3*time.Second)
 		} else {
-			notice.Show(feedback.ToneSuccess, m.Saved(), "", 2*time.Second)
+			notice.Show(ToneSuccess, m.Saved(), "", 2*time.Second)
 		}
 	})
 }

@@ -5,7 +5,7 @@ import (
 	"math/rand/v2"
 	"time"
 
-	"github.com/ELY-Open-Source/CrychicUI/sound"
+	"github.com/zrcoder/ndor/cmd/gui/internal/sound"
 )
 
 const (

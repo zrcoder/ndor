@@ -8,8 +8,8 @@ import (
 )
 
 func TestPaintingDrawsCentered(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		Painting(c, nil, nil)
+	tt := ui.NewTester(func() {
+		Painting(nil, nil)
 	}, 200, 200)
 	tt.Frame()
 
@@ -23,27 +23,39 @@ func TestPaintingDrawsCentered(t *testing.T) {
 }
 
 func TestPaintingActive(t *testing.T) {
-	until := time.Now().Add(time.Hour)
-	active := false
-	tt := ui.NewTester(func(c *ui.Context) {
-		active = PaintingActive(c, until)
-	}, 100, 100)
+	until := ui.NewSignal(time.Now().Add(time.Hour))
+	expired := ui.NewSignal(false)
+	tt := ui.NewTester(func() {
+		ui.Show(func() bool {
+			u := until.Get()
+			if expired.Get() {
+				u = time.Now().Add(-time.Hour)
+			}
+			return PaintingActive(u)
+		}, func() {
+			ui.Text("active")
+		})
+		ui.Button("expire").OnClick(func() { expired.Set(true) })
+		ui.Button("extend").OnClick(func() { expired.Set(false) })
+	}, 200, 100)
 
 	tt.Frame()
-	if !active {
+	if !tt.HasText("active") {
 		t.Fatal("painting not active before its deadline")
 	}
 
-	until = time.Now().Add(-time.Hour)
-	tt.Frame()
-	if active {
+	if err := tt.Click("expire"); err != nil {
+		t.Fatal(err)
+	}
+	if tt.HasText("active") {
 		t.Fatal("painting active after its deadline")
 	}
 
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
-	until = time.Now().Add(time.Hour)
-	tt.Frame()
-	if active {
+	if err := tt.Click("extend"); err != nil {
+		t.Fatal(err)
+	}
+	if tt.HasText("active") {
 		t.Fatal("painting active under reduced motion")
 	}
 }

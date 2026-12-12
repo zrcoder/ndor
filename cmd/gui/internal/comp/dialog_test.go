@@ -7,22 +7,23 @@ import (
 )
 
 func TestShowDialogWithImage(t *testing.T) {
-	open := true
+	open := ui.NewSignal(true)
 	clickedBtn := -1
 	opt := DialogOption{
 		Title:   "Dialog",
-		Open:    &open,
+		Open:    open,
 		Buttons: []string{"Left", "Right"},
 		OnClick: func(btnIndex int) {
 			clickedBtn = btnIndex
 		},
 	}
-	tt := ui.NewTester(func(c *ui.Context) {
-		ShowDialogWithImage(c, opt)
+	tt := ui.NewTester(func() {
+		ShowDialogWithImage(opt)
 	}, 400, 300)
+	tt.Frame()
 
 	if !tt.HasText("Left") || !tt.HasText("Right") {
-		t.Errorf("expected buttons, got: %q", tt.Texts())
+		t.Errorf("expected buttons")
 	}
 
 	if err := tt.Click("Left"); err != nil {
@@ -34,22 +35,26 @@ func TestShowDialogWithImage(t *testing.T) {
 }
 
 func TestShowDialogWithImageDismissed(t *testing.T) {
-	open := true
+	open := ui.NewSignal(true)
 	outsideClicked := false
 
 	opt := DialogOption{
 		Title:   "Dialog",
-		Open:    &open,
+		Open:    open,
 		Buttons: []string{"Button"},
 		OnClick: func(btnIndex int) {
 			outsideClicked = true
 		},
 	}
-	_ = ui.NewTester(func(c *ui.Context) {
-		ShowDialogWithImage(c, opt)
+	tt := ui.NewTester(func() {
+		ShowDialogWithImage(opt)
 	}, 400, 300)
-
+	tt.Frame()
+	tt.ClickAt(ui.Point{X: 5, Y: 5})
 	if outsideClicked {
 		t.Error("outside click should not trigger before modal is dismissed")
+	}
+	if open.Peek() {
+		t.Error("outside click should dismiss the dialog")
 	}
 }

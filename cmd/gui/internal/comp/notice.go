@@ -3,52 +3,62 @@ package comp
 import (
 	"time"
 
-	"github.com/ELY-Open-Source/CrychicUI/feedback"
-	"github.com/ELY-Open-Source/CrychicUI/sound"
-	"github.com/egoist/mygo"
+	mygo "github.com/egoist/mygo"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
+
+	"github.com/zrcoder/ndor/cmd/gui/internal/sound"
 )
 
 // Notice shows a message in the middle of the window for a while.
 type Notice struct {
-	tone        feedback.Tone
+	Rev
+	shown       bool
+	tone        Tone
 	title, body string
-	dur         time.Duration // how long it shows
-	at          time.Time     // when it started
+	until       time.Time
 }
 
 // Show shows the notice for dur.
-func (n *Notice) Show(tone feedback.Tone, title, body string, dur time.Duration) {
-	n.tone, n.title, n.body, n.dur, n.at = tone, title, body, dur, time.Now()
+func (n *Notice) Show(tone Tone, title, body string, dur time.Duration) {
+	n.tone, n.title, n.body, n.shown = tone, title, body, true
 	sound.Play(noticeCue(tone))
-	if win := mygo.FocusedWindow(); win != nil {
-		win.Invalidate()
-	}
+	n.until = time.Now().Add(dur)
+	until := n.until
+	n.Bump()
+	time.AfterFunc(dur, func() {
+		mygo.RunOnMain(func() {
+			if !n.until.Equal(until) {
+				return
+			}
+			n.shown = false
+			n.Bump()
+		})
+	})
 }
 
 // noticeCue returns the sound of a tone.
-func noticeCue(tone feedback.Tone) sound.Cue {
+func noticeCue(tone Tone) sound.Cue {
 	switch tone {
-	case feedback.ToneSuccess:
+	case ToneSuccess:
 		return sound.Success
-	case feedback.ToneWarning:
+	case ToneWarning:
 		return sound.Warning
-	case feedback.ToneDanger:
+	case ToneDanger:
 		return sound.Error
 	}
 	return sound.Notify
 }
 
 // View renders the notice while its time lasts.
-func (n *Notice) View(c *ui.Context) {
-	left := n.dur - c.Now().Sub(n.at)
-	if left <= 0 {
-		return
-	}
-	c.After(left)
-	ui.Row(c.Key("notice")).Absolute().Fill().Center().PassThrough().Children(func() {
-		feedback.Alert(c, n.tone, n.title, n.body).
-			MaxWidth(c.Theme().Space(60)).
-			Background(c.Theme().Background)
+func (n *Notice) View() {
+	n.Live(func() {
+		if !n.shown {
+			return
+		}
+		ui.Row().Key("notice").Style(s.Position(s.Absolute), s.Width(s.Fill), s.Height(s.Fill),
+			s.Align(s.Center), s.Justify(s.Center)).PassThrough(true).Children(func() {
+			alertBox(n.tone, n.title, n.body).Style(s.MaxWidth(360))
+		})
 	})
 }

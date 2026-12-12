@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -38,9 +39,9 @@ func (a matrix) transformPoint(x, y float64) (tx, ty float64) {
 // state is what Push saves and Pop restores (not the current path).
 type state struct {
 	matrix      matrix
-	fillColor   ui.Color
-	strokeColor ui.Color
-	textColor   ui.Color
+	fillColor   s.Color
+	strokeColor s.Color
+	textColor   s.Color
 	dashes      []float64
 	lineWidth   float64
 }
@@ -142,7 +143,7 @@ type drawOp interface {
 
 type fillOp struct {
 	path  path
-	color ui.Color
+	color s.Color
 }
 
 func (o fillOp) draw(p *ui.Painter, tf renderXform) {
@@ -158,7 +159,7 @@ func (o fillOp) svg(b *strings.Builder) {
 
 type strokeOp struct {
 	path   path
-	color  ui.Color
+	color  s.Color
 	width  float32
 	dashes []float32
 }
@@ -205,39 +206,40 @@ func (clipOp) draw(p *ui.Painter, tf renderXform) {}
 func (clipOp) svg(b *strings.Builder) {}
 
 type textOp struct {
-	text       string
-	x, y       float64
-	color      ui.Color
-	size       float32
-	angle      float64
-	layout     *ui.TextLayout
+	text   string
+	x, y   float64
+	color  s.Color
+	size   float32
+	angle  float64
+	paint  func(p *ui.Painter, x, y float32, c s.Color)
+	width  float32
+	height float32
+	// baselines holds each line's baseline, for the SVG export.
+	baselines  []float32
 	baseline   float32
 	fontFamily string
 }
 
 func (o textOp) draw(p *ui.Painter, tf renderXform) {
-	draw := func() {
-		p.TextLayout(o.layout, float32(o.x), float32(o.y)-o.baseline, o.color)
-	}
+	draw := func() { o.paint(p, float32(o.x), float32(o.y)-o.baseline, o.color) }
 	transform := func() {
 		if o.angle != 0 {
-			p.Transform(ui.Rotation(float32(o.angle*180/math.Pi)), float32(o.x), float32(o.y), draw)
+			p.Transform(ui.Rotation(float32(o.angle*180/math.Pi)).Around(float32(o.x), float32(o.y)), draw)
 			return
 		}
 		draw()
 	}
-	p.Transform(ui.Translation(tf.dx, tf.dy), 0, 0, func() {
-		p.Transform(ui.Scaling(tf.scale, tf.scale), 0, 0, transform)
+	p.Transform(ui.Translation(tf.dx, tf.dy), func() {
+		p.Transform(ui.Scaling(tf.scale, tf.scale), transform)
 	})
 }
 
 func (o textOp) svg(b *strings.Builder) {
-	layout := o.layout.Lines()
 	i := 0
 	for line := range strings.SplitSeq(o.text, "\n") {
 		y := o.y
-		if i < len(layout) {
-			y = o.y - float64(o.baseline) + float64(layout[i].Baseline)
+		if i < len(o.baselines) {
+			y = o.y - float64(o.baseline) + float64(o.baselines[i])
 		}
 		fmt.Fprintf(b, `<text x="%s" y="%s" font-family="%s" font-size="%s" xml:space="preserve"`, num(float32(o.x)), num(float32(y)), o.fontFamily, num(o.size))
 		svgPaint(b, "fill", o.color)
@@ -251,7 +253,7 @@ func (o textOp) svg(b *strings.Builder) {
 
 // bounds is the real ink box of the shaped text, rotation included.
 func (o textOp) bounds() box {
-	w, h := o.layout.Size()
+	w, h := o.width, o.height
 	top := -float64(o.baseline)
 	parts := [4][2]float64{{0, top}, {float64(w), top}, {float64(w), top + float64(h)}, {0, top + float64(h)}}
 	cos, sin := math.Cos(o.angle), math.Sin(o.angle)
@@ -264,14 +266,14 @@ func (o textOp) bounds() box {
 }
 
 type clearOp struct {
-	color ui.Color
+	color s.Color
 }
 
 func (clearOp) draw(p *ui.Painter, tf renderXform) {}
 
 func (clearOp) svg(b *strings.Builder) {}
 
-func svgPaint(b *strings.Builder, name string, c ui.Color) {
+func svgPaint(b *strings.Builder, name string, c s.Color) {
 	fmt.Fprintf(b, ` %s="#%02x%02x%02x"`, name, c.R, c.G, c.B)
 	if c.A != 255 {
 		fmt.Fprintf(b, ` %s-opacity="%s"`, name, num(float32(c.A)/255))
@@ -363,7 +365,7 @@ func writeSVG(b *strings.Builder, ops []drawOp, start int) {
 }
 
 // renderPlan finds the last Clear, whose color becomes the background.
-func (d *Drawing) renderPlan() (start int, bg ui.Color, hasBG bool) {
+func (d *Drawing) renderPlan() (start int, bg s.Color, hasBG bool) {
 	for i, op := range d.ops {
 		if cl, ok := op.(clearOp); ok {
 			start, bg, hasBG = i+1, cl.color, true
@@ -394,9 +396,9 @@ func replay(p *ui.Painter, ops []drawOp, start int, tf renderXform) {
 type Context struct {
 	*Drawing
 	matrix      matrix
-	fillColor   ui.Color
-	strokeColor ui.Color
-	textColor   ui.Color
+	fillColor   s.Color
+	strokeColor s.Color
+	textColor   s.Color
 	dashes      []float64
 	lineWidth   float64
 	stack       []state
@@ -473,16 +475,16 @@ func NewContext() *Context {
 	return &Context{
 		Drawing:     &Drawing{},
 		matrix:      matrix{XX: 1, YY: -1},
-		fillColor:   ui.RGB(0, 0, 0),
-		strokeColor: ui.RGB(0, 0, 0),
-		textColor:   ui.RGB(0, 0, 0),
+		fillColor:   s.RGB(0, 0, 0),
+		strokeColor: s.RGB(0, 0, 0),
+		textColor:   s.RGB(0, 0, 0),
 		lineWidth:   1,
 	}
 }
 
 // SetRGBA255 sets the color for subsequent fills, strokes and text.
 func (c *Context) SetRGBA255(r, g, b, a int) {
-	rgba := ui.Color{R: uint8(r), G: uint8(g), B: uint8(b), A: uint8(a)}
+	rgba := s.RGBA(uint8(r), uint8(g), uint8(b), float32(a)/255)
 	c.fillColor, c.strokeColor, c.textColor = rgba, rgba, rgba
 }
 
@@ -633,7 +635,7 @@ func (c *Context) SetLineWidth(width float64) {
 	c.lineWidth = width
 }
 
-func (c *Context) DrawString(s string, x, y float64, textSize ...float64) {
+func (c *Context) DrawString(str string, x, y float64, textSize ...float64) {
 	tx, ty := c.matrix.transformPoint(x, y)
 	angle := math.Atan2(c.matrix.YX, c.matrix.XX)
 	scale := math.Hypot(c.matrix.XX, c.matrix.YX)
@@ -646,14 +648,24 @@ func (c *Context) DrawString(s string, x, y float64, textSize ...float64) {
 		size = float32(base)
 	}
 	fontFamily, svgFamily := textFontFamily, textFontFamily
-	font := ui.Font{Family: fontFamily, Size: size}
-	layout := ui.ShapeText(s, font, 0)
-	lines := layout.Lines()
+	layout := ui.ShapeText(str, s.Of(s.Font(fontFamily), s.FontSize(size)), 0)
 	baseline := float32(0)
-	if len(lines) > 0 {
-		baseline = lines[0].Baseline
+	if len(layout.Lines) > 0 {
+		baseline = layout.Lines[0].Baseline
 	}
-	op := textOp{text: s, x: tx, y: ty, color: c.textColor, size: size, angle: angle, layout: layout, baseline: baseline, fontFamily: svgFamily}
+	baselines := make([]float32, len(layout.Lines))
+	for i, ln := range layout.Lines {
+		baselines[i] = ln.Baseline
+	}
+	op := textOp{
+		text: str, x: tx, y: ty, color: c.textColor, size: size, angle: angle,
+		paint:      func(p *ui.Painter, x, y float32, col s.Color) { p.Text(layout, x, y, col) },
+		width:      layout.Width,
+		height:     layout.Height,
+		baselines:  baselines,
+		baseline:   baseline,
+		fontFamily: svgFamily,
+	}
 	c.ops = append(c.ops, op)
 	// Text is painted under the active clip; its ink must be clipped too,
 	// or an offscreen label enlarges the content box for no drawn pixels.

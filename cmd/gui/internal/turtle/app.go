@@ -1,18 +1,16 @@
 package turtle
 
 import (
+	"github.com/zrcoder/ndor/cmd/gui/internal/sound"
 	"io/fs"
 	"strings"
 	"time"
 
-	"github.com/ELY-Open-Source/CrychicUI/feedback"
-	"github.com/ELY-Open-Source/CrychicUI/form"
-	"github.com/ELY-Open-Source/CrychicUI/icon"
-	"github.com/ELY-Open-Source/CrychicUI/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-
 	"github.com/zrcoder/ndor/cmd/gui/internal/assets"
 	"github.com/zrcoder/ndor/cmd/gui/internal/comp"
+	"github.com/zrcoder/ndor/cmd/gui/internal/icon"
 	"github.com/zrcoder/ndor/cmd/gui/internal/locales"
 	"github.com/zrcoder/ndor/cmd/gui/internal/playback"
 	turtlelib "github.com/zrcoder/ndor/internal/turtle"
@@ -62,11 +60,13 @@ func New(fsys fs.FS) *App {
 		prog:     turtlelib.New(),
 	}
 	a.ws = comp.NewWorkspace(fsys, comp.WorkspaceConfig{
-		Code:       freeCode,
-		DocModule:  "turtle",
-		Canvas:     a.canvas,
-		OnRun:      a.runCode,
-		OnPractice: func(level int) { a.selectLevel(nil, level) },
+		Code:      freeCode,
+		DocModule: "turtle",
+		Canvas:    a.canvas,
+		OnRun:     a.runCode,
+		OnPractice: func(level int) {
+			a.selectLevel(level)
+		},
 		OnHelp: func() {
 			if a.cfg != nil {
 				a.hint.Open()
@@ -78,15 +78,15 @@ func New(fsys fs.FS) *App {
 	return a
 }
 
-func (a *App) View(c *ui.Context) {
-	a.ws.View(c)
-	a.hintView(c)
-	a.resultView(c)
-	a.notice.View(c)
+func (a *App) View() {
+	a.ws.View()
+	a.hintView()
+	a.resultView()
+	a.notice.View()
 }
 
 // selectLevel loads one level and its code; -1 switches to free drawing.
-func (a *App) selectLevel(c *ui.Context, i int) {
+func (a *App) selectLevel(i int) {
 	if i < -1 || i >= len(a.index.Levels) {
 		return
 	}
@@ -107,9 +107,6 @@ func (a *App) selectLevel(c *ui.Context, i int) {
 		}
 		a.ws.Editor.Buffer.Set(buf)
 		a.prog = turtlelib.New()
-		if c != nil {
-			c.Invalidate()
-		}
 		return
 	}
 
@@ -117,9 +114,6 @@ func (a *App) selectLevel(c *ui.Context, i int) {
 	if err != nil {
 		a.cfg, a.guide = nil, nil
 		a.prog = turtlelib.New()
-		if c != nil {
-			c.Invalidate()
-		}
 		return
 	}
 	a.cfg, a.solution = &cfg, solution
@@ -128,9 +122,6 @@ func (a *App) selectLevel(c *ui.Context, i int) {
 	a.ws.Editor.GoTo(cfg.Cursor.pos())
 	a.ws.FocusEditor()
 	a.prog = a.newProgram()
-	if c != nil {
-		c.Invalidate()
-	}
 }
 
 // solutionGuide returns chapter 2's solution trail, pre-run; other
@@ -168,49 +159,71 @@ func (a *App) levelGroups() [][]int {
 }
 
 // buildLevelMenu offers chapters as submenus, marking the current choice.
-func (a *App) buildLevelMenu(c *ui.Context, menu *ui.Menu) {
-	m := locales.In(c.Locale())
+func (a *App) buildLevelMenu(menu *ui.Menu) {
+	m := locales.In(ui.Current().Locale())
 	for ch, levels := range a.levelGroups() {
 		if len(levels) == 0 {
 			continue
 		}
 		menu.Submenu(m.Chapter(ch+1), func(sub *ui.Menu) {
 			for _, i := range levels {
-				if sub.Item(a.index.Levels[i]).Radio(i == a.levelSel).Chosen() && i != a.levelSel {
-					sound.Play(sound.Select)
-					a.selectLevel(c, i)
+				// OnClick replacement for .Chosen()
+				item := sub.Item(a.index.Levels[i])
+				if i == a.levelSel {
+					item.Radio(true)
+				} else {
+					item.Radio(false)
 				}
+				item.OnClick(func() {
+					a.selectLevel(i)
+					playback.TickSound(1)
+				})
 			}
 		})
 	}
 }
 
 // reset restores the current level's starter code and canvas, or free code.
-func (a *App) reset(c *ui.Context) {
+func (a *App) reset() {
 	if a.cfg != nil {
-		a.selectLevel(c, a.levelSel)
+		a.selectLevel(a.levelSel)
 		return
 	}
 	a.ws.Editor.Buffer.Set(freeCode)
 	a.prog = turtlelib.New()
 	a.resultSVGData = nil
-	c.Invalidate()
 }
 
-func (a *App) loadSolution(c *ui.Context) {
+// loadSolution fills the editor with the level's solution.
+func (a *App) loadSolution() {
 	if a.solution == "" {
 		return
 	}
 	a.ws.Editor.Buffer.Set(a.solution)
-	c.Invalidate()
 }
 
-func (a *App) canvas(c *ui.Context) {
-	m := locales.In(c.Locale())
-	ui.Themed(c, ui.LightTheme()).WidthPercent(50).Fill().Children(func() {
-		// The grid fills the whole half; the toolbar floats over its top.
-		ui.Box(c).Fill().Background(ui.RGB(255, 255, 255)).DrawOver(func(p *ui.Painter, r ui.Rect) {
-			a.tickStep(c, p)
+// canvas draws the turtle graphics.
+func (a *App) canvas() {
+	// Use Live/Bump pattern
+	m := locales.In(ui.Current().Locale())
+	ui.Themed(ui.LightTheme()).Style(s.Width(s.Percent(50)), s.Height(s.Fill)).Children(func() {
+		ui.Row().Style(s.Width(s.Fill), s.Height(40)).Children(func() {
+			if a.cfg != nil {
+				ui.MenuButton(a.index.Levels[a.levelSel], func(menu *ui.Menu) {
+					a.buildLevelMenu(menu)
+				}).Style(s.Margin(0, 2, 0, 10))
+				comp.HelpPopover(m.Hint(), a.cfg.Hint.String(ui.Current().Locale()))
+			}
+			ui.Spacer()
+			if a.prog.Done() && a.resultSVGData != nil {
+				comp.IconButton(comp.IconButtonOption{Icon: icon.Must("download"), OnClick: a.saveImage})
+			}
+			if a.cfg != nil {
+				comp.IconButton(comp.IconButtonOption{Icon: icon.Must("rotate-ccw"), OnClick: func() { a.reset() }})
+			}
+		})
+		ui.Box().Style(s.Grow(1), s.Width(s.Fill), s.Background(s.RGB(255, 255, 255))).DrawOver(func(p *ui.Painter, r ui.Rect) {
+			a.tickStep(p)
 			// Idle shows frame 0; playback cycles walk frames by time.
 			frame := 0
 			if !a.prog.Done() {
@@ -218,38 +231,23 @@ func (a *App) canvas(c *ui.Context) {
 			}
 			a.prog.Draw(p, r, a.gopher[frame])
 		})
-		ui.Row(c).Absolute().Top(0).Left(0).Right(0).Height(48).Children(func() {
-			if a.cfg != nil {
-				ui.MenuButton(c, a.index.Levels[a.levelSel], func(menu *ui.Menu) {
-					a.buildLevelMenu(c, menu)
-				}).Margin(0, 2, 0, 10)
-				form.HelpPopover(c, m.Hint(), a.cfg.Hint.String(c.Locale()))
-			}
-			ui.Spacer(c)
-			if a.prog.Done() && a.resultSVGData != nil {
-				comp.IconButton(c, comp.IconButtonOption{Icon: icon.Must("download"), OnClick: a.saveImage})
-			}
-			if a.cfg != nil {
-				comp.IconButton(c, comp.IconButtonOption{Icon: icon.Must("rotate-ccw"), OnClick: func() { a.reset(c) }})
-			}
-		})
 	})
 }
 
+// saveImage writes the current drawing to a file.
 func (a *App) saveImage() { comp.SaveSVG("turtle.svg", a.resultSVGData, &a.notice) }
 
 // runCode compiles the editor's xgo code and starts playback.
-func (a *App) runCode(c *ui.Context) {
+func (a *App) runCode() {
 	code := a.ws.Editor.Buffer.String()
 	if a.cfg == nil {
-		a.runFree(c, code)
+		a.runFree(code)
 		return
 	}
 	p, lineErr := turtlelib.CompileLevel(code, a.cfg.Level)
 	if lineErr != nil {
 		a.prog = a.newProgram()
 		a.ws.MakeError(lineErr.Number, lineErr.Msg)
-		c.Invalidate()
 		return
 	}
 	a.ws.ClearError()
@@ -262,19 +260,18 @@ func (a *App) runCode(c *ui.Context) {
 	a.animStart = time.Now()
 	a.stepTimer = time.Now().Add(-playback.StepDelay)
 	if p.Done() {
-		a.finish(c)
+		a.finish()
 	} else {
-		c.Invalidate()
+		a.ws.Bump()
 	}
 }
 
-func (a *App) runFree(c *ui.Context, code string) {
+func (a *App) runFree(code string) {
 	prog, err := turtlelib.Compile(code)
 	if err != nil {
 		a.prog = turtlelib.New()
 		a.resultSVGData = nil
 		a.ws.MakeError(err.Number, err.Msg)
-		c.Invalidate()
 		return
 	}
 	a.ws.ClearError()
@@ -285,13 +282,13 @@ func (a *App) runFree(c *ui.Context, code string) {
 	a.stepTimer = time.Now().Add(-playback.StepDelay)
 	if prog.Done() {
 		a.resultSVGData = prog.SVG()
-		sound.Play(sound.Success)
+	} else {
+		a.ws.Bump()
 	}
-	c.Invalidate()
 }
 
 // tickStep applies one queued operation per frame.
-func (a *App) tickStep(c *ui.Context, p *ui.Painter) {
+func (a *App) tickStep(p *ui.Painter) {
 	if a.prog.Done() || a.hint.IsOpen() {
 		return
 	}
@@ -307,9 +304,8 @@ func (a *App) tickStep(c *ui.Context, p *ui.Painter) {
 		if a.cfg == nil {
 			a.resultSVGData = a.prog.SVG()
 			sound.Play(sound.Success)
-			c.Invalidate() // rebuild the view so the download button appears
 		} else {
-			a.finish(c)
+			a.finish()
 		}
 		return
 	}
@@ -318,18 +314,17 @@ func (a *App) tickStep(c *ui.Context, p *ui.Painter) {
 	p.AnimationFrame()
 }
 
-func (a *App) finish(c *ui.Context) {
-	if a.finished {
-		return
-	}
+// finish shows the level-end feedback.
+func (a *App) finish() {
+	c := ui.Current()
 	a.finished = true
 	m := locales.In(c.Locale())
 	switch {
 	case a.prog.Stopped():
-		a.result.show(feedback.ToneDanger, m.StatusBlocked(), 0)
+		a.result.show(comp.ToneDanger, m.StatusBlocked(), 0)
 		sound.Play(sound.Error)
 	case !a.prog.AllCollected():
-		a.result.show(feedback.ToneWarning, m.StatusIncomplete(), 0)
+		a.result.show(comp.ToneWarning, m.StatusIncomplete(), 0)
 		sound.Play(sound.Warning)
 	default:
 		n := 1
@@ -339,8 +334,7 @@ func (a *App) finish(c *ui.Context) {
 		if a.prog.Lines() <= a.cfg.Limits.Lines {
 			n++
 		}
-		a.result.show(feedback.ToneSuccess, m.StatusPassed(), n)
+		a.result.show(comp.ToneSuccess, m.StatusPassed(), n)
 		sound.Play(sound.Success)
 	}
-	c.Invalidate()
 }

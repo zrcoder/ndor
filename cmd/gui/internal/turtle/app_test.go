@@ -36,8 +36,8 @@ func TestLevelGroups(t *testing.T) {
 
 func TestLevelMenuChapters(t *testing.T) {
 	a := New(testFS())
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.MenuButton(c, "Levels", func(m *ui.Menu) { a.buildLevelMenu(c, m) })
+	tt := ui.NewTester(func() {
+		ui.MenuButton("Levels", func(m *ui.Menu) { a.buildLevelMenu(m) })
 	}, 300, 200)
 	if err := tt.Click("Levels"); err != nil {
 		t.Fatal(err)

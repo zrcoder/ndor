@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -89,8 +90,8 @@ func TestRenderScalesContent(t *testing.T) {
 	c.SetRGBA255(0, 0, 0, 255)
 	c.DrawCircle(0, 0, 5000)
 	c.Fill()
-	img := ui.Render(func(ctx *ui.Context) {
-		ui.Column(ctx).Fill().Draw(func(p *ui.Painter, r ui.Rect) { c.Render(p, r) })
+	img := ui.Render(func() {
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Draw(func(p *ui.Painter, r ui.Rect) { c.Render(p, r) })
 	}, 80, 80, 1)
 	if got := img.Bounds(); got.Dx() != 80 || got.Dy() != 80 {
 		t.Fatalf("render size = %dx%d, want 80x80", got.Dx(), got.Dy())
@@ -153,5 +154,3 @@ func TestSVGClip(t *testing.T) {
 		t.Errorf("clip groups = %d, want 2: %s", got, svg)
 	}
 }
-
-

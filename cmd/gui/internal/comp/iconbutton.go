@@ -1,44 +1,46 @@
 package comp
 
 import (
-	"github.com/ELY-Open-Source/CrychicUI/kit"
-	"github.com/ELY-Open-Source/CrychicUI/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
+
+	"github.com/zrcoder/ndor/cmd/gui/internal/sound"
 )
 
+// IconButtonOption configures an IconButton.
 type IconButtonOption struct {
 	Icon       *ui.SVG
 	SecondIcon *ui.SVG
 	ShowSecond bool
+	Label      string
 	OnClick    func()
 	Primary    bool
 }
 
-func IconButton(c *ui.Context, opt IconButtonOption) ui.Element {
-	t := c.Theme()
-	btn := kit.Press(ui.ButtonBase(c).Margin(t.Space(2)).Padding(t.Space(1.5)).Radius(t.Radius))
-	if opt.Primary {
-		btn.Background(btn.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(btn.Hovered())), ui.Snappy)).TextColor(t.AccentText)
-	} else {
-		btn.Background(btn.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(btn.Hovered())), ui.Snappy)).Border(1, t.Border)
+// IconButton renders a small icon button.
+func IconButton(opt IconButtonOption) ui.Element {
+	btn := ui.ButtonBase().Style(s.Margin(8), s.Padding(6), s.Radius(6))
+	if opt.Label != "" {
+		btn = btn.Label(opt.Label)
 	}
-	if btn.Clicked() {
-		sound.Play(sound.Tap)
-		opt.OnClick()
+	if opt.Primary {
+		btn = btn.Style(s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText))
+	} else {
+		btn = btn.Style(s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border),
+			s.Hover(s.Background(s.Palette.SurfaceHover)))
 	}
 	showIcon := opt.Icon
 	if opt.SecondIcon != nil && opt.ShowSecond {
 		showIcon = opt.SecondIcon
 	}
 	btn.Children(func() {
-		ui.Icon(c, showIcon).Size(16, 16).TextColor(c.Theme().Text)
+		ui.Icon(showIcon).Style(s.Width(16), s.Height(16), s.TextColor(s.Palette.Text))
+	})
+	btn.OnClick(func() {
+		sound.Play(sound.Tap)
+		if opt.OnClick != nil {
+			opt.OnClick()
+		}
 	})
 	return btn
-}
-
-func unit(on bool) float32 {
-	if on {
-		return 1
-	}
-	return 0
 }

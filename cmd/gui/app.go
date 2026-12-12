@@ -3,11 +3,12 @@ package main
 import (
 	"embed"
 
-	"github.com/ELY-Open-Source/CrychicUI/navigation"
 	"github.com/egoist/mygo/ui"
+
 	"github.com/zrcoder/ndor/cmd/gui/internal/comp"
 	"github.com/zrcoder/ndor/cmd/gui/internal/flow"
 	"github.com/zrcoder/ndor/cmd/gui/internal/ndor"
+	"github.com/zrcoder/ndor/cmd/gui/internal/sound"
 	"github.com/zrcoder/ndor/cmd/gui/internal/turtle"
 )
 
@@ -30,15 +31,17 @@ func NewApp() *App {
 	}
 }
 
-func (a *App) view(c *ui.Context) {
-	names := []string{"Ndor", "Turtle", "Flow"}
-	navigation.UnderlineTabs(c, "tabs", names, &a.selectedTab)
-	switch a.selectedTab {
-	case 0:
-		a.ndor.View(c)
-	case 1:
-		a.turtle.View(c)
-	case 2:
-		a.flow.View(c)
-	}
+func (a *App) view() {
+	comp.WatchSettings()
+	selected := ui.NewSignal(0)
+	first := true
+	ui.Watch(selected.Get, func(_, _ int) {
+		if first {
+			first = false
+			return
+		}
+		sound.Play(sound.Select)
+	})
+	ui.Tabs(selected, "Ndor", "Turtle", "Flow")
+	ui.TabPanels(selected, a.ndor.View, a.turtle.View, a.flow.View)
 }

@@ -11,7 +11,8 @@ func TestHelpOpensDoc(t *testing.T) {
 		LoadDoc: func(string, int) string { return "doc" },
 	})
 
-	tt := ui.NewTester(func(c *ui.Context) { h.View(c) }, 400, 300)
+	tt := ui.NewTester(func() { h.View() }, 400, 300)
+	tt.Frame()
 	if tt.HasText("doc") {
 		t.Fatal("doc shows before Open")
 	}
