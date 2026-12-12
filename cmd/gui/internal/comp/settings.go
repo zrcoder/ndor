@@ -62,7 +62,6 @@ var (
 	settingsTheme    = ui.NewSignal(0)
 	settingsLang     = ui.NewSignal(0)
 	practice         = ui.NewSignal(false)
-	settingsWatched  bool
 )
 
 func syncSettings() {
@@ -86,10 +85,6 @@ func watchChange[T comparable](compute func() T, apply func(v, prev T)) {
 
 // WatchSettings follows settings signals and applies/saves changes.
 func WatchSettings() {
-	if settingsWatched {
-		return
-	}
-	settingsWatched = true
 	watchChange(settingsSound.Get, func(on, _ bool) {
 		pref.Sound = on
 		sound.SetEnabled(on)

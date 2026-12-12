@@ -40,7 +40,7 @@ func (h *Help) View() {
 			panel.Style(s.Radius(12), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Accent), s.Padding(8), s.MaxWidth(860))
 			panel.Children(func() {
 				ui.Row().Style(s.Width(s.Fill), s.Height(40), s.Align(s.Center), s.Gap(8)).Children(func() {
-					ui.Box().Style(s.Width(220)).Children(func() { ui.Tabs(h.docTab, m.TabHome(), m.TabApi()) })
+					ui.Box().Style(s.Width(220)).Children(func() { AnimatedTabs(h.docTab, m.TabHome(), m.TabApi()) })
 					ui.Spacer()
 					ui.ButtonBase().Label(m.Close()).Style(s.Padding(4), s.Radius(4), s.Hover(s.Background(s.Palette.SurfaceHover))).
 						OnClick(func() { h.showDoc.Set(false) }).
