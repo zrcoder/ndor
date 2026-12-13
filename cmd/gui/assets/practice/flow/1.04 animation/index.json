@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Animate an edge",
+    "zh-Hans": "让连线动起来"
+  },
+  "hint": {
+    "en": "Chain `.animated(true)` on the connection to make it a moving dashed line.",
+    "zh-Hans": "在连线上链式调用 `.animated(true)`，它就会变成流动的虚线。"
+  }
+}

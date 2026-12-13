@@ -44,33 +44,20 @@ text{font-family:-apple-system,"Segoe UI",sans-serif}
 
 func (n *Node) writeSVG(b *strings.Builder) {
 	l := n.Look()
-	attr := fmt.Sprintf(`fill="%s" stroke="%s" stroke-width="%s"`, l.Fill.Hex(), l.Stroke.Hex(), fnum(l.StrokeWidth))
-	if l.Fill.A < 255 {
-		attr += fmt.Sprintf(` fill-opacity="%s"`, fnum(float32(l.Fill.A)/255))
-	}
+	stroke := fmt.Sprintf(`stroke="%s" stroke-width="%s"`, l.Stroke.Hex(), fnum(l.StrokeWidth))
 	if l.Stroke.A < 255 {
-		attr += fmt.Sprintf(` stroke-opacity="%s"`, fnum(float32(l.Stroke.A)/255))
+		stroke += fmt.Sprintf(` stroke-opacity="%s"`, fnum(float32(l.Stroke.A)/255))
 	}
-
-	switch n.Kind() {
-	case "diamond":
-		cx, cy := n.X+n.W/2, n.Y+n.H/2
-		fmt.Fprintf(b, `<polygon points="%s,%s %s,%s %s,%s %s,%s" %s/>`,
-			fnum(cx), fnum(n.Y), fnum(n.X+n.W), fnum(cy),
-			fnum(cx), fnum(n.Y+n.H), fnum(n.X), fnum(cy), attr)
-	case "circle", "oval":
-		fmt.Fprintf(b, `<ellipse cx="%s" cy="%s" rx="%s" ry="%s" %s/>`,
-			fnum(n.X+n.W/2), fnum(n.Y+n.H/2), fnum(n.W/2), fnum(n.H/2), attr)
-	case "hexagon":
-		cy := n.Y + n.H/2
-		inset := n.W * 0.22
-		fmt.Fprintf(b, `<polygon points="%s,%s %s,%s %s,%s %s,%s %s,%s %s,%s" %s/>`,
-			fnum(n.X+inset), fnum(n.Y), fnum(n.X+n.W-inset), fnum(n.Y),
-			fnum(n.X+n.W), fnum(cy), fnum(n.X+n.W-inset), fnum(n.Y+n.H),
-			fnum(n.X+inset), fnum(n.Y+n.H), fnum(n.X), fnum(cy), attr)
-	default:
-		fmt.Fprintf(b, `<rect x="%s" y="%s" width="%s" height="%s" rx="%s" %s/>`,
-			fnum(n.X), fnum(n.Y), fnum(n.W), fnum(n.H), fnum(l.Radius), attr)
+	fill := fmt.Sprintf(`fill="%s"`, l.Fill.Hex())
+	if l.Fill.A < 255 {
+		fill += fmt.Sprintf(` fill-opacity="%s"`, fnum(float32(l.Fill.A)/255))
+	}
+	for _, sp := range n.Paths() {
+		f := fill
+		if sp.StrokeOnly {
+			f = `fill="none"`
+		}
+		fmt.Fprintf(b, `<path d="%s" %s %s/>`, sp.d(), f, stroke)
 	}
 
 	font := fmt.Sprintf(`font-size="%s" fill="%s" text-anchor="middle" dominant-baseline="central"`,
@@ -84,12 +71,31 @@ func (n *Node) writeSVG(b *strings.Builder) {
 	if l.Italic {
 		font += ` font-style="italic"`
 	}
-	cx := n.X + n.W/2
-	cy := n.Y + n.H/2
+	c := n.LabelCenter()
 	for i, line := range n.Lines {
-		y := cy + (float32(i)-(float32(len(n.Lines))-1)/2)*LineHeight
-		fmt.Fprintf(b, `<text x="%s" y="%s" %s>%s</text>`, fnum(cx), fnum(y), font, html.EscapeString(line))
+		y := c.Y + (float32(i)-(float32(len(n.Lines))-1)/2)*LineHeight
+		fmt.Fprintf(b, `<text x="%s" y="%s" %s>%s</text>`, fnum(c.X), fnum(y), font, html.EscapeString(line))
 	}
+}
+
+// d renders the path in SVG syntax.
+func (sp ShapePath) d() string {
+	var b strings.Builder
+	for _, c := range sp.Commands {
+		switch c.Op {
+		case 'M':
+			fmt.Fprintf(&b, `M %s %s `, fnum(c.Args[0]), fnum(c.Args[1]))
+		case 'L':
+			fmt.Fprintf(&b, `L %s %s `, fnum(c.Args[0]), fnum(c.Args[1]))
+		case 'C':
+			fmt.Fprintf(&b, `C %s %s %s %s %s %s `,
+				fnum(c.Args[0]), fnum(c.Args[1]), fnum(c.Args[2]),
+				fnum(c.Args[3]), fnum(c.Args[4]), fnum(c.Args[5]))
+		case 'Z':
+			b.WriteString("Z")
+		}
+	}
+	return strings.TrimSpace(b.String())
 }
 
 func (e *Edge) writeSVG(b *strings.Builder) {
@@ -97,14 +103,14 @@ func (e *Edge) writeSVG(b *strings.Builder) {
 	if e.Animated {
 		class = ` class="flow-animated"`
 	}
+	h := e.Head()
 	fmt.Fprintf(b, `<path d="M %s %s C %s %s %s %s %s %s" fill="none" stroke="%s" stroke-width="2" stroke-linecap="round"%s/>`,
-		fnum(e.Start.X), fnum(e.Start.Y),
-		fnum(e.C1.X), fnum(e.C1.Y), fnum(e.C2.X), fnum(e.C2.Y), fnum(e.End.X), fnum(e.End.Y),
+		fnum(h.Tail[0].X), fnum(h.Tail[0].Y),
+		fnum(h.Tail[1].X), fnum(h.Tail[1].Y), fnum(h.Tail[2].X), fnum(h.Tail[2].Y), fnum(h.Tail[3].X), fnum(h.Tail[3].Y),
 		edgeColor, class)
 
-	tip, baseL, baseR := e.Arrow()
 	fmt.Fprintf(b, `<polygon points="%s,%s %s,%s %s,%s" fill="%s"/>`,
-		fnum(tip.X), fnum(tip.Y), fnum(baseL.X), fnum(baseL.Y), fnum(baseR.X), fnum(baseR.Y), edgeColor)
+		fnum(h.Tip.X), fnum(h.Tip.Y), fnum(h.Left.X), fnum(h.Left.Y), fnum(h.Right.X), fnum(h.Right.Y), edgeColor)
 }
 
 func (e *Edge) writeSVGLabel(b *strings.Builder) {
@@ -118,17 +124,6 @@ func (e *Edge) writeSVGLabel(b *strings.Builder) {
 		fnum(x), fnum(y), fnum(w), fnum(h))
 	fmt.Fprintf(b, `<text x="%s" y="%s" font-size="%s" fill="#374151" text-anchor="middle" dominant-baseline="central">%s</text>`,
 		fnum(e.LabelAt.X), fnum(e.LabelAt.Y), fnum(LabelSize), html.EscapeString(e.Label))
-}
-
-// Arrow returns the tip and base corners of the arrowhead at the edge's end.
-func (e *Edge) Arrow() (tip, left, right Point) {
-	dir := tangent(e.Start, e.C1, e.C2, e.End, 1)
-	perp := Point{-dir.Y, dir.X}
-	tip = e.End
-	base := Point{e.End.X - dir.X*arrowSize, e.End.Y - dir.Y*arrowSize}
-	left = Point{base.X + perp.X*arrowSize/2, base.Y + perp.Y*arrowSize/2}
-	right = Point{base.X - perp.X*arrowSize/2, base.Y - perp.Y*arrowSize/2}
-	return
 }
 
 func fnum(v float32) string {

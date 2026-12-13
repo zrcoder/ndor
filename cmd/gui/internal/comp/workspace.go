@@ -47,7 +47,6 @@ func NewWorkspace(fsys fs.FS, cfg WorkspaceConfig) *Workspace {
 		runImg:       assets.Bitmap(fsys, "gopher_labeled.png"),
 		settingsOpen: ui.NewSignal(false),
 	}
-	practice.Set(pref.Practice)
 	w.Editor = &editor.State{
 		Buffer:       editor.NewBuffer(cfg.Code),
 		Indent:       editor.IndentDetect,

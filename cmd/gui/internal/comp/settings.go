@@ -21,10 +21,11 @@ var (
 	pref      = prefs{Sound: true, Theme: "system"}
 )
 
+// prefs are the settings that survive a restart. Practice mode is session
+// only: every launch starts in normal mode.
 type prefs struct {
-	Sound    bool   `json:"sound"`
-	Theme    string `json:"theme"`
-	Practice bool   `json:"practice"`
+	Sound bool   `json:"sound"`
+	Theme string `json:"theme"`
 }
 
 const prefsName = "settings.json"
@@ -66,7 +67,6 @@ var (
 
 func syncSettings() {
 	settingsSound.Set(pref.Sound)
-	settingsPractice.Set(pref.Practice)
 	settingsTheme.Set(max(slices.Index(themeVals, pref.Theme), 0))
 	settingsLang.Set(max(slices.Index(langTags, mygo.App.ChosenLocale()), 0))
 }
@@ -94,9 +94,7 @@ func WatchSettings() {
 		savePrefs()
 	})
 	watchChange(settingsPractice.Get, func(on, _ bool) {
-		pref.Practice = on
 		practice.Set(on)
-		savePrefs()
 	})
 	watchChange(settingsTheme.Get, func(i, _ int) {
 		pref.Theme = themeVals[i]

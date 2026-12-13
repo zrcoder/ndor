@@ -22,8 +22,9 @@ func init() {
 		AliasTypes: map[string]reflect.Type{},
 		Vars:       map[string]reflect.Value{},
 		Funcs: map[string]reflect.Value{
-			"Connect": reflect.ValueOf(q.Connect),
-			"Node":    reflect.ValueOf(q.Node),
+			"Connect":   reflect.ValueOf(q.Connect),
+			"Direction": reflect.ValueOf(q.Direction),
+			"Node":      reflect.ValueOf(q.Node),
 		},
 		TypedConsts:   map[string]ixgo.TypedConst{},
 		UntypedConsts: map[string]ixgo.UntypedConst{},

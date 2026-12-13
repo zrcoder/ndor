@@ -31,15 +31,16 @@ func (d *Diagram) Draw(p *ui.Painter, r ui.Rect) {
 	sy := func(y float32) float32 { return oy + y*scale }
 
 	for _, e := range d.Edges {
+		h := e.Head()
 		path := &ui.Path{}
-		path.MoveTo(sx(e.Start.X), sy(e.Start.Y))
-		path.CubeTo(sx(e.C1.X), sy(e.C1.Y), sx(e.C2.X), sy(e.C2.Y), sx(e.End.X), sy(e.End.Y))
+		path.MoveTo(sx(h.Tail[0].X), sy(h.Tail[0].Y))
+		path.CubeTo(sx(h.Tail[1].X), sy(h.Tail[1].Y), sx(h.Tail[2].X), sy(h.Tail[2].Y), sx(h.Tail[3].X), sy(h.Tail[3].Y))
 		if e.Animated {
 			phase := float32(math.Mod(float64(p.Now().UnixMilli()), 600)) / 600
 			path.Dash(-phase*14*scale, 8*scale, 6*scale)
 		}
 		p.StrokePath(path, max(1.5*scale, 1), drawEdgeColor)
-		drawArrow(p, e, sx, sy)
+		drawArrow(p, h, sx, sy)
 	}
 
 	for _, n := range d.Nodes {
@@ -64,33 +65,47 @@ func (d *Diagram) Draw(p *ui.Painter, r ui.Rect) {
 	}
 }
 
-func drawArrow(p *ui.Painter, e *flowlib.Edge, sx, sy func(float32) float32) {
-	tip, left, right := e.Arrow()
+func drawArrow(p *ui.Painter, h flowlib.Head, sx, sy func(float32) float32) {
 	path := &ui.Path{}
-	path.MoveTo(sx(tip.X), sy(tip.Y))
-	path.LineTo(sx(left.X), sy(left.Y))
-	path.LineTo(sx(right.X), sy(right.Y))
+	path.MoveTo(sx(h.Tip.X), sy(h.Tip.Y))
+	path.LineTo(sx(h.Left.X), sy(h.Left.Y))
+	path.LineTo(sx(h.Right.X), sy(h.Right.Y))
 	path.Close()
 	p.FillPath(path, drawEdgeColor)
 }
 
 func drawNode(p *ui.Painter, n *flowlib.Node, scale float32, sx, sy func(float32) float32) {
 	l := n.Look()
-	box := ui.Rect{X: sx(n.X), Y: sy(n.Y), W: n.W * scale, H: n.H * scale}
-	path := shapePath(n, box, l.Radius)
-	p.FillPath(path, toColor(l.Fill))
-	if l.StrokeWidth > 0 {
-		p.StrokePath(path, max(l.StrokeWidth*scale, 1), toColor(l.Stroke))
+	for _, sp := range n.Paths() {
+		path := &ui.Path{}
+		for _, c := range sp.Commands {
+			switch c.Op {
+			case 'M':
+				path.MoveTo(sx(c.Args[0]), sy(c.Args[1]))
+			case 'L':
+				path.LineTo(sx(c.Args[0]), sy(c.Args[1]))
+			case 'C':
+				path.CubeTo(sx(c.Args[0]), sy(c.Args[1]), sx(c.Args[2]), sy(c.Args[3]), sx(c.Args[4]), sy(c.Args[5]))
+			case 'Z':
+				path.Close()
+			}
+		}
+		if !sp.StrokeOnly {
+			p.FillPath(path, toColor(l.Fill))
+		}
+		if l.StrokeWidth > 0 {
+			p.StrokePath(path, max(l.StrokeWidth*scale, 1), toColor(l.Stroke))
+		}
 	}
 
 	fs := flowlib.FontSize * scale
 	lh := flowlib.LineHeight * scale
-	cy := box.Y + box.H/2
+	c := n.LabelCenter()
 	for i, line := range n.Lines {
 		spans := []ui.Span{nodeSpan(line, fs, l)}
 		laid := ui.ShapeRichText(spans, s.Of(), 0)
-		y := cy + (float32(i)-(float32(len(n.Lines))-1)/2)*lh - laid.Height/2
-		p.TextSpans(laid, spans, box.X+box.W/2-laid.Width/2, y, toColor(l.Font))
+		y := sy(c.Y) + (float32(i)-(float32(len(n.Lines))-1)/2)*lh - laid.Height/2
+		p.TextSpans(laid, spans, sx(c.X)-laid.Width/2, y, toColor(l.Font))
 	}
 }
 
@@ -104,62 +119,6 @@ func nodeSpan(text string, size float32, l flowlib.Look) ui.Span {
 		attrs = append(attrs, s.Italic(true))
 	}
 	return ui.Span{Text: text, Style: s.Of(attrs...)}
-}
-
-func shapePath(n *flowlib.Node, box ui.Rect, radius float32) *ui.Path {
-	cx, cy := box.X+box.W/2, box.Y+box.H/2
-	path := &ui.Path{}
-	switch n.Kind() {
-	case "diamond":
-		path.MoveTo(cx, box.Y)
-		path.LineTo(box.X+box.W, cy)
-		path.LineTo(cx, box.Y+box.H)
-		path.LineTo(box.X, cy)
-		path.Close()
-	case "circle", "oval":
-		ellipse(path, cx, cy, box.W/2, box.H/2)
-	case "hexagon":
-		inset := box.W * 0.22
-		path.MoveTo(box.X+inset, box.Y)
-		path.LineTo(box.X+box.W-inset, box.Y)
-		path.LineTo(box.X+box.W, cy)
-		path.LineTo(box.X+box.W-inset, box.Y+box.H)
-		path.LineTo(box.X+inset, box.Y+box.H)
-		path.LineTo(box.X, cy)
-		path.Close()
-	default:
-		roundRect(path, box, radius*box.W/n.W)
-	}
-	return path
-}
-
-func roundRect(p *ui.Path, r ui.Rect, radius float32) {
-	radius = min(radius, min(r.W, r.H)/2)
-	if radius <= 0 {
-		p.MoveTo(r.X, r.Y).LineTo(r.X+r.W, r.Y).LineTo(r.X+r.W, r.Y+r.H).LineTo(r.X, r.Y+r.H).Close()
-		return
-	}
-	k := radius * 0.5522848
-	p.MoveTo(r.X+radius, r.Y)
-	p.LineTo(r.X+r.W-radius, r.Y)
-	p.CubeTo(r.X+r.W-radius+k, r.Y, r.X+r.W, r.Y+radius-k, r.X+r.W, r.Y+radius)
-	p.LineTo(r.X+r.W, r.Y+r.H-radius)
-	p.CubeTo(r.X+r.W, r.Y+r.H-radius+k, r.X+r.W-radius+k, r.Y+r.H, r.X+r.W-radius, r.Y+r.H)
-	p.LineTo(r.X+radius, r.Y+r.H)
-	p.CubeTo(r.X+radius-k, r.Y+r.H, r.X, r.Y+r.H-radius+k, r.X, r.Y+r.H-radius)
-	p.LineTo(r.X, r.Y+radius)
-	p.CubeTo(r.X, r.Y+radius-k, r.X+radius-k, r.Y, r.X+radius, r.Y)
-	p.Close()
-}
-
-func ellipse(p *ui.Path, cx, cy, rx, ry float32) {
-	k := float32(0.5522848)
-	p.MoveTo(cx, cy-ry)
-	p.CubeTo(cx+rx*k, cy-ry, cx+rx, cy-ry*k, cx+rx, cy)
-	p.CubeTo(cx+rx, cy+ry*k, cx+rx*k, cy+ry, cx, cy+ry)
-	p.CubeTo(cx-rx*k, cy+ry, cx-rx, cy+ry*k, cx-rx, cy)
-	p.CubeTo(cx-rx, cy-ry*k, cx-rx*k, cy-ry, cx, cy-ry)
-	p.Close()
 }
 
 func toColor(c flowlib.RGBA) s.Color {

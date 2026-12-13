@@ -55,6 +55,18 @@ start.shape = "oval"
 | `circle` | Circle |
 | `oval` | Oval |
 | `hexagon` | Hexagon |
+| `square` | Square |
+| `page` | Page with a folded corner |
+| `parallelogram` | Parallelogram |
+| `document` | Document with a wavy bottom |
+| `cylinder` | Cylinder, often a database |
+| `queue` | Queue, open at one end |
+| `package` | Package |
+| `step` | Process step with pointed ends |
+| `callout` | Callout bubble |
+| `stored_data` | Stored data, an open pipe |
+| `person` | Person |
+| `cloud` | Cloud |
 
 ```c
 check := node("Passed?")
@@ -119,7 +131,16 @@ Flow lays the diagram out automatically:
 - Nodes with no edges sit in the top layer
 - Cycles and back edges are placed after the nodes already processed, so they may cross
 
-There are no manual coordinates, direction options (such as left to right) or layout engine choices. To express order, draw an edge.
+`direction(name)` sets the overall flow: `down` (default), `up`, `left` or `right`. With `right`, layers become columns and the first node sits on the left:
+
+```c
+direction("right")
+a := node("Request")
+b := node("Handler")
+connect(a, b, "")
+```
+
+There are no manual coordinates or layout engine choices. To express order, draw an edge.
 
 ## SVG export
 
@@ -137,7 +158,7 @@ Flow aims to cover the most common D2 flowchart features, not to be fully compat
 
 - Containers, groups and nested diagrams
 - Icons, images, Markdown / LaTeX / HTML labels
-- `direction`, layout engines (dagre, ELK, TALA) and other layout controls
+- Layout engines (dagre, ELK, TALA) and other layout controls
 - Themes, dark mode and Sketch mode
 - Custom edge styles, arrow shapes and label positions
 - Variables, imports, templates, links and tooltips
@@ -152,6 +173,7 @@ If you need nodes, shapes, styles, connections, labels and animated edges, Flow 
 | ------- | ----------- | --------- |
 | `node(label)` | Create a node and return it | `label`: node text, a string; `\n` starts a new line |
 | `connect(a, b, label)` | Create an edge from `a` to `b` and return it | `label`: edge text, may be an empty string |
+| `direction(name)` | Set the overall flow direction; call it once at the top | `name`: `down` (default), `up`, `left` or `right` |
 
 Returned values support chaining:
 
@@ -170,7 +192,7 @@ For example `node("A").style({ fill: "red" })` and `connect(a, b, "").animated(t
 | `shape` | string | Shape, `rectangle` by default |
 | `style` | object | Node style; keys below |
 
-`shape` values: `rectangle`, `diamond`, `circle`, `oval`, `hexagon` (case-insensitive).
+`shape` values are listed above (case-insensitive); unknown values fall back to a rectangle.
 
 ## Edge fields
 
@@ -220,4 +242,4 @@ Layout is automatic and has no options:
 - Nodes with no edges sit in the top layer
 - Cycles and back edges are placed after the nodes already processed, so they may cross
 
-There are no manual coordinates, direction options or layout engines. Self-loops have no dedicated layout.
+There are no manual coordinates or layout engines. Self-loops have no dedicated layout.

@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Data pipeline",
+    "zh-Hans": "数据管道"
+  },
+  "hint": {
+    "en": "Add `.animated(true)` to every connection so the data flow reads at a glance.",
+    "zh-Hans": "给每条连线加上 `.animated(true)`，一眼就能看出数据流向。"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Architecture",
+    "zh-Hans": "架构图"
+  },
+  "hint": {
+    "en": "Add a PostgreSQL node, connect the service to it, and give the service a blue `style`. The other nodes already hint at their roles through shapes.",
+    "zh-Hans": "加一个 PostgreSQL 节点并连到订单服务，再用 `style` 给订单服务一套蓝色配色，其它节点已经按角色选好了形状。"
+  }
+}

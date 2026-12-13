@@ -1,0 +1,2 @@
+check := node("通过？")
+check.shape = "diamond"
