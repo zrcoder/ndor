@@ -9,14 +9,12 @@ import (
 	flowlib "github.com/zrcoder/ndor/flow"
 )
 
-// TestDocs checks the Flow wiki has both tabs in both languages.
+// TestDocs checks the Flow wiki exists in both languages.
 func TestDocs(t *testing.T) {
 	load := assets.DocLoader(os.DirFS("../.."), "flow")
 	for _, locale := range []string{"zh-Hans", "en"} {
-		for tab := range 2 {
-			if load(locale, tab) == "" {
-				t.Errorf("flow docs: locale %q tab %d is empty", locale, tab)
-			}
+		if load(locale) == "" {
+			t.Errorf("flow docs: locale %q is empty", locale)
 		}
 	}
 }

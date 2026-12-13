@@ -220,6 +220,9 @@ func (a *App) canvas() {
 			}
 			if a.cfg != nil {
 				comp.IconButton(comp.IconButtonOption{Icon: icon.Must("rotate-ccw"), OnClick: func() { a.reset() }})
+				if a.levelSel+1 < len(a.index.Levels) {
+					comp.IconButton(comp.IconButtonOption{Icon: icon.Must("arrow-right"), OnClick: func() { a.selectLevel(a.levelSel + 1) }})
+				}
 			}
 		})
 		ui.Box().Style(s.Grow(1), s.Width(s.Fill), s.Background(s.RGB(255, 255, 255))).DrawOver(func(p *ui.Painter, r ui.Rect) {

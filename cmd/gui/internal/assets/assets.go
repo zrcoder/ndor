@@ -47,21 +47,22 @@ func SpriteSheet(fsys fs.FS, name string, frames, size int) []*ui.Bitmap {
 	return out
 }
 
-// DocLoader returns a wiki loader for a module: Chinese reads its pages,
+// DocLoader returns a wiki loader for a module: Chinese reads its page,
 // every other language en/.
-func DocLoader(fsys fs.FS, module string) func(locale string, tab int) string {
-	names := [...]string{"Home.md", "Api.md"}
-	dir := "assets/wiki/" + module + "/"
-
-	return func(locale string, tab int) string {
-		if tab < 0 || tab >= len(names) {
+func DocLoader(fsys fs.FS, module string) func(locale string) string {
+	name := ""
+	if module != "" {
+		name = strings.ToUpper(module[:1]) + module[1:] + ".md"
+	}
+	return func(locale string) string {
+		if name == "" {
 			return ""
 		}
-		lang := ""
+		path := "assets/wiki/" + name
 		if !strings.HasPrefix(locale, "zh") {
-			lang = "en/"
+			path = "assets/wiki/en/" + name
 		}
-		data, _ := fs.ReadFile(fsys, dir+lang+names[tab])
+		data, _ := fs.ReadFile(fsys, path)
 		return string(data)
 	}
 }

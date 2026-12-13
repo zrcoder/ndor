@@ -1,4 +1,4 @@
 for range 5 {
-	step 15
+	step 30
 	right 144
 }

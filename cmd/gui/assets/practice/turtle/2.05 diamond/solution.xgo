@@ -1,6 +1,6 @@
 for range 2 {
-	step 10
+	step 20
 	right 60
-	step 10
+	step 20
 	right 120
 }

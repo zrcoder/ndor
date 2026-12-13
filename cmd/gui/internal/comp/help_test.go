@@ -8,7 +8,7 @@ import (
 
 func TestHelpOpensDoc(t *testing.T) {
 	h := NewHelp(HelpConfig{
-		LoadDoc: func(string, int) string { return "doc" },
+		LoadDoc: func(string) string { return "doc" },
 	})
 
 	tt := ui.NewTester(func() { h.View() }, 400, 300)

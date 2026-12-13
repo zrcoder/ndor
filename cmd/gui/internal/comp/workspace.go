@@ -2,6 +2,7 @@ package comp
 
 import (
 	"io/fs"
+	"strings"
 
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -55,7 +56,12 @@ func NewWorkspace(fsys fs.FS, cfg WorkspaceConfig) *Workspace {
 	}
 	w.Editor.Buffer.SetLanguage(editor.LanguageNamed("c"))
 
+	title := cfg.DocModule
+	if title != "" {
+		title = strings.ToUpper(title[:1]) + title[1:]
+	}
 	w.help = NewHelp(HelpConfig{
+		Title:   title,
 		LoadDoc: assets.DocLoader(fsys, cfg.DocModule),
 	})
 
