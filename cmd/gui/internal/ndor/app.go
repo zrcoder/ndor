@@ -14,8 +14,23 @@ import (
 	"github.com/zrcoder/ndor/cmd/gui/internal/sound"
 )
 
-const freeCode = `color "lightgreen"
-circle 0, 0, 300
+const freeCode = `// spiral
+
+const s = 1024
+const n = 512
+
+color "black"
+
+for i in :n {
+	t := float64(i) / n
+	d := t*s*0.4 + 10
+	a := math.Pi * 2 * t * 20
+	x := math.cos(a) * d
+	y := math.sin(a) * d
+	r := t * 8
+	circle x, y, r
+}
+
 fill
 `
 

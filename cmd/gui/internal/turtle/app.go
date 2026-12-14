@@ -16,12 +16,28 @@ import (
 	turtlelib "github.com/zrcoder/ndor/internal/turtle"
 )
 
-const freeCode = `color "lightgreen"
-width 3
-for range 4 {
-    step 10
-    right 90
+const freeCode = `func branch(size, ratio, angle float64, iterations int) {
+	color "black"
+	// Branch length also sets line width; thinner branches draw thinner strokes.
+	width size
+	pen "down"
+	step size
+	pen "up"
+
+	if iterations > 0 {
+		left angle
+		branch size*ratio, ratio, angle, iterations-1
+
+		right angle*2
+		branch size*ratio, ratio, angle, iterations-1
+
+		left angle
+	}
+
+	step -size
 }
+
+branch 12, 0.7, 30, 5
 `
 
 type App struct {

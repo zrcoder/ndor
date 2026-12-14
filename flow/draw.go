@@ -22,6 +22,7 @@ func (d *Diagram) Draw(p *ui.Painter, r ui.Rect) {
 	}
 	const pad = 16
 	scale := min((r.W-2*pad)/d.W, (r.H-2*pad)/d.H)
+	scale = min(scale, 1) // don't blow up small diagrams
 	if scale <= 0 {
 		return
 	}

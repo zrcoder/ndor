@@ -11,7 +11,6 @@ require (
 	github.com/egoist/mygo v1.0.0-beta.13
 	github.com/goplus/gogen v1.26.7
 	github.com/goplus/ixgo v1.2.11
-	github.com/yuin/goldmark v1.8.7
 	golang.org/x/image v0.49.0
 )
 
