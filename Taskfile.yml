@@ -24,6 +24,21 @@ tasks:
   build-web:
     dir: cmd/gui
     cmd: go tool mygo build -platform web
+  deploy-web:
+    cmds:
+      # Run once to create the Pages project (skip if it already exists):
+      #   npx wrangler pages project create ndor --production-branch=master
+      # Cloudflare Pages has a 25 MiB per-file upload limit; Go wasm is larger.
+      # Build, optimize, gzip the wasm, and patch index.html to decompress in browser.
+      - cd cmd/gui && go tool mygo build -platform web
+      - |
+        set -euo pipefail
+        wasm=$(ls cmd/gui/build/web/*.wasm)
+        wasm-opt -Oz --all-features "$wasm" -o "$wasm"
+        gzip -9 -f "$wasm"
+        name=$(basename "$wasm")
+        sed -i '' "s|WebAssembly.instantiateStreaming(fetch(\"$name\"), go.importObject)|fetch(\"$name.gz\").then(r=>new Response(r.body.pipeThrough(new DecompressionStream(\"gzip\")),{headers:{\"Content-Type\":\"application/wasm\"}})).then(r=>WebAssembly.instantiateStreaming(r,go.importObject))|" cmd/gui/build/web/index.html
+      - npx wrangler pages deploy cmd/gui/build/web --project-name=ndor --branch=master
   clean:
     dir: cmd
     cmds:
