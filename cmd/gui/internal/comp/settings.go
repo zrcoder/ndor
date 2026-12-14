@@ -141,6 +141,17 @@ func segments(label string, selected *ui.Signal[int], icons, labels []string) {
 	})
 }
 
+var settingsDialogOpen = ui.NewSignal(false)
+
+// OpenSettings opens the settings dialog.
+func OpenSettings() {
+	syncSettings()
+	settingsDialogOpen.Set(true)
+}
+
+// SettingsDialog renders the settings dialog.
+func SettingsDialog() { settingsView(settingsDialogOpen) }
+
 func settingsView(open *ui.Signal[bool]) {
 	watchChange(open.Get, func(v, _ bool) {
 		if !v {

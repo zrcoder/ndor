@@ -2,7 +2,6 @@ package comp
 
 import (
 	"io/fs"
-	"strings"
 
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -25,27 +24,25 @@ type WorkspaceConfig struct {
 // Workspace lays out the canvas, code editor, help dialog and floating buttons.
 type Workspace struct {
 	Rev
-	Editor       *editor.State
-	cfg          WorkspaceConfig
-	help         *Help
-	copyBtn      *CopyButton
-	helpImg      *ui.Bitmap
-	runImg       *ui.Bitmap
-	errLine      int
-	errMsg       string
-	errVer       uint64
-	focusEditor  bool
-	settingsOpen *ui.Signal[bool]
-	practice     bool
+	Editor      *editor.State
+	cfg         WorkspaceConfig
+	help        *Help
+	copyBtn     *CopyButton
+	helpImg     *ui.Bitmap
+	runImg      *ui.Bitmap
+	errLine     int
+	errMsg      string
+	errVer      uint64
+	focusEditor bool
+	practice    bool
 }
 
 // NewWorkspace creates a workspace.
 func NewWorkspace(fsys fs.FS, cfg WorkspaceConfig) *Workspace {
 	w := &Workspace{
-		cfg:          cfg,
-		helpImg:      assets.Bitmap(fsys, "teacher_labeled.png"),
-		runImg:       assets.Bitmap(fsys, "gopher_labeled.png"),
-		settingsOpen: ui.NewSignal(false),
+		cfg:     cfg,
+		helpImg: assets.Bitmap(fsys, "teacher.png"),
+		runImg:  assets.Bitmap(fsys, "gopher.png"),
 	}
 	w.Editor = &editor.State{
 		Buffer:       editor.NewBuffer(cfg.Code),
@@ -55,13 +52,9 @@ func NewWorkspace(fsys fs.FS, cfg WorkspaceConfig) *Workspace {
 	}
 	w.Editor.Buffer.SetLanguage(editor.LanguageNamed("c"))
 
-	title := cfg.DocModule
-	if title != "" {
-		title = strings.ToUpper(title[:1]) + title[1:]
-	}
 	w.help = NewHelp(HelpConfig{
-		Title:   title,
-		LoadDoc: assets.DocLoader(fsys, cfg.DocModule),
+		Module: cfg.DocModule,
+		FS:     fsys,
 	})
 
 	w.copyBtn = NewCopyButton(func() string { return w.Editor.Buffer.String() })
@@ -159,7 +152,6 @@ func (w *Workspace) View() {
 		})
 
 		w.help.View()
-		settingsView(w.settingsOpen)
 		w.markError(ui.Current().Theme())
 
 		// shortcut: an edit alone does not run the view again, so the error
@@ -183,10 +175,6 @@ func (w *Workspace) View() {
 				ui.Row().Style(s.Width(s.Fill), s.Height(36)).Children(func() {
 					ui.Spacer()
 					w.copyBtn.View()
-					IconButton(IconButtonOption{Icon: icon.Must("settings"), OnClick: func() {
-						syncSettings()
-						w.settingsOpen.Set(true)
-					}})
 				})
 				ui.Box().Key("code").Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
 					elem := editor.View(w.Editor).Style(s.Width(s.Fill), s.Height(s.Fill))
@@ -202,6 +190,6 @@ func (w *Workspace) View() {
 			if w.cfg.OnRun != nil {
 				w.cfg.OnRun()
 			}
-		})
+		}, OpenSettings)
 	})
 }

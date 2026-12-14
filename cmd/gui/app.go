@@ -42,6 +42,7 @@ func (a *App) view() {
 		}
 		sound.Play(sound.Select)
 	})
+	comp.SettingsDialog()
 	comp.AnimatedTabs(selected, "Ndor", "Turtle", "Flow")
 	ui.TabPanels(selected, a.ndor.View, a.turtle.View, a.flow.View)
 }
