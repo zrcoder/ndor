@@ -2,7 +2,7 @@
 package flow
 
 import (
-	flowlib "github.com/zrcoder/ndor/internal/flow"
+	flowlib "github.com/zrcoder/ndor/internal/core/flow"
 )
 
 // Node adds a node to the diagram.

@@ -3,26 +3,23 @@ tasks:
   gen:
     cmds:
       - go generate ./...
-      - (cd cmd/gui && go tool mygo generate)
+      - go tool mygo generate
   test:
     cmd: go test ./...
   vet:
     cmds:
-      - go tool mygo vet ./cmd/gui
+      - go tool mygo vet .
       - go vet ./...
   fix:
     cmds:
       - go tool mygo install-skills
-      - go tool mygo migrate-ui -write ./cmd/gui
+      - go tool mygo migrate-ui -write .
       - go fix ./...
   dev:
-    dir: cmd/gui
     cmd: go tool mygo dev
   build:
-    dir: cmd/gui
     cmd: go tool mygo build
   build-web:
-    dir: cmd/gui
     cmd: go tool mygo build -platform web
   deploy-web:
     cmds:
@@ -30,18 +27,18 @@ tasks:
       #   npx wrangler pages project create ndor --production-branch=master
       # Cloudflare Pages has a 25 MiB per-file upload limit; Go wasm is larger.
       # Build, optimize, gzip the wasm, and patch index.html to decompress in browser.
-      - cd cmd/gui && go tool mygo build -platform web
+      - go tool mygo build -platform web
       - |
         set -euo pipefail
-        wasm=$(ls cmd/gui/build/web/*.wasm)
+        wasm=$(ls build/web/*.wasm)
         wasm-opt -Oz --all-features "$wasm" -o "$wasm"
         gzip -9 -f "$wasm"
         name=$(basename "$wasm")
-        sed -i '' "s|WebAssembly.instantiateStreaming(fetch(\"$name\"), go.importObject)|fetch(\"$name.gz\").then(r=>new Response(r.body.pipeThrough(new DecompressionStream(\"gzip\")),{headers:{\"Content-Type\":\"application/wasm\"}})).then(r=>WebAssembly.instantiateStreaming(r,go.importObject))|" cmd/gui/build/web/index.html
-      - npx wrangler pages deploy cmd/gui/build/web --project-name=ndor --branch=master
+        sed -i '' "s|WebAssembly.instantiateStreaming(fetch(\"$name\"), go.importObject)|fetch(\"$name.gz\").then(r=>new Response(r.body.pipeThrough(new DecompressionStream(\"gzip\")),{headers:{\"Content-Type\":\"application/wasm\"}})).then(r=>WebAssembly.instantiateStreaming(r,go.importObject))|" build/web/index.html
+        grep -Fq "$name.gz" build/web/index.html || { echo "deploy-web: failed to patch wasm reference in index.html" >&2; exit 1; }
+      - npx wrangler pages deploy build/web --project-name=ndor --branch=master
   clean:
-    dir: cmd
     cmds:
-      - rm -rf ../internal/exported ../internal/examples/ndor/*.svg
-      - rm -rf gui/build gui/.mygo gui/*.png
-      - rm -f gui/internal/locales/catalog_gen.go
+      - rm -rf internal/core/exported
+      - rm -rf build .mygo
+      - rm -f internal/app/locales/catalog_gen.go

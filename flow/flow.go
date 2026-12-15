@@ -5,9 +5,9 @@ import (
 	"regexp"
 	"strings"
 
-	flowlib "github.com/zrcoder/ndor/internal/flow"
-	"github.com/zrcoder/ndor/internal/flow/xgo"
-	"github.com/zrcoder/ndor/internal/xgoerr"
+	flowlib "github.com/zrcoder/ndor/internal/core/flow"
+	"github.com/zrcoder/ndor/internal/core/flow/xgo"
+	"github.com/zrcoder/ndor/internal/core/xgoerr"
 )
 
 // Diagram is a compiled flow, drawn by the workspace and saved as SVG.

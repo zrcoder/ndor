@@ -15,13 +15,3 @@ Ndor lets kids and coders draw with [XGo](https://xgo.dev) code.
 - **flow** — flow diagrams (`node`, `connect`, shapes, styles, animated edges, SVG export).
 
 Each module has a tutorial mode with levels, hints, and reference solutions.
-
-## Develop
-
-Requires `git`, `Go`, and [`task`](https://taskfile.dev).
-
-```shell
-git clone https://github.com/zrcoder/ndor
-cd ndor
-task dev
-```

@@ -4,8 +4,8 @@
 package turtle
 
 import (
-	"github.com/zrcoder/ndor/internal/parse"
-	"github.com/zrcoder/ndor/internal/xgoerr"
+	"github.com/zrcoder/ndor/internal/core/parse"
+	"github.com/zrcoder/ndor/internal/core/xgoerr"
 )
 
 // cmd is one micro-operation produced by the user's xgo code.

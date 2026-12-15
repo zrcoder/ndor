@@ -1,8 +1,8 @@
 package ndor
 
 import (
-	"github.com/zrcoder/ndor/internal/ndor"
-	"github.com/zrcoder/ndor/internal/xgoerr"
+	"github.com/zrcoder/ndor/internal/core/ndor"
+	"github.com/zrcoder/ndor/internal/core/xgoerr"
 )
 
 const (

@@ -6,7 +6,7 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
-	flowlib "github.com/zrcoder/ndor/internal/flow"
+	flowlib "github.com/zrcoder/ndor/internal/core/flow"
 )
 
 var (
