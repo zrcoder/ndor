@@ -1,7 +1,8 @@
-package main
+package app
 
 import (
-	"embed"
+	"io/fs"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/zrcoder/ndor/internal/app/comp"
 	"github.com/zrcoder/ndor/internal/app/flow"
@@ -10,25 +11,22 @@ import (
 	"github.com/zrcoder/ndor/internal/app/turtle"
 )
 
-//go:embed assets
-var assetsFS embed.FS
-
-type app struct {
+type App struct {
 	ndor   *ndor.App
 	turtle *turtle.App
 	flow   *flow.App
 }
 
-func newApp() *app {
+func New(fsys fs.FS) *App {
 	comp.LoadPrefs()
-	return &app{
-		ndor:   ndor.New(assetsFS),
-		turtle: turtle.New(assetsFS),
-		flow:   flow.New(assetsFS),
+	return &App{
+		ndor:   ndor.New(fsys),
+		turtle: turtle.New(fsys),
+		flow:   flow.New(fsys),
 	}
 }
 
-func (a *app) view() {
+func (a *App) View() {
 	comp.WatchSettings()
 	selected := ui.NewSignal(0)
 	first := true

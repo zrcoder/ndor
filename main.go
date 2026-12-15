@@ -1,11 +1,17 @@
 package main
 
 import (
+	"embed"
 	"log"
+
+	"github.com/zrcoder/ndor/internal/app"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 )
+
+//go:embed assets
+var assetsFS embed.FS
 
 func main() {
 	log.SetFlags(log.Lshortfile)
@@ -14,14 +20,14 @@ func main() {
 		{Role: mygo.RoleAppMenu},
 	}))
 
-	app := newApp()
+	ndorApp := app.New(assetsFS)
 
 	mygo.App.WhenReady(func() {
 		mygo.NewWindow(mygo.WindowOptions{
 			Title:     "Ndor",
 			Width:     1400,
 			Height:    800,
-			Content:   ui.View(app.view),
+			Content:   ui.View(ndorApp.View),
 			Frameless: true,
 		})
 	})
