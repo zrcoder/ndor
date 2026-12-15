@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zrcoder/ndor/internal/app/assets"
 	flowlib "github.com/zrcoder/ndor/flow"
+	"github.com/zrcoder/ndor/internal/app/assets"
 )
 
 // TestDocs checks the Flow wiki exists in both languages.

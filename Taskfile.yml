@@ -10,6 +10,7 @@ tasks:
     cmds:
       - go tool mygo vet .
       - go vet ./...
+      - goimports -w .
   fix:
     cmds:
       - go tool mygo install-skills

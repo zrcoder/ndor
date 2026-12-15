@@ -1,10 +1,11 @@
 package turtle
 
 import (
-	"github.com/zrcoder/ndor/internal/app/sound"
 	"io/fs"
 	"strings"
 	"time"
+
+	"github.com/zrcoder/ndor/internal/app/sound"
 
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
