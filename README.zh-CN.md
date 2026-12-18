@@ -1,0 +1,23 @@
+# Ndor
+
+[English](README.md) | 中文
+
+[![Listed on Awesome MyGo](https://awesomemygo.dev/badge.svg)](https://awesomemygo.dev/apps/ndor)
+
+用代码画画，给孩子，也给程序员。
+
+![ndor](images/ndor.png)
+![turtle](images/turtle.png)
+![flow](images/flow.png)
+
+## 模块
+
+- **ndor** — 画布绘图（`circle`、`rectangle`、`bezier`、`fill`、`stroke`、颜色、文本、变换）。
+- **turtle** — 海龟画图（`step`、`left`/`right`、`pen`、`color`、`width`），按笔画动画展示。
+- **flow** — 流程图（`node`、`connect`、形状、样式、连线动画、SVG 导出）。
+
+每个模块都有教程模式，包含关卡、提示和参考解答。
+
+## 下载
+
+安装包可从 [Gitee Releases](https://gitee.com/rdor/ndor/releases) 下载。

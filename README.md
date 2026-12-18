@@ -1,5 +1,7 @@
 # Ndor
 
+English | [中文](README.zh-CN.md)
+
 [![Listed on Awesome MyGo](https://awesomemygo.dev/badge.svg)](https://awesomemygo.dev/apps/ndor)
 
 Draw with code, for kids and coders~
