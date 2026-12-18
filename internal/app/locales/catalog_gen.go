@@ -37,7 +37,7 @@ func In(locale string) Messages { return Messages{locale} }
 // Settings says "Settings"
 // in the language the app shows.
 func Settings() string {
-	return i18n.Say(func(l string) string { return In(l).Settings() })
+	return Catalog.Say("settings", nil)
 }
 
 // Settings says "Settings"
@@ -49,7 +49,7 @@ func (msgs Messages) Settings() string {
 // Close says "Close"
 // in the language the app shows.
 func Close() string {
-	return i18n.Say(func(l string) string { return In(l).Close() })
+	return Catalog.Say("close", nil)
 }
 
 // Close says "Close"
@@ -61,7 +61,7 @@ func (msgs Messages) Close() string {
 // Next says "Next level"
 // in the language the app shows.
 func Next() string {
-	return i18n.Say(func(l string) string { return In(l).Next() })
+	return Catalog.Say("next", nil)
 }
 
 // Next says "Next level"
@@ -73,7 +73,7 @@ func (msgs Messages) Next() string {
 // Sound says "Sound"
 // in the language the app shows.
 func Sound() string {
-	return i18n.Say(func(l string) string { return In(l).Sound() })
+	return Catalog.Say("sound", nil)
 }
 
 // Sound says "Sound"
@@ -85,7 +85,7 @@ func (msgs Messages) Sound() string {
 // Theme says "Theme"
 // in the language the app shows.
 func Theme() string {
-	return i18n.Say(func(l string) string { return In(l).Theme() })
+	return Catalog.Say("theme", nil)
 }
 
 // Theme says "Theme"
@@ -97,7 +97,7 @@ func (msgs Messages) Theme() string {
 // Language says "Language"
 // in the language the app shows.
 func Language() string {
-	return i18n.Say(func(l string) string { return In(l).Language() })
+	return Catalog.Say("language", nil)
 }
 
 // Language says "Language"
@@ -109,7 +109,7 @@ func (msgs Messages) Language() string {
 // System says "System"
 // in the language the app shows.
 func System() string {
-	return i18n.Say(func(l string) string { return In(l).System() })
+	return Catalog.Say("system", nil)
 }
 
 // System says "System"
@@ -121,7 +121,7 @@ func (msgs Messages) System() string {
 // Light says "Light"
 // in the language the app shows.
 func Light() string {
-	return i18n.Say(func(l string) string { return In(l).Light() })
+	return Catalog.Say("light", nil)
 }
 
 // Light says "Light"
@@ -133,7 +133,7 @@ func (msgs Messages) Light() string {
 // Dark says "Dark"
 // in the language the app shows.
 func Dark() string {
-	return i18n.Say(func(l string) string { return In(l).Dark() })
+	return Catalog.Say("dark", nil)
 }
 
 // Dark says "Dark"
@@ -145,7 +145,7 @@ func (msgs Messages) Dark() string {
 // Help says "Help"
 // in the language the app shows.
 func Help() string {
-	return i18n.Say(func(l string) string { return In(l).Help() })
+	return Catalog.Say("help", nil)
 }
 
 // Help says "Help"
@@ -157,7 +157,7 @@ func (msgs Messages) Help() string {
 // Practice says "Practice"
 // in the language the app shows.
 func Practice() string {
-	return i18n.Say(func(l string) string { return In(l).Practice() })
+	return Catalog.Say("practice", nil)
 }
 
 // Practice says "Practice"
@@ -169,7 +169,7 @@ func (msgs Messages) Practice() string {
 // Document says "Document"
 // in the language the app shows.
 func Document() string {
-	return i18n.Say(func(l string) string { return In(l).Document() })
+	return Catalog.Say("document", nil)
 }
 
 // Document says "Document"
@@ -181,7 +181,7 @@ func (msgs Messages) Document() string {
 // TabHome says "Home"
 // in the language the app shows.
 func TabHome() string {
-	return i18n.Say(func(l string) string { return In(l).TabHome() })
+	return Catalog.Say("tab_home", nil)
 }
 
 // TabHome says "Home"
@@ -193,7 +193,7 @@ func (msgs Messages) TabHome() string {
 // TabApi says "API"
 // in the language the app shows.
 func TabApi() string {
-	return i18n.Say(func(l string) string { return In(l).TabApi() })
+	return Catalog.Say("tab_api", nil)
 }
 
 // TabApi says "API"
@@ -205,7 +205,7 @@ func (msgs Messages) TabApi() string {
 // SaveImage says "Save Image"
 // in the language the app shows.
 func SaveImage() string {
-	return i18n.Say(func(l string) string { return In(l).SaveImage() })
+	return Catalog.Say("save_image", nil)
 }
 
 // SaveImage says "Save Image"
@@ -217,7 +217,7 @@ func (msgs Messages) SaveImage() string {
 // SvgImage says "SVG Image"
 // in the language the app shows.
 func SvgImage() string {
-	return i18n.Say(func(l string) string { return In(l).SvgImage() })
+	return Catalog.Say("svg_image", nil)
 }
 
 // SvgImage says "SVG Image"
@@ -229,7 +229,7 @@ func (msgs Messages) SvgImage() string {
 // SaveFailed says "Save failed"
 // in the language the app shows.
 func SaveFailed() string {
-	return i18n.Say(func(l string) string { return In(l).SaveFailed() })
+	return Catalog.Say("save_failed", nil)
 }
 
 // SaveFailed says "Save failed"
@@ -241,7 +241,7 @@ func (msgs Messages) SaveFailed() string {
 // Saved says "Saved"
 // in the language the app shows.
 func Saved() string {
-	return i18n.Say(func(l string) string { return In(l).Saved() })
+	return Catalog.Say("saved", nil)
 }
 
 // Saved says "Saved"
@@ -253,7 +253,7 @@ func (msgs Messages) Saved() string {
 // Chapter says "Chapter {n, number}"
 // in the language the app shows.
 func Chapter(n int) string {
-	return i18n.Say(func(l string) string { return In(l).Chapter(n) })
+	return Catalog.Say("chapter", map[string]any{"n": n})
 }
 
 // Chapter says "Chapter {n, number}"
@@ -265,7 +265,7 @@ func (msgs Messages) Chapter(n int) string {
 // Hint says "Hint"
 // in the language the app shows.
 func Hint() string {
-	return i18n.Say(func(l string) string { return In(l).Hint() })
+	return Catalog.Say("hint", nil)
 }
 
 // Hint says "Hint"
@@ -277,7 +277,7 @@ func (msgs Messages) Hint() string {
 // Solution says "Solution"
 // in the language the app shows.
 func Solution() string {
-	return i18n.Say(func(l string) string { return In(l).Solution() })
+	return Catalog.Say("solution", nil)
 }
 
 // Solution says "Solution"
@@ -289,7 +289,7 @@ func (msgs Messages) Solution() string {
 // StatusPassed says "Passed!"
 // in the language the app shows.
 func StatusPassed() string {
-	return i18n.Say(func(l string) string { return In(l).StatusPassed() })
+	return Catalog.Say("status_passed", nil)
 }
 
 // StatusPassed says "Passed!"
@@ -301,7 +301,7 @@ func (msgs Messages) StatusPassed() string {
 // StatusBlocked says "Blocked by an obstacle."
 // in the language the app shows.
 func StatusBlocked() string {
-	return i18n.Say(func(l string) string { return In(l).StatusBlocked() })
+	return Catalog.Say("status_blocked", nil)
 }
 
 // StatusBlocked says "Blocked by an obstacle."
@@ -313,7 +313,7 @@ func (msgs Messages) StatusBlocked() string {
 // StatusIncomplete says "Some stars are still dark."
 // in the language the app shows.
 func StatusIncomplete() string {
-	return i18n.Say(func(l string) string { return In(l).StatusIncomplete() })
+	return Catalog.Say("status_incomplete", nil)
 }
 
 // StatusIncomplete says "Some stars are still dark."

@@ -8,9 +8,9 @@ tool (
 )
 
 require (
-	github.com/egoist/mygo v1.0.0-beta.13
+	github.com/egoist/mygo v1.0.0-beta.14
 	github.com/goplus/gogen v1.26.7
-	github.com/goplus/ixgo v1.2.11
+	github.com/goplus/ixgo v1.2.12
 	golang.org/x/image v0.49.0
 )
 
