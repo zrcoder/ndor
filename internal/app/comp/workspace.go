@@ -1,14 +1,11 @@
 package comp
 
 import (
-	"io/fs"
-
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 
 	"github.com/zrcoder/ndor/internal/app/assets"
-	"github.com/zrcoder/ndor/internal/app/icon"
 )
 
 // WorkspaceConfig configures the shared workspace shell.
@@ -38,11 +35,11 @@ type Workspace struct {
 }
 
 // NewWorkspace creates a workspace.
-func NewWorkspace(fsys fs.FS, cfg WorkspaceConfig) *Workspace {
+func NewWorkspace(cfg WorkspaceConfig) *Workspace {
 	w := &Workspace{
 		cfg:     cfg,
-		helpImg: assets.Bitmap(fsys, "teacher.png"),
-		runImg:  assets.Bitmap(fsys, "gopher.png"),
+		helpImg: assets.Bitmap("teacher.png"),
+		runImg:  assets.Bitmap("gopher.png"),
 	}
 	w.Editor = &editor.State{
 		Buffer:       editor.NewBuffer(cfg.Code),
@@ -54,7 +51,6 @@ func NewWorkspace(fsys fs.FS, cfg WorkspaceConfig) *Workspace {
 
 	w.help = NewHelp(HelpConfig{
 		Module: cfg.DocModule,
-		FS:     fsys,
 	})
 
 	w.copyBtn = NewCopyButton(func() string { return w.Editor.Buffer.String() })
@@ -134,7 +130,7 @@ func errorBlock(line int, msg string) editor.Block {
 				ui.Row().Style(s.Gap(4), s.Padding(2, 6), s.Radius(3),
 					s.Background(s.Palette.Danger), s.Shadow(s.BoxShadow{Y: 2, Blur: 6, Color: s.RGBA(0, 0, 0, 0.2)})).Children(func() {
 					white := s.RGB(255, 255, 255)
-					ui.Icon(icon.Must("circle-alert")).Style(s.Width(12), s.Height(12), s.TextColor(white))
+					ui.Icon(assets.Icon("circle-alert")).Style(s.Width(12), s.Height(12), s.TextColor(white))
 					ui.Text(msg).Style(s.FontSize(11), s.TextColor(white), s.SingleLine(true))
 				})
 			})

@@ -2,8 +2,6 @@ package turtle
 
 import (
 	"encoding/json/v2"
-	"io/fs"
-	"os"
 	"strings"
 	"testing"
 
@@ -11,8 +9,6 @@ import (
 
 	turtlelib "github.com/zrcoder/ndor/internal/core/turtle"
 )
-
-func testFS() fs.FS { return os.DirFS("../../..") }
 
 func TestTextFallback(t *testing.T) {
 	text := Text{En: "Star"}
@@ -29,13 +25,13 @@ func TestTextFallback(t *testing.T) {
 }
 
 func TestMissingCodeFile(t *testing.T) {
-	if _, err := codeFile(testFS(), assetDir+"1.01 hello world/", "missing.xgo"); err == nil {
+	if _, err := codeFile(assetDir+"1.01 hello world/", "missing.xgo"); err == nil {
 		t.Fatal("missing code file did not fail")
 	}
 }
 
 func TestLevels(t *testing.T) {
-	index, err := LoadIndex(testFS())
+	index, err := LoadIndex()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,7 +39,7 @@ func TestLevels(t *testing.T) {
 		t.Fatalf("bad index: %+v", index)
 	}
 	for _, id := range index.Levels {
-		cfg, starter, solution, err := LoadLevel(testFS(), id)
+		cfg, starter, solution, err := LoadLevel(id)
 		if err != nil {
 			t.Fatalf("%s: %v", id, err)
 		}
@@ -74,7 +70,7 @@ func TestLevels(t *testing.T) {
 }
 
 func TestConfigDecodesStart(t *testing.T) {
-	cfg, _, _, err := LoadLevel(testFS(), "1.01 hello world")
+	cfg, _, _, err := LoadLevel("1.01 hello world")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -6,7 +6,7 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
-	"github.com/zrcoder/ndor/internal/app/icon"
+	"github.com/zrcoder/ndor/internal/app/assets"
 	"github.com/zrcoder/ndor/internal/app/locales"
 	"github.com/zrcoder/ndor/internal/app/sound"
 )
@@ -60,7 +60,7 @@ func FloatButtons(helpImg, runImg *ui.Bitmap, onHelp, onRun, onSettings func()) 
 				}
 			})
 		settingsBtn.Children(func() {
-			ui.Icon(icon.Must("settings")).Style(s.Width(22), s.Height(22), s.TextColor(s.RGB(0, 0, 0)), s.Origin(0.5, 1), s.Hover(s.Scale(1.2)))
+			ui.Icon(assets.Icon("settings")).Style(s.Width(22), s.Height(22), s.TextColor(s.RGB(0, 0, 0)), s.Origin(0.5, 1), s.Hover(s.Scale(1.2)))
 		})
 
 	})

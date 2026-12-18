@@ -8,11 +8,12 @@ import (
 
 	"github.com/egoist/mygo/ui/editor"
 
+	"github.com/zrcoder/ndor/internal/app/assets"
 	turtlelib "github.com/zrcoder/ndor/internal/core/turtle"
 )
 
 const (
-	assetDir     = "assets/practice/turtle/"
+	assetDir     = "practice/turtle/"
 	starterFile  = "starter.xgo"
 	solutionFile = "solution.xgo"
 	endOfLine    = 999 // a column past the line end clamps to the end
@@ -63,47 +64,47 @@ type Config struct {
 }
 
 // LoadIndex reads only the top-level manifest from the GUI assets.
-func LoadIndex(fsys fs.FS) (Index, error) {
+func LoadIndex() (Index, error) {
 	var index Index
-	err := decode(fsys, assetDir+"index.json", &index)
+	err := decode(assetDir+"index.json", &index)
 	return index, err
 }
 
 // LoadLevel reads one level's config and its two code files.
-func LoadLevel(fsys fs.FS, id string) (Config, string, string, error) {
+func LoadLevel(id string) (Config, string, string, error) {
 	// Absent config fields keep these defaults: origin, facing up, end of line.
 	cfg := Config{
 		Start:  turtlelib.Start{Angle: 90},
 		Cursor: Cursor{Col: endOfLine},
 	}
 	dir := assetDir + id + "/"
-	if err := decode(fsys, dir+"index.json", &cfg); err != nil {
+	if err := decode(dir+"index.json", &cfg); err != nil {
 		return cfg, "", "", err
 	}
-	starter, err := codeFile(fsys, dir, starterFile)
+	starter, err := codeFile(dir, starterFile)
 	if err != nil {
 		return cfg, "", "", err
 	}
-	solution, err := codeFile(fsys, dir, solutionFile)
+	solution, err := codeFile(dir, solutionFile)
 	if err != nil {
 		return cfg, "", "", err
 	}
 	return cfg, starter, solution, nil
 }
 
-func codeFile(fsys fs.FS, dir, name string) (string, error) {
+func codeFile(dir, name string) (string, error) {
 	if name == "" {
 		return "", fmt.Errorf("turtle: %s has no code file name", dir)
 	}
-	data, err := fs.ReadFile(fsys, dir+name)
+	data, err := fs.ReadFile(assets.FS, dir+name)
 	if err != nil {
 		return "", fmt.Errorf("turtle: %s: %w", dir+name, err)
 	}
 	return string(data), nil
 }
 
-func decode(fsys fs.FS, name string, v any) error {
-	data, err := fs.ReadFile(fsys, name)
+func decode(name string, v any) error {
+	data, err := fs.ReadFile(assets.FS, name)
 	if err != nil {
 		return fmt.Errorf("turtle: %s: %w", name, err)
 	}

@@ -1,7 +1,6 @@
 package turtle
 
 import (
-	"io/fs"
 	"strings"
 	"time"
 
@@ -11,9 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/zrcoder/ndor/internal/app/assets"
 	"github.com/zrcoder/ndor/internal/app/comp"
-	"github.com/zrcoder/ndor/internal/app/icon"
 	"github.com/zrcoder/ndor/internal/app/locales"
-	"github.com/zrcoder/ndor/internal/app/playback"
 	turtlelib "github.com/zrcoder/ndor/internal/core/turtle"
 )
 
@@ -42,7 +39,6 @@ branch 12, 0.7, 30, 5
 `
 
 type App struct {
-	fsys          fs.FS
 	ws            *comp.Workspace
 	prog          *turtlelib.Program
 	resultSVGData []byte
@@ -64,26 +60,23 @@ type App struct {
 }
 
 // New builds a turtle app in free-drawing mode; the toggle switches to tutorial.
-func New(fsys fs.FS) *App {
-	index, err := LoadIndex(fsys)
+func New() *App {
+	index, err := LoadIndex()
 	if err != nil {
 		panic(err)
 	}
 	a := &App{
-		fsys:     fsys,
 		index:    index,
 		levelSel: -1,
-		gopher:   assets.SpriteSheet(fsys, "turtle_pen.png", 4, 64),
+		gopher:   assets.SpriteSheet("turtle_pen.png", 4, 64),
 		prog:     turtlelib.New(),
 	}
-	a.ws = comp.NewWorkspace(fsys, comp.WorkspaceConfig{
-		Code:      freeCode,
-		DocModule: "turtle",
-		Canvas:    a.canvas,
-		OnRun:     a.runCode,
-		OnPractice: func(level int) {
-			a.selectLevel(level)
-		},
+	a.ws = comp.NewWorkspace(comp.WorkspaceConfig{
+		Code:       freeCode,
+		DocModule:  "turtle",
+		Canvas:     a.canvas,
+		OnRun:      a.runCode,
+		OnPractice: a.selectLevel,
 		OnHelp: func() {
 			if a.cfg != nil {
 				a.hint.Open()
@@ -127,7 +120,7 @@ func (a *App) selectLevel(i int) {
 		return
 	}
 
-	cfg, starter, solution, err := LoadLevel(a.fsys, a.index.Levels[i])
+	cfg, starter, solution, err := LoadLevel(a.index.Levels[i])
 	if err != nil {
 		a.cfg, a.guide = nil, nil
 		a.prog = turtlelib.New()
@@ -193,7 +186,7 @@ func (a *App) buildLevelMenu(menu *ui.Menu) {
 				}
 				item.OnClick(func() {
 					a.selectLevel(i)
-					playback.TickSound(1)
+					tickSound(1)
 				})
 			}
 		})
@@ -233,12 +226,12 @@ func (a *App) canvas() {
 			}
 			ui.Spacer()
 			if a.prog.Done() && a.resultSVGData != nil {
-				comp.IconButton(comp.IconButtonOption{Icon: icon.Must("download"), OnClick: a.saveImage})
+				comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("download"), OnClick: a.saveImage})
 			}
 			if a.cfg != nil {
-				comp.IconButton(comp.IconButtonOption{Icon: icon.Must("rotate-ccw"), OnClick: func() { a.reset() }})
+				comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("rotate-ccw"), OnClick: func() { a.reset() }})
 				if a.levelSel+1 < len(a.index.Levels) {
-					comp.IconButton(comp.IconButtonOption{Icon: icon.Must("arrow-right"), OnClick: func() { a.selectLevel(a.levelSel + 1) }})
+					comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("arrow-right"), OnClick: func() { a.selectLevel(a.levelSel + 1) }})
 				}
 			}
 		})
@@ -247,7 +240,7 @@ func (a *App) canvas() {
 			// Idle shows frame 0; playback cycles walk frames by time.
 			frame := 0
 			if !a.prog.Done() {
-				frame = playback.Frame(p.Now(), a.animStart, len(a.gopher))
+				frame = playbackFrame(p.Now(), a.animStart, len(a.gopher))
 			}
 			a.prog.Draw(p, r, a.gopher[frame])
 		})
@@ -278,7 +271,7 @@ func (a *App) runCode() {
 	a.steps = 0
 	a.finished = false
 	a.animStart = time.Now()
-	a.stepTimer = time.Now().Add(-playback.StepDelay)
+	a.stepTimer = time.Now().Add(-stepDelay)
 	if p.Done() {
 		a.finish()
 	} else {
@@ -299,7 +292,7 @@ func (a *App) runFree(code string) {
 	a.resultSVGData = nil
 	a.steps = 0
 	a.animStart = time.Now()
-	a.stepTimer = time.Now().Add(-playback.StepDelay)
+	a.stepTimer = time.Now().Add(-stepDelay)
 	if prog.Done() {
 		a.resultSVGData = prog.SVG()
 	} else {
@@ -312,7 +305,7 @@ func (a *App) tickStep(p *ui.Painter) {
 	if a.prog.Done() || a.hint.IsOpen() {
 		return
 	}
-	if !a.stepTimer.IsZero() && p.Now().Sub(a.stepTimer) < playback.StepDelay {
+	if !a.stepTimer.IsZero() && p.Now().Sub(a.stepTimer) < stepDelay {
 		p.AnimationFrame()
 		return
 	}
@@ -330,7 +323,7 @@ func (a *App) tickStep(p *ui.Painter) {
 		return
 	}
 	a.steps++
-	playback.TickSound(a.steps)
+	tickSound(a.steps)
 	p.AnimationFrame()
 }
 

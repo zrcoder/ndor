@@ -10,7 +10,7 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
-	"github.com/zrcoder/ndor/internal/app/icon"
+	"github.com/zrcoder/ndor/internal/app/assets"
 	"github.com/zrcoder/ndor/internal/app/locales"
 	"github.com/zrcoder/ndor/internal/app/sound"
 )
@@ -71,21 +71,9 @@ func syncSettings() {
 	settingsLang.Set(max(slices.Index(langTags, mygo.App.ChosenLocale()), 0))
 }
 
-// watchChange skips the first apply (initial signal values).
-func watchChange[T comparable](compute func() T, apply func(v, prev T)) {
-	first := true
-	ui.Watch(compute, func(v, prev T) {
-		if first {
-			first = false
-			return
-		}
-		apply(v, prev)
-	})
-}
-
 // WatchSettings follows settings signals and applies/saves changes.
 func WatchSettings() {
-	watchChange(settingsSound.Get, func(on, _ bool) {
+	WatchChange(settingsSound.Get, func(on, _ bool) {
 		pref.Sound = on
 		sound.SetEnabled(on)
 		if on {
@@ -93,15 +81,15 @@ func WatchSettings() {
 		}
 		savePrefs()
 	})
-	watchChange(settingsPractice.Get, func(on, _ bool) {
+	WatchChange(settingsPractice.Get, func(on, _ bool) {
 		practice.Set(on)
 	})
-	watchChange(settingsTheme.Get, func(i, _ int) {
+	WatchChange(settingsTheme.Get, func(i, _ int) {
 		pref.Theme = themeVals[i]
 		mygo.Theme.SetSource(mygo.ThemeSource(pref.Theme))
 		savePrefs()
 	})
-	watchChange(settingsLang.Get, func(i, _ int) { mygo.App.SetLocale(langTags[i]) })
+	WatchChange(settingsLang.Get, func(i, _ int) { mygo.App.SetLocale(langTags[i]) })
 }
 
 func toggleSetting(label, iconOn, iconOff string, on *ui.Signal[bool]) {
@@ -109,9 +97,9 @@ func toggleSetting(label, iconOn, iconOff string, on *ui.Signal[bool]) {
 		ui.Text(label)
 		ui.Row().Style(s.Align(s.Center), s.Gap(8)).Children(func() {
 			ui.Show(on.Get, func() {
-				ui.Icon(icon.Must(iconOn)).Style(s.Width(16), s.Height(16), s.TextColor(s.Palette.TextMuted))
+				ui.Icon(assets.Icon(iconOn)).Style(s.Width(16), s.Height(16), s.TextColor(s.Palette.TextMuted))
 			}, func() {
-				ui.Icon(icon.Must(iconOff)).Style(s.Width(16), s.Height(16), s.TextColor(s.Palette.TextMuted))
+				ui.Icon(assets.Icon(iconOff)).Style(s.Width(16), s.Height(16), s.TextColor(s.Palette.TextMuted))
 			})
 			ui.Switch(on, " ")
 		})
@@ -132,7 +120,7 @@ func segments(label string, selected *ui.Signal[int], icons, labels []string) {
 					s.Checked(s.Background(s.Palette.SurfacePressed), s.TextColor(s.Palette.Text)),
 				).Label(text).Children(func() {
 					if ic != "" {
-						ui.Icon(icon.Must(ic)).Style(s.Width(14), s.Height(14))
+						ui.Icon(assets.Icon(ic)).Style(s.Width(14), s.Height(14))
 					}
 					ui.Text(text).Style(s.SingleLine(true))
 				})
@@ -153,7 +141,7 @@ func OpenSettings() {
 func SettingsDialog() { settingsView(settingsDialogOpen) }
 
 func settingsView(open *ui.Signal[bool]) {
-	watchChange(open.Get, func(v, _ bool) {
+	WatchChange(open.Get, func(v, _ bool) {
 		if !v {
 			sound.Play(sound.Close)
 		}
@@ -168,7 +156,7 @@ func settingsView(open *ui.Signal[bool]) {
 					ui.Spacer()
 					ui.ButtonBase().Label(m.Close()).Style(s.Padding(4), s.Radius(4), s.Hover(s.Background(s.Palette.SurfaceHover))).
 						OnClick(func() { open.Set(false) }).
-						Children(func() { ui.Icon(icon.Must("x")).Style(s.Width(16), s.Height(16), s.TextColor(s.Palette.Text)) })
+						Children(func() { ui.Icon(assets.Icon("x")).Style(s.Width(16), s.Height(16), s.TextColor(s.Palette.Text)) })
 				})
 				ui.Row().Style(s.Gap(16), s.Align(s.Start)).Children(func() {
 					ui.Column().Style(s.Gap(8)).Children(func() {

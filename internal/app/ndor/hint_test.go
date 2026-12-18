@@ -1,14 +1,13 @@
 package ndor
 
 import (
-	"os"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
 )
 
 func TestHintSolution(t *testing.T) {
-	a := New(os.DirFS("../../.."))
+	a := New()
 	a.level = &Level{Hint: LevelText{En: "Use a circle"}, Solution: "circle 0, 0, 1\nfill\n"}
 	a.hint.Open()
 

@@ -1,14 +1,13 @@
 package flow
 
 import (
-	"os"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
 )
 
 func TestHintSolution(t *testing.T) {
-	a := New(os.DirFS("../../.."))
+	a := New()
 	a.level = &Level{Hint: LevelText{En: "Use a diamond"}, Solution: `node("A").shape("diamond")` + "\n"}
 	a.hint.Open()
 

@@ -6,10 +6,11 @@ import (
 	"io/fs"
 	"strings"
 
+	"github.com/zrcoder/ndor/internal/app/assets"
 	"github.com/zrcoder/ndor/internal/app/comp"
 )
 
-const assetDir = "assets/practice/ndor/"
+const assetDir = "practice/ndor/"
 
 // LevelText is a level string in English and, optionally, Simplified Chinese.
 type LevelText struct {
@@ -41,17 +42,17 @@ type LevelsIndex struct {
 }
 
 // LoadLevels reads the ndor tutorial index and every level's text and code.
-func LoadLevels(fsys fs.FS) (LevelsIndex, error) {
+func LoadLevels() (LevelsIndex, error) {
 	var src struct {
 		Title  LevelText `json:"title"`
 		Levels []string  `json:"levels"`
 	}
-	if err := decode(fsys, assetDir+"index.json", &src); err != nil {
+	if err := decode(assetDir+"index.json", &src); err != nil {
 		return LevelsIndex{}, err
 	}
 	idx := LevelsIndex{Title: src.Title}
 	for _, id := range src.Levels {
-		lv, err := loadLevel(fsys, id)
+		lv, err := loadLevel(id)
 		if err != nil {
 			return LevelsIndex{}, err
 		}
@@ -60,33 +61,33 @@ func LoadLevels(fsys fs.FS) (LevelsIndex, error) {
 	return idx, nil
 }
 
-func loadLevel(fsys fs.FS, id string) (Level, error) {
+func loadLevel(id string) (Level, error) {
 	dir := assetDir + id + "/"
 	var lv Level
-	if err := decode(fsys, dir+"index.json", &lv); err != nil {
+	if err := decode(dir+"index.json", &lv); err != nil {
 		return lv, err
 	}
 	lv.ID = id
 	var err error
-	if lv.Starter, err = readCode(fsys, dir+"starter.xgo"); err != nil {
+	if lv.Starter, err = readCode(dir + "starter.xgo"); err != nil {
 		return lv, err
 	}
-	if lv.Solution, err = readCode(fsys, dir+"solution.xgo"); err != nil {
+	if lv.Solution, err = readCode(dir + "solution.xgo"); err != nil {
 		return lv, err
 	}
 	return lv, nil
 }
 
-func readCode(fsys fs.FS, name string) (string, error) {
-	data, err := fs.ReadFile(fsys, name)
+func readCode(name string) (string, error) {
+	data, err := fs.ReadFile(assets.FS, name)
 	if err != nil {
 		return "", fmt.Errorf("ndor: %s: %w", name, err)
 	}
 	return string(data), nil
 }
 
-func decode(fsys fs.FS, name string, v any) error {
-	data, err := fs.ReadFile(fsys, name)
+func decode(name string, v any) error {
+	data, err := fs.ReadFile(assets.FS, name)
 	if err != nil {
 		return fmt.Errorf("ndor: %s: %w", name, err)
 	}

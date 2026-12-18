@@ -3,7 +3,7 @@ package comp
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	"github.com/zrcoder/ndor/internal/app/icon"
+	"github.com/zrcoder/ndor/internal/app/assets"
 )
 
 // HelpPopover is a "?" button whose help shows while it is hovered or
@@ -12,7 +12,7 @@ func HelpPopover(label, help string) ui.Element {
 	b := ui.ButtonBase().Label(label).Style(s.Padding(4), s.Radius(999),
 		s.Align(s.Center), s.Justify(s.Center), s.Hover(s.Background(s.Palette.SurfaceHover)))
 	b.Children(func() {
-		ui.Icon(icon.Must("circle-question-mark")).Style(s.Width(16), s.Height(16), s.TextColor(s.Palette.TextMuted))
+		ui.Icon(assets.Icon("circle-question-mark")).Style(s.Width(16), s.Height(16), s.TextColor(s.Palette.TextMuted))
 	})
 	ui.TooltipBase(b, label, func(tip ui.Element) {
 		tip.Style(s.Radius(6), s.Background(s.RGB(30, 30, 30)), s.Padding(8))

@@ -6,9 +6,9 @@ import (
 )
 
 func TestReset(t *testing.T) {
-	a := New(testFS())
+	a := New()
 	a.selectLevel(0)
-	_, starter, _, err := LoadLevel(testFS(), a.index.Levels[a.levelSel])
+	_, starter, _, err := LoadLevel(a.index.Levels[a.levelSel])
 	if err != nil {
 		t.Fatal(err)
 	}

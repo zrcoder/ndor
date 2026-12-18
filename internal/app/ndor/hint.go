@@ -2,8 +2,8 @@ package ndor
 
 import (
 	"github.com/egoist/mygo/ui"
+	"github.com/zrcoder/ndor/internal/app/assets"
 	"github.com/zrcoder/ndor/internal/app/comp"
-	"github.com/zrcoder/ndor/internal/app/icon"
 	"github.com/zrcoder/ndor/internal/app/locales"
 )
 
@@ -17,7 +17,7 @@ func (a *App) hintView() {
 		}
 		m, lv := locales.In(ui.Current().Locale()), a.level
 		a.hint.View(comp.ToneInfo, m.Hint(), lv.Hint.String(ui.Current().Locale()), func(close func()) {
-			comp.IconButton(comp.IconButtonOption{Icon: icon.Must("key-round"), Label: m.Solution(), OnClick: func() {
+			comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("key-round"), Label: m.Solution(), OnClick: func() {
 				a.useSolution()
 				close()
 			}})

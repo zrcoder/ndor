@@ -1,14 +1,12 @@
 package ndor
 
 import (
-	"io/fs"
 	"time"
 
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/zrcoder/ndor/internal/app/assets"
 	"github.com/zrcoder/ndor/internal/app/comp"
-	"github.com/zrcoder/ndor/internal/app/icon"
 	"github.com/zrcoder/ndor/internal/app/locales"
 	"github.com/zrcoder/ndor/internal/app/sound"
 	ndorlib "github.com/zrcoder/ndor/ndor"
@@ -51,25 +49,23 @@ type App struct {
 	hint     comp.Alert
 }
 
-func New(fsys fs.FS) *App {
-	levels, err := LoadLevels(fsys)
+func New() *App {
+	levels, err := LoadLevels()
 	if err != nil {
 		panic(err)
 	}
 	a := &App{
-		paintImg: assets.Bitmap(fsys, "paint.png"),
-		codeImg:  assets.Bitmap(fsys, "code.png"),
+		paintImg: assets.Bitmap("paint.png"),
+		codeImg:  assets.Bitmap("code.png"),
 		levels:   levels,
 		levelSel: -1,
 	}
-	a.ws = comp.NewWorkspace(fsys, comp.WorkspaceConfig{
-		Code:      freeCode,
-		DocModule: "ndor",
-		Canvas:    a.canvas,
-		OnRun:     a.runCode,
-		OnPractice: func(level int) {
-			a.selectLevel(level)
-		},
+	a.ws = comp.NewWorkspace(comp.WorkspaceConfig{
+		Code:       freeCode,
+		DocModule:  "ndor",
+		Canvas:     a.canvas,
+		OnRun:      a.runCode,
+		OnPractice: a.selectLevel,
 		OnHelp: func() {
 			if a.level != nil {
 				a.hint.Open()
@@ -110,14 +106,14 @@ func (a *App) canvas() {
 				}).Style(s.Margin(0, 2, 0, 10))
 				comp.HelpPopover(m.Hint(), a.level.Hint.String(ui.Current().Locale()))
 				ui.Spacer()
-				comp.IconButton(comp.IconButtonOption{Icon: icon.Must("rotate-ccw"), OnClick: func() { a.reset() }})
+				comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("rotate-ccw"), OnClick: func() { a.reset() }})
 				if a.levelSel+1 < len(a.levels.Items) {
-					comp.IconButton(comp.IconButtonOption{Icon: icon.Must("arrow-right"), OnClick: func() { a.selectLevel(a.levelSel + 1) }})
+					comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("arrow-right"), OnClick: func() { a.selectLevel(a.levelSel + 1) }})
 				}
 			} else {
 				ui.Spacer()
 				if a.result != nil && !painting {
-					comp.IconButton(comp.IconButtonOption{Icon: icon.Must("download"), OnClick: a.saveImage})
+					comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("download"), OnClick: a.saveImage})
 				}
 			}
 		})

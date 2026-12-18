@@ -214,11 +214,11 @@ connect(b, a, "")
 // TestDocsExamples compiles every XGo example in the Flow wiki, so the docs
 // cannot drift into code the interpreter rejects.
 func TestDocsExamples(t *testing.T) {
-	files, err := filepath.Glob("../assets/wiki/Flow.md")
+	files, err := filepath.Glob("../internal/app/assets/wiki/Flow.md")
 	if err != nil {
 		t.Fatal(err)
 	}
-	en, err := filepath.Glob("../assets/wiki/en/Flow.md")
+	en, err := filepath.Glob("../internal/app/assets/wiki/en/Flow.md")
 	if err != nil {
 		t.Fatal(err)
 	}

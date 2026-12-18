@@ -39,12 +39,7 @@ func (a *Alert) close() {
 // WatchClose plays the close sound when the alert is dismissed.
 func (a *Alert) WatchClose() {
 	open := a.openSignal()
-	first := true
-	ui.Watch(open.Get, func(v, _ bool) {
-		if first {
-			first = false
-			return
-		}
+	WatchChange(open.Get, func(v, _ bool) {
 		if !v {
 			sound.Play(sound.Close)
 		}

@@ -4,7 +4,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/zrcoder/ndor/internal/app/icon"
+	"github.com/zrcoder/ndor/internal/app/assets"
 )
 
 // CopyButton copies code to the clipboard and shows a check mark briefly.
@@ -25,8 +25,8 @@ func (b *CopyButton) View() {
 		c := ui.Current()
 		copied := !b.done.IsZero() && c.Now().Sub(b.done) < 2*time.Second
 		IconButton(IconButtonOption{
-			Icon:       icon.Must("copy"),
-			SecondIcon: icon.Must("check"),
+			Icon:       assets.Icon("copy"),
+			SecondIcon: assets.Icon("check"),
 			ShowSecond: copied,
 			Label:      "Copy",
 			OnClick: func() {

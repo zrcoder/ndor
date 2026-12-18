@@ -1,7 +1,6 @@
 package flow
 
 import (
-	"os"
 	"strings"
 	"testing"
 
@@ -9,7 +8,7 @@ import (
 )
 
 func TestLevels(t *testing.T) {
-	index, err := LoadLevels(os.DirFS("../../.."))
+	index, err := LoadLevels()
 	if err != nil {
 		t.Fatal(err)
 	}

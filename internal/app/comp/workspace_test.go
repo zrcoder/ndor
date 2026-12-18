@@ -1,14 +1,13 @@
 package comp
 
 import (
-	"os"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
 )
 
 func TestWorkspaceErrorBlock(t *testing.T) {
-	w := NewWorkspace(os.DirFS("../../.."), WorkspaceConfig{
+	w := NewWorkspace(WorkspaceConfig{
 		Code:   "circle 1\ncircle 2\n",
 		Canvas: func() {},
 	})

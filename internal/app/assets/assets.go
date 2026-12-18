@@ -3,6 +3,7 @@ package assets
 
 import (
 	"bytes"
+	"embed"
 	"image"
 	"image/png"
 	"io/fs"
@@ -12,17 +13,20 @@ import (
 	"golang.org/x/image/draw"
 )
 
-func read(fsys fs.FS, name string) []byte {
-	data, err := fs.ReadFile(fsys, name)
+//go:embed *.png svg wiki practice
+var FS embed.FS
+
+func read(name string) []byte {
+	data, err := fs.ReadFile(FS, name)
 	if err != nil {
 		panic(err)
 	}
 	return data
 }
 
-// Bitmap decodes an embedded PNG from the assets directory.
-func Bitmap(fsys fs.FS, name string) *ui.Bitmap {
-	b, err := ui.DecodeBitmap(read(fsys, "assets/"+name))
+// Bitmap decodes an embedded PNG.
+func Bitmap(name string) *ui.Bitmap {
+	b, err := ui.DecodeBitmap(read(name))
 	if err != nil {
 		panic(err)
 	}
@@ -30,8 +34,8 @@ func Bitmap(fsys fs.FS, name string) *ui.Bitmap {
 }
 
 // SpriteSheet decodes a horizontal sprite sheet into per-frame bitmaps.
-func SpriteSheet(fsys fs.FS, name string, frames, size int) []*ui.Bitmap {
-	img, err := png.Decode(bytes.NewReader(read(fsys, "assets/"+name)))
+func SpriteSheet(name string, frames, size int) []*ui.Bitmap {
+	img, err := png.Decode(bytes.NewReader(read(name)))
 	if err != nil {
 		panic(err)
 	}
@@ -49,7 +53,7 @@ func SpriteSheet(fsys fs.FS, name string, frames, size int) []*ui.Bitmap {
 
 // DocLoader returns a wiki loader for a module: Chinese reads its page,
 // every other language en/.
-func DocLoader(fsys fs.FS, module string) func(locale string) string {
+func DocLoader(module string) func(locale string) string {
 	name := ""
 	if module != "" {
 		name = strings.ToUpper(module[:1]) + module[1:] + ".md"
@@ -58,11 +62,11 @@ func DocLoader(fsys fs.FS, module string) func(locale string) string {
 		if name == "" {
 			return ""
 		}
-		path := "assets/wiki/" + name
+		path := "wiki/" + name
 		if !strings.HasPrefix(locale, "zh") {
-			path = "assets/wiki/en/" + name
+			path = "wiki/en/" + name
 		}
-		data, _ := fs.ReadFile(fsys, path)
+		data, _ := fs.ReadFile(FS, path)
 		return string(data)
 	}
 }

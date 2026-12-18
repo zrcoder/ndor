@@ -10,7 +10,7 @@ import (
 )
 
 func TestLevelGroups(t *testing.T) {
-	a := New(testFS())
+	a := New()
 	groups := a.levelGroups()
 	want := 0
 	for _, id := range a.index.Levels {
@@ -35,7 +35,7 @@ func TestLevelGroups(t *testing.T) {
 }
 
 func TestLevelMenuChapters(t *testing.T) {
-	a := New(testFS())
+	a := New()
 	tt := ui.NewTester(func() {
 		ui.MenuButton("Levels", func(m *ui.Menu) { a.buildLevelMenu(m) })
 	}, 300, 200)

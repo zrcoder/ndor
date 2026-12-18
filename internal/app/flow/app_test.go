@@ -1,7 +1,6 @@
 package flow
 
 import (
-	"os"
 	"strings"
 	"testing"
 
@@ -11,7 +10,7 @@ import (
 
 // TestDocs checks the Flow wiki exists in both languages.
 func TestDocs(t *testing.T) {
-	load := assets.DocLoader(os.DirFS("../../.."), "flow")
+	load := assets.DocLoader("flow")
 	for _, locale := range []string{"zh-Hans", "en"} {
 		if load(locale) == "" {
 			t.Errorf("flow docs: locale %q is empty", locale)
