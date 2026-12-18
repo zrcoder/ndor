@@ -15,3 +15,7 @@ Draw with code, for kids and coders~
 - **flow** — flow diagrams (`node`, `connect`, shapes, styles, animated edges, SVG export).
 
 Each module has a tutorial mode with levels, hints, and reference solutions.
+
+## Download
+
+Download installers from [Gitee Releases](https://gitee.com/rdor/ndor/releases).
