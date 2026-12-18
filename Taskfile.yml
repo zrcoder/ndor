@@ -26,9 +26,9 @@ tasks:
     cmds:
       # Run once to create the Pages project (skip if it already exists):
       #   npx wrangler pages project create ndor --production-branch=master
+      - task: build-web
       # Cloudflare Pages has a 25 MiB per-file upload limit; Go wasm is larger.
-      # Build, optimize, gzip the wasm, and patch index.html to decompress in browser.
-      - go tool mygo build -platform web
+      # Optimize, gzip the wasm, and patch index.html to decompress in browser.
       - |
         set -euo pipefail
         wasm=$(ls build/web/*.wasm)

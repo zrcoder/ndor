@@ -1,5 +1,5 @@
-package ndor
+package api
 
-//go:generate go tool qexp -outdir ../internal/exported ./ndor
-//go:generate go tool qexp -outdir ../internal/exported ./turtle
-//go:generate go tool qexp -outdir ../internal/exported ./flow
+//go:generate go tool qexp -outdir ../internal/core/exported ./ndor
+//go:generate go tool qexp -outdir ../internal/core/exported ./turtle
+//go:generate go tool qexp -outdir ../internal/core/exported ./flow
