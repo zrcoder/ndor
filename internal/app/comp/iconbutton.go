@@ -11,10 +11,11 @@ import (
 type IconButtonOption struct {
 	Icon       *ui.SVG
 	SecondIcon *ui.SVG
-	ShowSecond bool
+	ShowSecond func() bool
 	Label      string
 	OnClick    func()
 	Primary    bool
+	Ghost      bool
 }
 
 // IconButton renders a small icon button.
@@ -23,18 +24,29 @@ func IconButton(opt IconButtonOption) ui.Element {
 	if opt.Label != "" {
 		btn = btn.Label(opt.Label)
 	}
-	if opt.Primary {
+	iconColor := s.Palette.Text
+	switch {
+	case opt.Primary:
 		btn = btn.Style(s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText))
-	} else {
+		iconColor = s.Palette.AccentText
+	case opt.Ghost:
+		btn = btn.Style(s.Background(s.Transparent), s.TextColor(s.Palette.TextMuted),
+			s.Hover(s.Background(s.Palette.SurfaceHover)))
+		iconColor = s.Palette.TextMuted
+	default:
 		btn = btn.Style(s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border),
 			s.Hover(s.Background(s.Palette.SurfaceHover)))
 	}
-	showIcon := opt.Icon
-	if opt.SecondIcon != nil && opt.ShowSecond {
-		showIcon = opt.SecondIcon
-	}
 	btn.Children(func() {
-		ui.Icon(showIcon).Style(s.Width(16), s.Height(16), s.TextColor(s.Palette.Text))
+		if opt.SecondIcon != nil && opt.ShowSecond != nil {
+			ui.Show(opt.ShowSecond, func() {
+				ui.Icon(opt.SecondIcon).Style(s.Width(16), s.Height(16), s.TextColor(iconColor))
+			}, func() {
+				ui.Icon(opt.Icon).Style(s.Width(16), s.Height(16), s.TextColor(iconColor))
+			})
+			return
+		}
+		ui.Icon(opt.Icon).Style(s.Width(16), s.Height(16), s.TextColor(iconColor))
 	})
 	btn.OnClick(func() {
 		sound.Play(sound.Tap)

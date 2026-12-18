@@ -8,7 +8,7 @@ Flow 用 XGo 代码描述流程图：节点、形状、样式和连线。左侧�
 
 ## Hello Flow
 
-```c
+```go
 a := node("开始")
 a.shape = "diamond"
 b := node("处理")
@@ -25,7 +25,7 @@ con.animated = true
 
 返回值也可以直接链式设置，效果和逐行赋值相同：
 
-```c
+```go
 node("开始").shape("circle")
 node("判断").shape("diamond").style({
     fill: "#fef3c7",
@@ -41,7 +41,7 @@ connect(a, b, "下一步").animated(true)
 
 `node` 的参数是节点文字。文字里可以用 `\n` 换行：
 
-```c
+```go
 start := node("第一步\n准备数据")
 start.shape = "oval"
 ```
@@ -68,7 +68,7 @@ start.shape = "oval"
 | `person` | 人物 |
 | `cloud` | 云 |
 
-```c
+```go
 check := node("通过？")
 check.shape = "diamond"
 db := node("数据库")
@@ -81,7 +81,7 @@ end.shape = "circle"
 
 给节点的 `style` 赋一个对象，可以设置填充、描边、文字和圆角：
 
-```c
+```go
 b := node("成功")
 b.style = {
     fill: "#dcfce7",
@@ -99,7 +99,7 @@ b.style = {
 
 `connect(a, b, "标签")` 画一条从 `a` 到 `b` 的带箭头曲线。标签可以为空：
 
-```c
+```go
 a := node("A")
 b := node("B")
 c := node("C")
@@ -113,7 +113,7 @@ connect(b, c, "下一步")
 
 把连线的 `animated` 设为 `true`，它就会变成流动的虚线：
 
-```c
+```go
 a := node("请求")
 b := node("响应")
 con := connect(a, b, "HTTP")
@@ -133,7 +133,7 @@ Flow 根据连线自动做分层布局：
 
 `direction(name)` 指定整体方向：`down`（默认）、`up`、`left`、`right`。设为 `right` 时层级变成列，第一个节点在最左边：
 
-```c
+```go
 direction("right")
 a := node("请求")
 b := node("处理")
@@ -215,7 +215,7 @@ Flow 的目标是覆盖 D2 里最常用的流程图能力，而不是完整兼�
 
 样式对象可以只写需要的键，其余使用默认值：
 
-```c
+```go
 n := node("节点")
 n.style = {
     fill: "#dbeafe",

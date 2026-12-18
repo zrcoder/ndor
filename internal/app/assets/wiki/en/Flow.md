@@ -8,7 +8,7 @@ Flow computes node positions and edge routes for you: describe which nodes exist
 
 ## Hello Flow
 
-```c
+```go
 a := node("Start")
 a.shape = "diamond"
 b := node("Process")
@@ -25,7 +25,7 @@ con.animated = true
 
 The returned values can also set their properties in a chain, equivalent to assigning line by line:
 
-```c
+```go
 node("Start").shape("circle")
 node("Check").shape("diamond").style({
     fill: "#fef3c7",
@@ -41,7 +41,7 @@ The chainable methods are `shape(...)`, `style({...})` and `animated(...)` on an
 
 The argument of `node` is the node's text. Use `\n` to break it into lines:
 
-```c
+```go
 start := node("Prepare\ndata")
 start.shape = "oval"
 ```
@@ -68,7 +68,7 @@ start.shape = "oval"
 | `person` | Person |
 | `cloud` | Cloud |
 
-```c
+```go
 check := node("Passed?")
 check.shape = "diamond"
 db := node("Database")
@@ -81,7 +81,7 @@ end.shape = "circle"
 
 Assign an object to a node's `style` to set fill, stroke, text and corners:
 
-```c
+```go
 b := node("Success")
 b.style = {
     fill: "#dcfce7",
@@ -99,7 +99,7 @@ Common keys are `fill`, `stroke`, `font-color`, `stroke-width`, `border-radius`,
 
 `connect(a, b, "label")` draws an arrowed curve from `a` to `b`. The label may be empty:
 
-```c
+```go
 a := node("A")
 b := node("B")
 c := node("C")
@@ -113,7 +113,7 @@ The argument order sets the direction: the arrow points at the second node. A no
 
 Set an edge's `animated` to `true` to make it a moving dashed line:
 
-```c
+```go
 a := node("Request")
 b := node("Response")
 con := connect(a, b, "HTTP")
@@ -133,7 +133,7 @@ Flow lays the diagram out automatically:
 
 `direction(name)` sets the overall flow: `down` (default), `up`, `left` or `right`. With `right`, layers become columns and the first node sits on the left:
 
-```c
+```go
 direction("right")
 a := node("Request")
 b := node("Handler")
@@ -215,7 +215,7 @@ For example `node("A").style({ fill: "red" })` and `connect(a, b, "").animated(t
 
 A style object may set only the keys it needs; the rest keep their defaults:
 
-```c
+```go
 n := node("Node")
 n.style = {
     fill: "#dbeafe",

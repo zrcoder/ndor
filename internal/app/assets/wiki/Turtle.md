@@ -8,7 +8,7 @@ Turtle 是一个海龟作图小应用：用代码驱动一只海龟在网格上�
 
 ## Hello Turtle
 
-```c
+```go
 color "red"
 step 5
 right 90

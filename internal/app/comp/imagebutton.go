@@ -52,17 +52,16 @@ func FloatButtons(helpImg, runImg *ui.Bitmap, onHelp, onRun, onSettings func()) 
 	}
 	ui.Row().Key("help-float").Style(s.Bottom(0), s.Left(10), s.Position(s.Absolute), s.Align(s.End), s.Gap(4)).Children(func() {
 		ImageButton(helpImg, m.Help(), onHelp)
-		settingsBtn := ui.ButtonBase().Style(s.Padding(6)).
+		ui.ButtonBase().Style(s.Padding(6)).
 			OnClick(func() {
 				sound.Play(sound.Tap)
 				if onSettings != nil {
 					onSettings()
 				}
+			}).
+			Children(func() {
+				ui.Icon(assets.Icon("settings")).Style(s.Width(22), s.Height(22), s.TextColor(s.RGB(0, 0, 0)), s.Origin(0.5, 1), s.Hover(s.Scale(1.2)))
 			})
-		settingsBtn.Children(func() {
-			ui.Icon(assets.Icon("settings")).Style(s.Width(22), s.Height(22), s.TextColor(s.RGB(0, 0, 0)), s.Origin(0.5, 1), s.Hover(s.Scale(1.2)))
-		})
-
 	})
 	ui.Column().Key("run-float").Style(s.Bottom(0), s.Right(10), s.Position(s.Absolute)).Children(func() {
 		ImageButton(runImg, runLabel, onRun)

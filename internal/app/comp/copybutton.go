@@ -7,40 +7,31 @@ import (
 	"github.com/zrcoder/ndor/internal/app/assets"
 )
 
-// CopyButton copies code to the clipboard and shows a check mark briefly.
-type CopyButton struct {
-	Rev
-	getContent func() string
-	done       time.Time
+type CopyState struct {
+	copied *ui.Signal[bool]
+	cancel func()
 }
 
-// NewCopyButton creates a CopyButton.
-func NewCopyButton(getContent func() string) *CopyButton {
-	return &CopyButton{getContent: getContent}
+func NewCopyState() *CopyState {
+	return &CopyState{copied: ui.NewSignal(false)}
 }
 
-// View renders the copy button.
-func (b *CopyButton) View() {
-	b.Live(func() {
-		c := ui.Current()
-		copied := !b.done.IsZero() && c.Now().Sub(b.done) < 2*time.Second
-		IconButton(IconButtonOption{
-			Icon:       assets.Icon("copy"),
-			SecondIcon: assets.Icon("check"),
-			ShowSecond: copied,
-			Label:      "Copy",
-			OnClick: func() {
-				c.WriteClipboard(b.getContent())
-				at := c.Now()
-				b.done = at
-				b.Bump()
-				c.After(2*time.Second, func() {
-					if b.done.Equal(at) {
-						b.done = time.Time{}
-						b.Bump()
-					}
-				})
-			},
-		})
+// CopyButton copies text to the clipboard and shows a check mark briefly.
+func CopyButton(label string, ghost bool, st *CopyState, getContent func() string) ui.Element {
+	return IconButton(IconButtonOption{
+		Icon:       assets.Icon("copy"),
+		SecondIcon: assets.Icon("check"),
+		ShowSecond: st.copied.Get,
+		Label:      label,
+		Ghost:      ghost,
+		OnClick: func() {
+			c := ui.Current()
+			c.WriteClipboard(getContent())
+			st.copied.Set(true)
+			if st.cancel != nil {
+				st.cancel()
+			}
+			st.cancel = c.After(2*time.Second, func() { st.copied.Set(false) })
+		},
 	})
 }

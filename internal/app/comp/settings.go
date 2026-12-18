@@ -90,6 +90,11 @@ func WatchSettings() {
 		savePrefs()
 	})
 	WatchChange(settingsLang.Get, func(i, _ int) { mygo.App.SetLocale(langTags[i]) })
+	WatchChange(settingsDialogOpen.Get, func(v, _ bool) {
+		if !v {
+			sound.Play(sound.Close)
+		}
+	})
 }
 
 func toggleSetting(label, iconOn, iconOff string, on *ui.Signal[bool]) {
@@ -138,14 +143,8 @@ func OpenSettings() {
 }
 
 // SettingsDialog renders the settings dialog.
-func SettingsDialog() { settingsView(settingsDialogOpen) }
-
-func settingsView(open *ui.Signal[bool]) {
-	WatchChange(open.Get, func(v, _ bool) {
-		if !v {
-			sound.Play(sound.Close)
-		}
-	})
+func SettingsDialog() {
+	open := settingsDialogOpen
 	ui.Show(open.Get, func() {
 		m := locales.In(ui.Current().Locale())
 		ui.Dialog(open, func(panel ui.Element) {

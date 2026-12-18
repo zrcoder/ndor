@@ -3,7 +3,6 @@ package comp
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/markdown"
 
 	"github.com/zrcoder/ndor/internal/app/assets"
 	"github.com/zrcoder/ndor/internal/app/locales"
@@ -80,10 +79,8 @@ func (h *Help) View() {
 						i = 0
 					}
 					doc := assets.DocLoader(docModules[i])(ui.Current().Locale())
-					ui.ScrollView().Style(s.Width(760), s.Height(560)).Children(func() {
-						ui.Column().Style(s.Width(s.Fill), s.Padding(10, 0, 0, 0)).Children(func() {
-							markdown.View(doc, &markdown.Options{}).Style(s.Width(s.Fill))
-						})
+					ui.ScrollView().Style(s.Width(840), s.Height(560), s.Align(s.Center)).Children(func() {
+						Markdown(doc).Style(s.Width(820))
 					})
 				})
 			})

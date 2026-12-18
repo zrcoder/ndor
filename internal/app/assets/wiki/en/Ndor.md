@@ -12,7 +12,7 @@ Commands such as `circle` and `rectangle` only add shapes to the current path; n
 
 ## Hello World
 
-```c
+```go
 // Set current color to light green
 color "lightgreen"
 

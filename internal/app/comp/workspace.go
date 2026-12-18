@@ -24,7 +24,7 @@ type Workspace struct {
 	Editor      *editor.State
 	cfg         WorkspaceConfig
 	help        *Help
-	copyBtn     *CopyButton
+	copy        *CopyState
 	helpImg     *ui.Bitmap
 	runImg      *ui.Bitmap
 	errLine     int
@@ -52,8 +52,7 @@ func NewWorkspace(cfg WorkspaceConfig) *Workspace {
 	w.help = NewHelp(HelpConfig{
 		Module: cfg.DocModule,
 	})
-
-	w.copyBtn = NewCopyButton(func() string { return w.Editor.Buffer.String() })
+	w.copy = NewCopyState()
 	return w
 }
 
@@ -170,7 +169,7 @@ func (w *Workspace) View() {
 			ui.Column().Style(s.Grow(1), s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
 				ui.Row().Style(s.Width(s.Fill), s.Height(36)).Children(func() {
 					ui.Spacer()
-					w.copyBtn.View()
+					CopyButton("Copy", false, w.copy, func() string { return w.Editor.Buffer.String() })
 				})
 				ui.Box().Key("code").Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
 					elem := editor.View(w.Editor).Style(s.Width(s.Fill), s.Height(s.Fill))

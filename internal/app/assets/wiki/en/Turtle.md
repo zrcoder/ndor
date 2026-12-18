@@ -8,7 +8,7 @@ The origin is at the center of the canvas, the `y` axis points up, and the turtl
 
 ## Hello Turtle
 
-```c
+```go
 color "red"
 step 5
 right 90

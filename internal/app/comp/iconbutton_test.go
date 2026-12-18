@@ -34,7 +34,7 @@ func TestIconButtonWithCheck(t *testing.T) {
 		IconButton(IconButtonOption{
 			Icon:       testCopyIcon,
 			SecondIcon: testCheckIcon,
-			ShowSecond: true,
+			ShowSecond: func() bool { return true },
 			OnClick: func() {
 				clicks++
 			},

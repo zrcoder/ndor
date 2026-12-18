@@ -12,7 +12,7 @@
 
 ## Hello World
 
-```c
+```go
 // Set current color to light green
 color "lightgreen"
 
