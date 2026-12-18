@@ -21,3 +21,5 @@
 ## 下载
 
 安装包可从 [Gitee Releases](https://gitee.com/rdor/ndor/releases) 下载。
+
+更多平台/架构的安装包见 [GitHub Releases](https://github.com/zrcoder/ndor/releases)。

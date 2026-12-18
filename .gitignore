@@ -1,4 +1,6 @@
 .*
 !.gitignore
+!.github/
+!.github/**
 /app
 /build

@@ -21,3 +21,5 @@ Each module has a tutorial mode with levels, hints, and reference solutions.
 ## Download
 
 Download installers from [Gitee Releases](https://gitee.com/rdor/ndor/releases).
+
+More packages (including more platforms/architectures) are available on [GitHub Releases](https://github.com/zrcoder/ndor/releases).
