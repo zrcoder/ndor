@@ -22,6 +22,10 @@ tasks:
     cmd: go tool mygo build
   build-web:
     cmd: go tool mygo build -platform web
+  deploy:
+    cmds:
+      # Build mac arm64 + win amd64 installers and upload to Gitee Release (prompts for token).
+      - bash scripts/deploy-gitee.sh
   deploy-web:
     cmds:
       # Run once to create the Pages project (skip if it already exists):
