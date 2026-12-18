@@ -44,7 +44,7 @@ echo "==> ensure gitee release $TAG"
 release_json="$(curl -sS "$API/releases/tags/$TAG?access_token=$GITEE_TOKEN")"
 rid="$(printf '%s' "$release_json" | python3 -c 'import json,sys
 d=json.load(sys.stdin)
-print(d.get("id",""))')"
+print(d.get("id","") if isinstance(d,dict) else "")')"
 if [ -z "$rid" ]; then
   release_json="$(curl -fsS -X POST "$API/releases" \
     -F "access_token=$GITEE_TOKEN" \
@@ -52,7 +52,10 @@ if [ -z "$rid" ]; then
     -F "name=$TAG" \
     -F "body=Ndor $TAG" \
     -F "target_commitish=$TARGET")"
-  rid="$(printf '%s' "$release_json" | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')"
+  rid="$(printf '%s' "$release_json" | python3 -c 'import json,sys
+d=json.load(sys.stdin)
+if not isinstance(d,dict) or not d.get("id"): raise SystemExit("failed to create release: "+str(d))
+print(d["id"])')"
 fi
 echo "release id: $rid"
 
@@ -62,8 +65,10 @@ upload() {
   echo "==> upload $name"
   ids="$(curl -sS "$API/releases/$rid/attach_files?access_token=$GITEE_TOKEN&per_page=100" | python3 -c 'import json,sys
 name=sys.argv[1]
-for f in json.load(sys.stdin):
-    if f.get("name")==name:
+d=json.load(sys.stdin)
+items=d if isinstance(d,list) else []
+for f in items:
+    if isinstance(f,dict) and f.get("name")==name:
         print(f["id"])' "$name")"
   if [ -n "$ids" ]; then
     while IFS= read -r id; do
