@@ -37,6 +37,7 @@ tasks:
         name=$(basename "$wasm")
         sed -i '' "s|WebAssembly.instantiateStreaming(fetch(\"$name\"), go.importObject)|fetch(\"$name.gz\").then(r=>new Response(r.body.pipeThrough(new DecompressionStream(\"gzip\")),{headers:{\"Content-Type\":\"application/wasm\"}})).then(r=>WebAssembly.instantiateStreaming(r,go.importObject))|" build/web/index.html
         grep -Fq "$name.gz" build/web/index.html || { echo "deploy-web: failed to patch wasm reference in index.html" >&2; exit 1; }
+      # Web app: https://ndor.pages.dev
       - npx wrangler pages deploy build/web --project-name=ndor --branch=master
   clean:
     cmds:
