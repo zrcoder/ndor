@@ -20,8 +20,8 @@ func main() {
 	mygo.App.WhenReady(func() {
 		mygo.NewWindow(mygo.WindowOptions{
 			Title:     "Ndor",
-			Width:     1400,
-			Height:    800,
+			Width:     1600,
+			Height:    1000,
 			Content:   ui.View(ndorApp.View),
 			Frameless: true,
 		})

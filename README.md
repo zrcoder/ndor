@@ -2,11 +2,11 @@
 
 [![Listed on Awesome MyGo](https://awesomemygo.dev/badge.svg)](https://awesomemygo.dev/apps/ndor)
 
-Ndor lets kids and coders draw with [XGo](https://xgo.dev) code.
+Draw with code, for kids and coders~
 
-![ndor](ndor3.png)
-![turtle](turtle2.png)
-![flow](flow.png)
+![ndor](images/ndor.png)
+![turtle](images/turtle.png)
+![flow](images/flow.png)
 
 ## Modules
 
