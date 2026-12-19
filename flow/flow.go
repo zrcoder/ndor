@@ -24,14 +24,18 @@ func Compile(code string) (*Diagram, *xgoerr.LineError) {
 	if err := xgo.Run(normalize(code)); err != nil {
 		return nil, err
 	}
-	return &Diagram{Diagram: flowlib.Build(flowlib.Global)}, nil
+	d, err := flowlib.Build(flowlib.Global)
+	if err != nil {
+		return nil, &xgoerr.LineError{Number: -1, Msg: err.Error()}
+	}
+	return &Diagram{Diagram: d}, nil
 }
 
 var (
 	fieldAssign = regexp.MustCompile(`^(\s*[A-Za-z_]\w*)\.([a-z]\w*)(\s*=)`)
 	// chainCall rewrites the fluent setters. shortcut: it also matches inside
 	// string literals; make it string-aware if labels ever contain ".style(".
-	chainCall   = regexp.MustCompile(`\.(shape|style|animated)\(`)
+	chainCall   = regexp.MustCompile(`\.(shape|style|body)\(`)
 	styleAssign = regexp.MustCompile(`\.Style\s*=\s*\{`)
 	styleCall   = regexp.MustCompile(`\.SetStyle\s*\(`)
 )
@@ -63,7 +67,7 @@ func normalize(code string) string {
 	return strings.Join(lines, "\n")
 }
 
-// capitalizeCall turns a chained .shape(/.style(/.animated( call into the
+// capitalizeCall turns a chained .shape(/.style(/.body( call into the
 // exported setter name, e.g. .style( becomes .SetStyle(.
 func capitalizeCall(m string) string {
 	return ".Set" + strings.ToUpper(m[1:2]) + m[2:]

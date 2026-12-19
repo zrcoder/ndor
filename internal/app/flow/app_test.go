@@ -18,20 +18,16 @@ func TestDocs(t *testing.T) {
 	}
 }
 
-// TestPreview compiles the sample and checks the preview has a diagram and
-// an animatable edge, as the canvas draws it.
+// TestPreview compiles the sample and checks the preview has a diagram.
 func TestPreview(t *testing.T) {
 	d, lineErr := flowlib.Compile(freeCode)
 	if lineErr != nil {
 		t.Fatal(lineErr)
 	}
-	if d == nil || len(d.Nodes) != 2 {
-		t.Fatalf("got %v", d)
+	if d == nil || d.Scene == nil {
+		t.Fatalf("no scene: %v", d)
 	}
-	if !d.Animated {
-		t.Fatal("edge is not animated")
-	}
-	if svg := string(d.SVG()); !strings.Contains(svg, "flow-animated") {
-		t.Fatalf("SVG has no animation: %.120q", svg)
+	if svg := string(d.SVG()); !strings.Contains(svg, "<svg") {
+		t.Fatalf("bad SVG: %.120q", svg)
 	}
 }

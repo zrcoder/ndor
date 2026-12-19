@@ -1,3 +1,0 @@
-req := node("请求")
-res := node("响应")
-connect(req, res, "HTTP").animated(true)

@@ -16,7 +16,7 @@ const freeCode = `a := node("A").shape("diamond")
 b := node("B").style({
     fill: "red"
 })
-connect(a, b, "hi").animated(true)
+connect(a, b, "hi")
 `
 
 // App is the flow workspace: code on the right, the diagram on the left.
@@ -76,9 +76,9 @@ func (a *App) View() {
 func (a *App) canvas() {
 	m := locales.In(ui.Current().Locale())
 	ui.Themed(ui.LightTheme()).Style(s.Width(s.Percent(50)), s.Height(s.Fill)).Children(func() {
-		ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.RGB(255, 255, 255))).DrawOver(func(p *ui.Painter, r ui.Rect) {
+		ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.RGB(255, 255, 255)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 			if a.diagram != nil {
-				a.diagram.Draw(p, r)
+				a.diagram.View()
 			}
 		})
 		ui.Row().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Height(48)).Children(func() {

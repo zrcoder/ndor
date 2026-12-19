@@ -9,6 +9,8 @@ tool (
 
 require (
 	github.com/egoist/mygo v1.0.0-beta.14
+	github.com/firede/limu v0.6.0
+	github.com/firede/limu/limumygo v0.6.0
 	github.com/goplus/gogen v1.26.7
 	github.com/goplus/ixgo v1.2.12
 	golang.org/x/image v0.49.0
@@ -17,7 +19,7 @@ require (
 require (
 	github.com/ProtonMail/go-crypto v1.4.1 // indirect
 	github.com/cloudflare/circl v1.6.2 // indirect
-	github.com/ebitengine/purego v0.11.1 // indirect
+	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/go-text/typesetting v0.3.5 // indirect
 	github.com/goplus/mod v0.22.1 // indirect
 	github.com/goplus/reflectx v1.8.6 // indirect
