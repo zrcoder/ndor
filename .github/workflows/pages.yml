@@ -1,0 +1,48 @@
+name: Deploy web to Pages
+
+on:
+  push:
+    branches: ["master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Install wasm-opt
+        run: sudo apt-get update && sudo apt-get install -y binaryen
+      - name: Build web
+        run: go tool mygo build -platform web
+      - name: Optimize wasm
+        shell: bash
+        run: |
+          set -euo pipefail
+          wasm=$(ls build/web/*.wasm)
+          wasm-opt -Oz --all-features "$wasm" -o "$wasm"
+          gzip -9 -f "$wasm"
+          name=$(basename "$wasm")
+          sed -i "s|WebAssembly.instantiateStreaming(fetch(\"$name\"), go.importObject)|fetch(\"$name.gz\").then(r=>new Response(r.body.pipeThrough(new DecompressionStream(\"gzip\")),{headers:{\"Content-Type\":\"application/wasm\"}})).then(r=>WebAssembly.instantiateStreaming(r,go.importObject))|" build/web/index.html
+          grep -Fq "$name.gz" build/web/index.html || { echo "failed to patch wasm reference in index.html" >&2; exit 1; }
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
