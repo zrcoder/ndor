@@ -15,12 +15,17 @@ const preCodes = `
 		math "math"
 		rand "math/rand"
 
-		. "github.com/zrcoder/ndor/api/flow"
+		flow "github.com/zrcoder/ndor/api/flow"
 	)
+
+	type Node = flow.Node
 
 	var (
 		_ = math.Pi
 		_ rand.Source
+		node = flow.NewNode
+		connect = flow.Connect
+		direction = flow.Direction
 	)
 `
 

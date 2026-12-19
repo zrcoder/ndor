@@ -1,7 +1,7 @@
 user := node("用户").shape("person")
-gateway := node("API 网关").shape("step")
-service := node("订单服务").shape("package")
+lb := node("负载均衡").shape("step")
+app := node("应用服务").shape("package")
 
-connect(user, gateway, "HTTPS")
-connect(gateway, service, "转发")
-// 加上 PostgreSQL 节点，连接到 service，并给 service 换个颜色
+connect(user, lb, "HTTPS")
+connect(lb, app, "转发")
+// 补上 Redis 和 PostgreSQL，并给应用服务加上样式

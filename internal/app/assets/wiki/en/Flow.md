@@ -16,7 +16,6 @@ b.style = {
     fill: "red"
 }
 con := connect(a, b, "OK")
-con.animated = true
 ```
 
 `node("...")` creates a node and returns it; `connect(a, b, "label")` creates an edge from `a` to `b`. Use the returned values to set shapes, styles and animation.
@@ -32,10 +31,10 @@ node("Check").shape("diamond").style({
 })
 a := node("A")
 b := node("B")
-connect(a, b, "Next").animated(true)
+connect(a, b, "Next")
 ```
 
-The chainable methods are `shape(...)`, `style({...})` and `animated(...)` on an edge. Chaining and line-by-line assignment can be mixed.
+The chainable methods are `shape(...)`, `style({...})` and `body(func(){...})`. Chaining and line-by-line assignment can be mixed.
 
 ## Nodes and shapes
 
@@ -109,18 +108,27 @@ connect(b, c, "Next")
 
 The argument order sets the direction: the arrow points at the second node. A node may have many edges, and many nodes may feed into one.
 
-## Animated edges
+## Containers
 
-Set an edge's `animated` to `true` to make it a moving dashed line:
+`body(func(){ ... })` turns a node into a container. Nodes created inside the function become its children:
 
 ```go
-a := node("Request")
-b := node("Response")
-con := connect(a, b, "HTTP")
-con.animated = true
+var x, y, z *Node
+node("A").body(func() {
+    x = node("x")
+    y = node("y")
+    connect(x, y, "inner")
+})
+
+b := node("B").body(func() {
+    z = node("z")
+})
+
+connect(x, b, "xb")
+connect(y, z, "yz")
 ```
 
-The dashes keep moving in the preview, and the exported SVG keeps the same animation. Animation is visual only; it does not affect layout.
+Nodes can connect across containers. Containers/nodes have a transparent background by default; set `fill` in `style` when needed.
 
 ## Layout
 
@@ -147,7 +155,6 @@ There are no manual coordinates or layout engine choices. To express order, draw
 The download button above the preview produces a standalone `flow.svg`:
 
 - Every node, text, arrow and edge label is included
-- Animated edges use CSS `@keyframes`
 - The system's reduced-motion preference (`prefers-reduced-motion`) is respected
 
 Preview and export share the same layout data. Text width is estimated while laying out, so a particular font may wrap slightly differently between the preview and the SVG.
@@ -156,7 +163,7 @@ Preview and export share the same layout data. Text width is estimated while lay
 
 Flow aims to cover the most common D2 flowchart features, not to be fully compatible with D2. The [D2 Tour](https://d2lang.com/tour) is useful background, but Flow does not support:
 
-- Containers, groups and nested diagrams
+- Groups and nested diagrams (basic containers are supported)
 - Icons, images, Markdown / LaTeX / HTML labels
 - Layout engines (dagre, ELK, TALA) and other layout controls
 - Themes, dark mode and Sketch mode
@@ -165,7 +172,7 @@ Flow aims to cover the most common D2 flowchart features, not to be fully compat
 - PNG / PDF / PPT and other export formats
 - Panning, zooming or drag editing in the preview
 
-If you need nodes, shapes, styles, connections, labels and animated edges, Flow covers it.
+If you need nodes, shapes, styles, connections and labels, Flow covers it.
 
 ## Commands
 
@@ -181,9 +188,9 @@ Returned values support chaining:
 | ------ | ----------- |
 | `shape(name)` | Set the shape; returns the node |
 | `style({...})` | Set the style; returns the node |
-| `animated(bool)` | Set edge animation; returns the edge |
+| `body(func(){...})` | Turn the node into a container and create children inside the function; returns the node |
 
-For example `node("A").style({ fill: "red" })` and `connect(a, b, "").animated(true)`. Chaining is equivalent to field assignment, and the two can be mixed.
+For example `node("A").style({ fill: "red" })`. Chaining is equivalent to field assignment, and the two can be mixed.
 
 ## Node fields
 
@@ -199,13 +206,12 @@ For example `node("A").style({ fill: "red" })` and `connect(a, b, "").animated(t
 | Field | Type | Description |
 | ----- | ---- | ----------- |
 | `label` | string | Edge text, set by the third argument of `connect` |
-| `animated` | bool | `true` draws a moving dashed line |
 
 ## style keys
 
 | Key | Type | Description | Default |
 | --- | ---- | ----------- | ------- |
-| `fill` | color | Fill color | `#ffffff` |
+| `fill` | color | Fill color | transparent (when unset) |
 | `stroke` | color | Border color | `#646c7c` |
 | `font-color` | color | Text color | `#181c26` |
 | `stroke-width` | number | Border width | `1.5` |

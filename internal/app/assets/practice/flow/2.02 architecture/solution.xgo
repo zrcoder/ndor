@@ -1,11 +1,19 @@
 user := node("用户").shape("person")
-gateway := node("API 网关").shape("step")
-service := node("订单服务").shape("package").style({
+lb := node("负载均衡").shape("step")
+app := node("应用服务").shape("package").style({
     fill: "#eef2ff",
     stroke: "#4f46e5",
 })
-db := node("PostgreSQL").shape("cylinder")
+cache := node("Redis").shape("cylinder").style({
+    fill: "#fff7ed",
+    stroke: "#ea580c",
+})
+db := node("PostgreSQL").shape("cylinder").style({
+    fill: "#f0fdf4",
+    stroke: "#16a34a",
+})
 
-connect(user, gateway, "HTTPS")
-connect(gateway, service, "转发")
-connect(service, db, "读写")
+connect(user, lb, "HTTPS")
+connect(lb, app, "转发")
+connect(app, cache, "缓存")
+connect(app, db, "读写")

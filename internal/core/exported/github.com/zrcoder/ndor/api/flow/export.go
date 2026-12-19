@@ -19,12 +19,14 @@ func init() {
 		},
 		Interfaces: map[string]reflect.Type{},
 		NamedTypes: map[string]reflect.Type{},
-		AliasTypes: map[string]reflect.Type{},
-		Vars:       map[string]reflect.Value{},
+		AliasTypes: map[string]reflect.Type{
+			"Node": reflect.TypeFor[q.Node](),
+		},
+		Vars: map[string]reflect.Value{},
 		Funcs: map[string]reflect.Value{
 			"Connect":   reflect.ValueOf(q.Connect),
 			"Direction": reflect.ValueOf(q.Direction),
-			"Node":      reflect.ValueOf(q.Node),
+			"NewNode":   reflect.ValueOf(q.NewNode),
 		},
 		TypedConsts:   map[string]ixgo.TypedConst{},
 		UntypedConsts: map[string]ixgo.UntypedConst{},
