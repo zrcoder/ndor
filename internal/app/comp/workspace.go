@@ -47,7 +47,7 @@ func NewWorkspace(cfg WorkspaceConfig) *Workspace {
 		GutterDigits: 2,
 		Label:        "Code",
 	}
-	w.Editor.Buffer.SetLanguage(editor.LanguageNamed("c"))
+	w.Editor.Buffer.SetLanguage(editor.LanguageNamed("go"))
 
 	w.help = NewHelp(HelpConfig{
 		Module: cfg.DocModule,

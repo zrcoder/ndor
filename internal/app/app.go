@@ -5,7 +5,6 @@ import (
 	"github.com/zrcoder/ndor/internal/app/comp"
 	"github.com/zrcoder/ndor/internal/app/flow"
 	"github.com/zrcoder/ndor/internal/app/ndor"
-	"github.com/zrcoder/ndor/internal/app/sound"
 	"github.com/zrcoder/ndor/internal/app/turtle"
 )
 
@@ -28,7 +27,6 @@ func New() *App {
 
 func (a *App) View() {
 	comp.WatchSettings()
-	comp.WatchChange(a.selected.Get, func(_, _ int) { sound.Play(sound.Select) })
 	comp.SettingsDialog()
 	comp.AnimatedTabs(a.selected, "Ndor", "Turtle", "Flow")
 	ui.TabPanels(a.selected, a.ndor.View, a.turtle.View, a.flow.View)

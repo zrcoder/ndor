@@ -67,3 +67,39 @@ func TestAnimatedTabsSwitch(t *testing.T) {
 		t.Fatalf("static effects: %v", got)
 	}
 }
+
+func TestTabIndicatorSettledUsesTabBox(t *testing.T) {
+	sel := ui.NewSignal(0)
+	var ti *tabIndicator
+	var list ui.Element
+	tt := ui.NewTester(func() {
+		parts := ui.TabsBase(sel)
+		items := make([]ui.Element, 2)
+		parts.List.Children(func() {
+			for i, label := range []string{"A", "B"} {
+				items[i] = parts.Tab().Label(label).Children(func() { ui.Text(label) })
+			}
+		})
+		list = parts.List
+		ti = newTabIndicator(list, items, sel)
+	}, 240, 80)
+	tt.Frame()
+
+	box, ok := ti.itemBox(0)
+	if !ok {
+		t.Fatal("no box for tab A")
+	}
+	lr := list.LayoutBounds()
+	ti.rect(lr) // initialize lastBox like the paint callback does
+
+	// A layout change can leave the animated values behind the tab box.
+	ti.x.Jump(box.X - 10)
+	ti.w.Jump(box.W - 10)
+	got, ok := ti.rect(lr)
+	if !ok {
+		t.Fatal("rect failed")
+	}
+	if got.X != lr.X+box.X || got.W != box.W {
+		t.Fatalf("rect = %+v, want X=%v W=%v", got, lr.X+box.X, box.W)
+	}
+}

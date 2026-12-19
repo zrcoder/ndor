@@ -3,6 +3,7 @@ package comp
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
+	"github.com/zrcoder/ndor/internal/app/sound"
 )
 
 // AnimatedTabs renders tabs with a sliding underline indicator.
@@ -43,6 +44,7 @@ type tabIndicator struct {
 
 func newTabIndicator(list ui.Element, items []ui.Element, activeTab *ui.Signal[int]) *tabIndicator {
 	ti := &tabIndicator{list: list, items: items, selected: activeTab.Peek, x: ui.NewAnimated(0, ui.Smooth), w: ui.NewAnimated(0, ui.Smooth), lastSel: -1}
+	WatchChange(activeTab.Get, func(_, _ int) { sound.Play(sound.Select) })
 	ui.Watch(activeTab.Get, func(to, from int) {
 		toBox, okTo := ti.itemBox(to)
 		if !ti.inited {
@@ -101,6 +103,11 @@ func (ti *tabIndicator) rect(listRect ui.Rect) (ui.Rect, bool) {
 		ti.lastBox = box
 	}
 	if ti.settled && sel == ti.lastSel && (box.X != ti.lastBox.X || box.W != ti.lastBox.W) {
+		ti.jump(box)
+		ti.lastBox = box
+		return ui.Rect{X: listRect.X + box.X, Y: listRect.Y + box.Y, W: box.W, H: box.H}, true
+	}
+	if ti.settled {
 		return ui.Rect{X: listRect.X + box.X, Y: listRect.Y + box.Y, W: box.W, H: box.H}, true
 	}
 	return ui.Rect{X: listRect.X + ti.x.Peek(), Y: listRect.Y + box.Y, W: ti.w.Peek(), H: box.H}, true

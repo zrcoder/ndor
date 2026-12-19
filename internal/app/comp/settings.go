@@ -63,12 +63,16 @@ var (
 	settingsTheme    = ui.NewSignal(0)
 	settingsLang     = ui.NewSignal(0)
 	practice         = ui.NewSignal(false)
+	syncing          bool
 )
 
 func syncSettings() {
+	// syncing keeps the theme/language watchers from playing a cue before any user pick.
+	syncing = true
 	settingsSound.Set(pref.Sound)
 	settingsTheme.Set(max(slices.Index(themeVals, pref.Theme), 0))
 	settingsLang.Set(max(slices.Index(langTags, mygo.App.ChosenLocale()), 0))
+	syncing = false
 }
 
 // WatchSettings follows settings signals and applies/saves changes.
@@ -76,20 +80,29 @@ func WatchSettings() {
 	WatchChange(settingsSound.Get, func(on, _ bool) {
 		pref.Sound = on
 		sound.SetEnabled(on)
-		if on {
+		if on && !syncing {
 			sound.Play(sound.Toggle)
 		}
 		savePrefs()
 	})
 	WatchChange(settingsPractice.Get, func(on, _ bool) {
 		practice.Set(on)
+		sound.Play(sound.Toggle)
 	})
 	WatchChange(settingsTheme.Get, func(i, _ int) {
 		pref.Theme = themeVals[i]
 		mygo.Theme.SetSource(mygo.ThemeSource(pref.Theme))
+		if !syncing {
+			sound.Play(sound.Select)
+		}
 		savePrefs()
 	})
-	WatchChange(settingsLang.Get, func(i, _ int) { mygo.App.SetLocale(langTags[i]) })
+	WatchChange(settingsLang.Get, func(i, _ int) {
+		mygo.App.SetLocale(langTags[i])
+		if !syncing {
+			sound.Play(sound.Select)
+		}
+	})
 	WatchChange(settingsDialogOpen.Get, func(v, _ bool) {
 		if !v {
 			sound.Play(sound.Close)
