@@ -13,6 +13,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 )
 
@@ -80,9 +81,14 @@ func promptHidden(prompt string) string {
 		checkErr(err)
 		s = string(out)
 	} else {
-		_ = exec.Command("stty", "-echo").Run()
+		stty := func(args ...string) {
+			cmd := exec.Command("stty", args...)
+			cmd.Stdin = os.Stdin
+			_ = cmd.Run()
+		}
+		stty("-echo")
 		s, _ = in.ReadString('\n')
-		_ = exec.Command("stty", "echo").Run()
+		stty("echo")
 		fmt.Println()
 	}
 	if s = strings.TrimSpace(s); s == "" {
@@ -104,15 +110,26 @@ func req(method, url, ct string, body io.Reader) ([]byte, int) {
 	return b, resp.StatusCode
 }
 
+func idStr(v any) string {
+	switch n := v.(type) {
+	case float64:
+		return strconv.FormatFloat(n, 'f', 0, 64)
+	case string:
+		return n
+	default:
+		s := fmt.Sprint(v)
+		if s == "<nil>" {
+			return ""
+		}
+		return s
+	}
+}
+
 func ensureRelease(token, tag string) string {
 	idOf := func(b []byte) string {
 		var m map[string]any
 		_ = json.Unmarshal(b, &m)
-		id := fmt.Sprint(m["id"])
-		if id == "<nil>" {
-			return ""
-		}
-		return id
+		return idStr(m["id"])
 	}
 	b, status := req("GET", repo+"/releases/tags/"+tag+"?access_token="+token, "", nil)
 	if status != 404 {
@@ -137,7 +154,7 @@ func upload(token, rid, file string) {
 	_ = json.Unmarshal(b, &items)
 	for _, it := range items {
 		if fmt.Sprint(it["name"]) == name {
-			if id := fmt.Sprint(it["id"]); id != "" && id != "<nil>" {
+			if id := idStr(it["id"]); id != "" {
 				req("DELETE", repo+"/releases/"+rid+"/attach_files/"+id+"?access_token="+token, "", nil)
 			}
 		}
