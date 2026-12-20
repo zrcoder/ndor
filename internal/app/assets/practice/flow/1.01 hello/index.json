@@ -4,7 +4,7 @@
     "zh-Hans": "第一张图"
   },
   "hint": {
-    "en": "Give each node a name, then `connect(a, b, \"label\")` draws an arrow from a to b.",
-    "zh-Hans": "先给两个节点各起一个变量名，再用 `connect(a, b, \"标签\")` 画一条从 a 指向 b 的箭头。"
+    "en": "Give each node a name, then `link(a, b, \"label\")` draws an arrow from a to b.",
+    "zh-Hans": "先给两个节点各起一个变量名，再用 `link(a, b, \"标签\")` 画一条从 a 指向 b 的箭头。"
   }
 }

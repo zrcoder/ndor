@@ -19,7 +19,7 @@ const n = 512
 
 color "black"
 
-for i in :n {
+for i in n {
 	t := float64(i) / n
 	d := t*s*0.4 + 10
 	a := math.Pi * 2 * t * 20

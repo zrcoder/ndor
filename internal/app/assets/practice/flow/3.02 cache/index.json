@@ -1,0 +1,4 @@
+{
+  "name": {"en": "Cache request", "zh-Hans": "缓存请求"},
+  "hint": {"en": "Use `thick()`, `dotted()`, `bi()`, `head(...)` for edge types.", "zh-Hans": "用 `thick()`、`dotted()`、`bi()`、`head(...)` 表示不同连线类型。"}
+}

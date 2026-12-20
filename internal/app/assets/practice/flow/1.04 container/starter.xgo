@@ -2,12 +2,12 @@ var x, y, z *Node
 node("A").body(func() {
     x = node("x")
     y = node("y")
-    connect(x, y, "inner")
+    link(x, y, "inner")
 })
 
 b := node("B").body(func() {
     z = node("z")
 })
 
-connect(x, b, "xb")
+link(x, b, "xb")
 // 把 y 连接到 z

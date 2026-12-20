@@ -4,7 +4,7 @@
     "zh-Hans": "容器"
   },
   "hint": {
-    "en": "Use `.body(func(){ ... })` to put nodes inside a container. Nodes can still connect across containers.",
+    "en": "Use `.body(func(){ ... })` to put nodes inside a container. Nodes can still link across containers.",
     "zh-Hans": "用 `.body(func(){ ... })` 把节点放进容器里。容器内外的节点也可以互相连线。"
   }
 }

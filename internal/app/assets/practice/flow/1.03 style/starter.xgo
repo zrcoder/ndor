@@ -1,2 +1,2 @@
 node("成功").shape("circle")
-// 给它设置 style
+// 给它设置样式

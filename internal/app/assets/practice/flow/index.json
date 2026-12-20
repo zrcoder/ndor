@@ -10,6 +10,10 @@
     "1.04 container",
     "2.01 branch",
     "2.02 architecture",
-    "2.03 pipeline"
+    "2.03 pipeline",
+    "3.01 tide-pools",
+    "3.02 cache",
+    "3.03 ticket",
+    "3.04 checkout"
   ]
 }

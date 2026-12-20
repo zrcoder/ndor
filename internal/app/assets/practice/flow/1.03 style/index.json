@@ -4,7 +4,7 @@
     "zh-Hans": "给节点上色"
   },
   "hint": {
-    "en": "`style` sets `fill`, `stroke`, `font-color`, `bold` and more. Turn this plain circle into a green success node.",
-    "zh-Hans": "`style` 可以设置 `fill`、`stroke`、`font-color`、`bold` 等。把这个普通圆变成浅绿的成功节点。"
+    "en": "Use `.fill()`, `.stroke()`, `.color()` etc. to style a node.",
+    "zh-Hans": "用 `.fill()`、`.stroke()`、`.color()` 等给节点设置样式。"
   }
 }

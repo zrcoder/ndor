@@ -2,6 +2,6 @@ start := node("提交申请").shape("oval")
 check := node("主管审批").shape("diamond")
 pass := node("通过").shape("step")
 
-connect(start, check, "提交")
-connect(check, pass, "同意")
+link(start, check, "提交")
+link(check, pass, "同意")
 // 再加上「驳回」节点和「拒绝」分支

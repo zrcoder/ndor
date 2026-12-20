@@ -1,7 +1,1 @@
-ok := node("成功").shape("circle")
-ok.style = {
-    fill: "#dcfce7",
-    stroke: "green",
-    font-color: "#14532d",
-    bold: true,
-}
+node("成功").shape("circle").fill("#dcfce7").stroke("green").color("#14532d")

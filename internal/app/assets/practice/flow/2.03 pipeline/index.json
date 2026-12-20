@@ -4,7 +4,7 @@
     "zh-Hans": "数据管道"
   },
   "hint": {
-    "en": "Connect the nodes to show how data flows through the pipeline.",
+    "en": "Link the nodes to show how data flows through the pipeline.",
     "zh-Hans": "把节点连起来，表达数据在管道中的流向。"
   }
 }

@@ -1,0 +1,4 @@
+{
+  "name": {"en": "Checkout", "zh-Hans": "购物结账"},
+  "hint": {"en": "Build a checkout flow with decision and retry.", "zh-Hans": "画一个带判断和重试的结账流程。"}
+}

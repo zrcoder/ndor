@@ -16,7 +16,7 @@ func genPoints(n int, x, y, r float64) []point {
 
 n := 5
 points := genPoints(n, 0, 0, 400)
-for i in :n + 1 {
+for i in n + 1 {
 	index := (i * 2) % n
 	p := points[index]
 	if i == 0 {
