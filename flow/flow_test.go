@@ -8,10 +8,8 @@ import (
 const sample = `a := node("A")
 a.shape = "diamond"
 b := node("B")
-b.style = {
-    fill: "red"
-}
-connect(a, b, "hi")
+b.style(style().fill("red"))
+link(a, b, "hi")
 `
 
 func TestCompile(t *testing.T) {
@@ -59,7 +57,7 @@ func TestDirection(t *testing.T) {
 	d, err := Compile(`direction("right")
 a := node("A")
 b := node("B")
-connect(a, b, "")`)
+link(a, b, "")`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -71,7 +69,7 @@ connect(a, b, "")`)
 func TestChinese(t *testing.T) {
 	d, err := Compile(`a := node("开始")
 b := node("结束")
-connect(a, b, "下一步")`)
+link(a, b, "下一步")`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -92,15 +90,15 @@ func TestContainer(t *testing.T) {
 _ = node("A").body(func() {
 	x = node("x")
 	y = node("y")
-	connect(x, y, "inner")
+	link(x, y, "inner")
 })
 
 b := node("B").body(func() {
 	z = node("z")
 })
 
-connect(x, b, "xb")
-connect(y, z, "yz")`)
+link(x, b, "xb")
+link(y, z, "yz")`)
 	if err != nil {
 		t.Fatal(err)
 	}

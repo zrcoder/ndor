@@ -24,8 +24,9 @@ const preCodes = `
 		_ = math.Pi
 		_ rand.Source
 		node = flow.NewNode
-		connect = flow.Connect
+		link = flow.Link
 		direction = flow.Direction
+		style = flow.NewStyle
 	)
 `
 

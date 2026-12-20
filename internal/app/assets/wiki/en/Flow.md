@@ -9,16 +9,12 @@ Flow computes node positions and edge routes for you: describe which nodes exist
 ## Hello Flow
 
 ```go
-a := node("Start")
-a.shape = "diamond"
-b := node("Process")
-b.style = {
-    fill: "red"
-}
-con := connect(a, b, "OK")
+a := node("Start").shape("diamond")
+b := node("Process").fill("red")
+link(a, b, "OK")
 ```
 
-`node("...")` creates a node and returns it; `connect(a, b, "label")` creates an edge from `a` to `b`. Use the returned values to set shapes, styles and animation.
+`node("...")` creates a node and returns it; `link(a, b, "label")` creates an edge from `a` to `b` (label is optional). Use the returned value for further setup.
 
 ## Chaining
 
@@ -26,15 +22,13 @@ The returned values can also set their properties in a chain, equivalent to assi
 
 ```go
 node("Start").shape("circle")
-node("Check").shape("diamond").style({
-    fill: "#fef3c7",
-})
+node("Check").shape("diamond").fill("#fef3c7").stroke("#f59e0b")
 a := node("A")
 b := node("B")
-connect(a, b, "Next")
+link(a, b, "Next")
 ```
 
-The chainable methods are `shape(...)`, `style({...})` and `body(func(){...})`. Chaining and line-by-line assignment can be mixed.
+`style()` creates a reusable style object. `shape(...)`, `style(...)`, and `body(...)` can be chained.
 
 ## Nodes and shapes
 
@@ -49,7 +43,7 @@ start.shape = "oval"
 
 | Shape | Description |
 | ----- | ----------- |
-| `rectangle` | Rectangle (default); `border-radius` rounds its corners |
+| `rectangle` | Rectangle (default) |
 | `diamond` | Diamond, often used for decisions |
 | `circle` | Circle |
 | `oval` | Oval |
@@ -78,32 +72,24 @@ end.shape = "circle"
 
 ## Styles
 
-Assign an object to a node's `style` to set fill, stroke, text and corners:
+Set styles directly on a node/edge:
 
 ```go
-b := node("Success")
-b.style = {
-    fill: "#dcfce7",
-    stroke: "green",
-    font-color: "#14532d",
-    stroke-width: 2,
-    border-radius: 12,
-    bold: true,
-}
+node("Success").fill("#dcfce7").stroke("green").color("#14532d").strokeWidth(2)
 ```
 
-Common keys are `fill`, `stroke`, `font-color`, `stroke-width`, `border-radius`, `bold` and `italic`. Colors may be `#rgb`, `#rrggbb`, `#rgba`, `#rrggbbaa` with alpha, or a name such as `red`, `green`, `blue` or `orange`. The API tab lists every key, default and color name.
+For reuse, create a style with `style()` and apply with `.style(s)`; `copy()` clones it. Node and edge styles are independent.
 
 ## Connections and labels
 
-`connect(a, b, "label")` draws an arrowed curve from `a` to `b`. The label may be empty:
+`link(a, b, "label")` draws an arrowed curve from `a` to `b`. The label may be omitted:
 
 ```go
 a := node("A")
 b := node("B")
 c := node("C")
-connect(a, b, "")
-connect(b, c, "Next")
+link(a, b)
+link(b, c, "Next")
 ```
 
 The argument order sets the direction: the arrow points at the second node. A node may have many edges, and many nodes may feed into one.
@@ -117,18 +103,18 @@ var x, y, z *Node
 node("A").body(func() {
     x = node("x")
     y = node("y")
-    connect(x, y, "inner")
+    link(x, y, "inner")
 })
 
 b := node("B").body(func() {
     z = node("z")
 })
 
-connect(x, b, "xb")
-connect(y, z, "yz")
+link(x, b, "xb")
+link(y, z, "yz")
 ```
 
-Nodes can connect across containers. Containers/nodes have a transparent background by default; set `fill` in `style` when needed.
+Nodes can link across containers. Containers/nodes have a transparent background by default; set `fill` in `style` when needed. Calling `direction(...)` inside a container `body` sets that container's direction.
 
 ## Layout
 
@@ -145,7 +131,7 @@ Flow lays the diagram out automatically:
 direction("right")
 a := node("Request")
 b := node("Handler")
-connect(a, b, "")
+link(a, b)
 ```
 
 There are no manual coordinates or layout engine choices. To express order, draw an edge.
@@ -179,25 +165,24 @@ If you need nodes, shapes, styles, connections and labels, Flow covers it.
 | Command | Description | Arguments |
 | ------- | ----------- | --------- |
 | `node(label)` | Create a node and return it | `label`: node text, a string; `\n` starts a new line |
-| `connect(a, b, label)` | Create an edge from `a` to `b` and return it | `label`: edge text, may be an empty string |
-| `direction(name)` | Set the overall flow direction; call it once at the top | `name`: `down` (default), `up`, `left` or `right` |
+| `link(a, b, label...)` | Create an edge from `a` to `b` and return it | `label`: optional edge text; omit for no label |
+| `direction(name)` | Set overall direction; inside a container `body` it sets that container's direction | `name`: `down` (default), `up`, `left` or `right` |
 
 Returned values support chaining:
 
 | Method | Description |
 | ------ | ----------- |
 | `shape(name)` | Set the shape; returns the node |
-| `style({...})` | Set the style; returns the node |
+| `style(s)` | Apply a style; returns the node/edge |
 | `body(func(){...})` | Turn the node into a container and create children inside the function; returns the node |
 
-For example `node("A").style({ fill: "red" })`. Chaining is equivalent to field assignment, and the two can be mixed.
+Edge methods: `thick()`, `dotted()`, `bi()` (bidirectional), `head("circle"|"cross"|"arrow"|"none")`, `tail(...)`.
 
 ## Node fields
 
 | Field | Type | Description |
 | ----- | ---- | ----------- |
 | `shape` | string | Shape, `rectangle` by default |
-| `style` | object | Node style; keys below |
 
 `shape` values are listed above (case-insensitive); unknown values fall back to a rectangle.
 
@@ -205,29 +190,28 @@ For example `node("A").style({ fill: "red" })`. Chaining is equivalent to field 
 
 | Field | Type | Description |
 | ----- | ---- | ----------- |
-| `label` | string | Edge text, set by the third argument of `connect` |
+| `label` | string | Edge text, set by the third argument of `link` |
 
-## style keys
+## style properties
 
-| Key | Type | Description | Default |
-| --- | ---- | ----------- | ------- |
-| `fill` | color | Fill color | transparent (when unset) |
-| `stroke` | color | Border color | `#646c7c` |
-| `font-color` | color | Text color | `#181c26` |
-| `stroke-width` | number | Border width | `1.5` |
-| `border-radius` | number | Rectangle corner radius; ignored by other shapes | `8` |
-| `bold` | bool | Bold text | `false` |
-| `italic` | bool | Italic text | `false` |
+`style()` creates a reusable style. Node and edge share the same type; each side reads only the properties it knows. Use `copy()` to clone and modify.
 
-A style object may set only the keys it needs; the rest keep their defaults:
+| Method | Applies to | Description |
+| -- | ---- | ---- |
+| `fill(v)` | node | Fill color |
+| `stroke(v)` | node/edge | Stroke/border color |
+| `strokeWidth(v)` | node/edge | Stroke width |
+| `color(v)` | node | Text color |
+| `opacity(v)` | edge | Opacity |
+| `arrowThick()` | edge | Thick line |
+| `arrowDotted()` | edge | Dotted line |
+| `arrowBi()` | edge | Bidirectional arrow |
+| `arrowHead(v)` | edge | End marker: `arrow`/`circle`/`cross`/`none` |
+| `arrowTail(v)` | edge | Start marker: `arrow`/`circle`/`cross`/`none` |
 
 ```go
-n := node("Node")
-n.style = {
-    fill: "#dbeafe",
-    stroke-width: 2,
-    bold: true,
-}
+n := node("Node").fill("#dbeafe").stroke("#3b82f6").strokeWidth(2).color("#1e3a8a")
+link(n, node("B")).stroke("transparent")
 ```
 
 ## Colors

@@ -12,11 +12,14 @@ import (
 	"github.com/zrcoder/ndor/internal/app/sound"
 )
 
-const freeCode = `a := node("A").shape("diamond")
-b := node("B").style({
-    fill: "red"
-})
-connect(a, b, "hi")
+const freeCode = `a := node("Push")
+b := node("Tests pass?").shape("diamond")
+c := node("Deploy")
+d := node("Fix")
+
+link(a, b)
+link(b, c, "Yes")
+link(b, d, "No")
 `
 
 // App is the flow workspace: code on the right, the diagram on the left.

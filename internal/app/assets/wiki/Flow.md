@@ -9,16 +9,12 @@ Flow 用 XGo 代码描述流程图：节点、形状、样式和连线。左侧�
 ## Hello Flow
 
 ```go
-a := node("开始")
-a.shape = "diamond"
-b := node("处理")
-b.style = {
-    fill: "red"
-}
-con := connect(a, b, "确认")
+a := node("开始").shape("diamond")
+b := node("处理").fill("red")
+link(a, b, "确认")
 ```
 
-`node("...")` 新建一个节点并返回它，`connect(a, b, "标签")` 新建一条从 `a` 指向 `b` 的连线。返回值用来设置形状、样式和动画。
+`node("...")` 新建一个节点并返回它，`link(a, b, "标签")` 新建一条从 `a` 指向 `b` 的连线（标签可省略）。返回值可用来继续设置。
 
 ## 链式调用
 
@@ -26,15 +22,13 @@ con := connect(a, b, "确认")
 
 ```go
 node("开始").shape("circle")
-node("判断").shape("diamond").style({
-    fill: "#fef3c7",
-})
+node("判断").shape("diamond").fill("#fef3c7").stroke("#f59e0b")
 a := node("A")
 b := node("B")
-connect(a, b, "下一步")
+link(a, b, "下一步")
 ```
 
-可链式调用的方法有 `shape(...)`、`style({...})`、`body(func(){...})`。链式调用和逐行赋值可以混用。
+`style()` 创建可复用样式对象，`shape(...)` / `style(...)` / `body(...)` 可链式调用。
 
 ## 节点与形状
 
@@ -49,7 +43,7 @@ start.shape = "oval"
 
 | 形状 | 说明 |
 | ---- | ---- |
-| `rectangle` | 矩形（默认），可用 `border-radius` 调圆角 |
+| `rectangle` | 矩形（默认） |
 | `diamond` | 菱形，常用于判断 |
 | `circle` | 圆 |
 | `oval` | 椭圆 |
@@ -78,32 +72,24 @@ end.shape = "circle"
 
 ## 样式
 
-给节点的 `style` 赋一个对象，可以设置填充、描边、文字和圆角：
+可以直接在节点/连线上设置样式：
 
 ```go
-b := node("成功")
-b.style = {
-    fill: "#dcfce7",
-    stroke: "green",
-    font-color: "#14532d",
-    stroke-width: 2,
-    border-radius: 12,
-    bold: true,
-}
+node("成功").fill("#dcfce7").stroke("green").color("#14532d").strokeWidth(2)
 ```
 
-常用键有 `fill`、`stroke`、`font-color`、`stroke-width`、`border-radius`、`bold`、`italic`。颜色可写 `#rgb`、`#rrggbb`、带透明度的 `#rgba`、`#rrggbbaa`，或 `red`、`green`、`blue`、`orange` 等颜色名。完整键、默认值和颜色列表见 API 页。
+需要复用时，用 `style()` 创建样式对象再 `.style(s)` 应用；`copy()` 可复制后修改。节点和连线样式独立，各取自己认识的属性。
 
 ## 连线与标签
 
-`connect(a, b, "标签")` 画一条从 `a` 到 `b` 的带箭头曲线。标签可以为空：
+`link(a, b, "标签")` 画一条从 `a` 到 `b` 的带箭头曲线。标签可以省略：
 
 ```go
 a := node("A")
 b := node("B")
 c := node("C")
-connect(a, b, "")
-connect(b, c, "下一步")
+link(a, b)
+link(b, c, "下一步")
 ```
 
 连线方向由参数顺序决定，箭头指向第二个节点。节点可以连多条线，也可以从多个节点汇聚到同一个节点。
@@ -117,18 +103,18 @@ var x, y, z *Node
 node("A").body(func() {
     x = node("x")
     y = node("y")
-    connect(x, y, "inner")
+    link(x, y, "inner")
 })
 
 b := node("B").body(func() {
     z = node("z")
 })
 
-connect(x, b, "xb")
-connect(y, z, "yz")
+link(x, b, "xb")
+link(y, z, "yz")
 ```
 
-容器内外的节点都可以正常连线。容器/节点默认背景透明；需要时可用 `style` 设置 `fill`。
+容器内外的节点都可以正常连线。容器/节点默认背景透明；需要时可用 `style` 设置 `fill`。在容器 `body` 内调用 `direction(...)` 可单独设置该容器方向。
 
 ## 布局
 
@@ -145,7 +131,7 @@ Flow 根据连线自动做分层布局：
 direction("right")
 a := node("请求")
 b := node("处理")
-connect(a, b, "")
+link(a, b)
 ```
 
 目前不提供手动坐标或布局引擎选择。想表达先后关系，就连一条边。
@@ -179,25 +165,24 @@ Flow 的目标是覆盖 D2 里最常用的流程图能力，而不是完整兼�
 | 命令 | 说明 | 参数 |
 | ---- | ---- | ---- |
 | `node(label)` | 新建节点，返回该节点 | `label`：节点文字，字符串，可用 `\n` 换行 |
-| `connect(a, b, label)` | 新建从 `a` 到 `b` 的连线，返回该连线 | `label`：连线文字，可为空字符串 |
-| `direction(name)` | 设置整体布局方向，在代码开头调用一次 | `name`：`down`（默认）、`up`、`left`、`right` |
+| `link(a, b, label...)` | 新建从 `a` 到 `b` 的连线，返回该连线 | `label`：可选连线文字，不传则无标签 |
+| `direction(name)` | 设置整体布局方向；在容器 `body` 内调用可设置该容器方向 | `name`：`down`（默认）、`up`、`left`、`right` |
 
 返回值可以直接链式调用：
 
 | 方法 | 说明 |
 | ---- | ---- |
 | `shape(name)` | 设置形状，返回节点 |
-| `style({...})` | 设置样式，返回节点 |
+| `style(s)` | 应用样式，返回节点/连线 |
 | `body(func(){...})` | 把节点变成容器，在函数里创建子节点；返回节点 |
 
-例如 `node("A").style({ fill: "red" })`。链式方法与字段赋值等价，可以混用。
+连线还支持：`thick()`、`dotted()`、`bi()`（双向）、`head("circle"|"cross"|"arrow"|"none")`、`tail(...)`。
 
 ## 节点字段
 
 | 字段 | 类型 | 说明 |
 | ---- | ---- | ---- |
 | `shape` | 字符串 | 形状，默认 `rectangle` |
-| `style` | 对象 | 节点样式，键见下表 |
 
 `shape` 取值为上表所列，不区分大小写；未知值按矩形处理。
 
@@ -205,29 +190,28 @@ Flow 的目标是覆盖 D2 里最常用的流程图能力，而不是完整兼�
 
 | 字段 | 类型 | 说明 |
 | ---- | ---- | ---- |
-| `label` | 字符串 | 连线文字，创建时由 `connect` 的第三个参数设置 |
+| `label` | 字符串 | 连线文字，创建时由 `link` 的第三个参数设置 |
 
-## style 键
+## style 属性
 
-| 键 | 类型 | 说明 | 默认值 |
-| -- | ---- | ---- | ------ |
-| `fill` | 颜色 | 填充色 | 透明（未设置时） |
-| `stroke` | 颜色 | 边框色 | `#646c7c` |
-| `font-color` | 颜色 | 文字颜色 | `#181c26` |
-| `stroke-width` | 数字 | 边框宽度 | `1.5` |
-| `border-radius` | 数字 | 矩形圆角半径，其它形状忽略 | `8` |
-| `bold` | 布尔 | 文字加粗 | `false` |
-| `italic` | 布尔 | 文字斜体 | `false` |
+`style()` 创建样式，节点和连线共用同一类型；各自只取自己认识的属性。`copy()` 可复制一份再修改。
 
-样式对象可以只写需要的键，其余使用默认值：
+| 方法 | 适用 | 说明 |
+| -- | ---- | ---- |
+| `fill(v)` | 节点 | 填充色 |
+| `stroke(v)` | 节点/边 | 线条/边框色 |
+| `strokeWidth(v)` | 节点/边 | 线宽 |
+| `color(v)` | 节点 | 文字颜色 |
+| `opacity(v)` | 边 | 透明度 |
+| `arrowThick()` | 边 | 粗线 |
+| `arrowDotted()` | 边 | 虚线 |
+| `arrowBi()` | 边 | 双向箭头 |
+| `arrowHead(v)` | 边 | 终点：`arrow`/`circle`/`cross`/`none` |
+| `arrowTail(v)` | 边 | 起点：`arrow`/`circle`/`cross`/`none` |
 
 ```go
-n := node("节点")
-n.style = {
-    fill: "#dbeafe",
-    stroke-width: 2,
-    bold: true,
-}
+n := node("节点").fill("#dbeafe").stroke("#3b82f6").strokeWidth(2).color("#1e3a8a")
+link(n, node("B")).stroke("transparent")
 ```
 
 ## 颜色

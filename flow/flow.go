@@ -35,7 +35,7 @@ var (
 	fieldAssign = regexp.MustCompile(`^(\s*[A-Za-z_]\w*)\.([a-z]\w*)(\s*=)`)
 	// chainCall rewrites the fluent setters. shortcut: it also matches inside
 	// string literals; make it string-aware if labels ever contain ".style(".
-	chainCall   = regexp.MustCompile(`\.(shape|style|body)\(`)
+	chainCall   = regexp.MustCompile(`\.(shape|style|body|thick|dotted|bi|head|tail|fill|strokeWidth|stroke|color|opacity|arrowThick|arrowDotted|arrowBi|arrowHead|arrowTail|copy)\(`)
 	styleAssign = regexp.MustCompile(`\.Style\s*=\s*\{`)
 	styleCall   = regexp.MustCompile(`\.SetStyle\s*\(`)
 )
@@ -67,9 +67,12 @@ func normalize(code string) string {
 	return strings.Join(lines, "\n")
 }
 
-// capitalizeCall turns a chained .shape(/.style(/.body( call into the
-// exported setter name, e.g. .style( becomes .SetStyle(.
+// capitalizeCall turns a chained method call into the exported setter name,
+// e.g. .style( becomes .SetStyle(. copy() is kept as Copy().
 func capitalizeCall(m string) string {
+	if m == ".copy(" {
+		return ".Copy("
+	}
 	return ".Set" + strings.ToUpper(m[1:2]) + m[2:]
 }
 
