@@ -71,7 +71,35 @@ func New(err error) *LineError {
 	if errors.As(err, &list) && len(list) > 0 {
 		return &LineError{Number: list[0].Pos.Line, Msg: firstLine(list[0].Msg)}
 	}
-	return &LineError{Number: -1, Msg: firstLine(err.Error())}
+	msg := firstLine(err.Error())
+	line, clean := parseLine(msg)
+	if clean != "" {
+		msg = clean
+	}
+	return &LineError{Number: line, Msg: msg}
+}
+
+// parseLine extracts a 1-based line from "main.xgo:N:" messages.
+func parseLine(msg string) (int, string) {
+	const p = xgoFile + ":"
+	_, after, ok := strings.Cut(msg, p)
+	if !ok {
+		return -1, ""
+	}
+	s := after
+	j := 0
+	for j < len(s) && s[j] >= '0' && s[j] <= '9' {
+		j++
+	}
+	if j == 0 || j >= len(s) || s[j] != ':' {
+		return -1, ""
+	}
+	n, err := strconv.Atoi(s[:j])
+	if err != nil || n < 1 {
+		return -1, ""
+	}
+	rest := strings.TrimSpace(s[j+1:])
+	return n, rest
 }
 
 // FindLine returns the line of the first statement whose leading word is

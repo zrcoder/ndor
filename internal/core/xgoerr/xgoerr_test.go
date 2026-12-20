@@ -1,6 +1,9 @@
 package xgoerr
 
-import "testing"
+import (
+	"errors"
+	"testing"
+)
 
 func TestFindLine(t *testing.T) {
 	code := `line 1
@@ -16,5 +19,22 @@ color "unkown"
 	}
 	if got := FindLine("step\t1\n", "step"); got != 1 {
 		t.Errorf("FindLine() with tab = %v, want 1", got)
+	}
+}
+
+func TestNewFallbackLine(t *testing.T) {
+	e := New(errors.New("main.xgo:9: undefined: terst"))
+	if e.Number != 9 {
+		t.Fatalf("line=%d", e.Number)
+	}
+	if e.Msg != "undefined: terst" {
+		t.Fatalf("msg=%q", e.Msg)
+	}
+}
+
+func TestNewFallbackNoLine(t *testing.T) {
+	e := New(errors.New("boom"))
+	if e.Number != -1 || e.Msg != "boom" {
+		t.Fatalf("got %+v", e)
 	}
 }

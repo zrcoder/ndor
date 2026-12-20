@@ -116,6 +116,10 @@ func (w *Workspace) markError(t *ui.Theme) {
 			Start: start, End: start + len(buf.Line(line)), Severity: editor.SeverityError, Message: w.errMsg,
 		}})
 		w.Editor.SetBlocks([]editor.Block{errorBlock(line, w.errMsg)})
+	} else if w.errMsg != "" {
+		w.Editor.LineBackgrounds, w.Editor.GutterMarks = nil, nil
+		w.Editor.SetDiagnostics(v, nil)
+		w.Editor.SetBlocks([]editor.Block{errorBlock(0, w.errMsg)})
 	} else {
 		w.Editor.SetBlocks(nil)
 	}
