@@ -1,8 +1,0 @@
-direction("down")
-
-node("Tide pools").body(func() {
-    direction("right")
-    node("Temperature")
-    node("Salinity")
-    node("Light")
-})

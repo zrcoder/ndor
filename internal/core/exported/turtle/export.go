@@ -3,7 +3,7 @@
 package turtle
 
 import (
-	q "github.com/zrcoder/ndor/api/turtle"
+	q "github.com/zrcoder/ndor/internal/core/api/turtle"
 
 	"reflect"
 
@@ -13,7 +13,7 @@ import (
 func init() {
 	ixgo.RegisterPackage(&ixgo.Package{
 		Name: "turtle",
-		Path: "github.com/zrcoder/ndor/api/turtle",
+		Path: "turtle",
 		Deps: map[string]string{
 			"github.com/zrcoder/ndor/internal/core/parse":  "parse",
 			"github.com/zrcoder/ndor/internal/core/xgoerr": "xgoerr",

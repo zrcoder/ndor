@@ -10,6 +10,7 @@ import (
 	"github.com/zrcoder/ndor/internal/app/comp"
 	"github.com/zrcoder/ndor/internal/app/locales"
 	"github.com/zrcoder/ndor/internal/app/sound"
+	"github.com/zrcoder/ndor/internal/core/flow"
 )
 
 const freeCode = `a := node("Push")
@@ -25,7 +26,7 @@ link(b, d, "No")
 // App is the flow workspace: code on the right, the diagram on the left.
 type App struct {
 	ws      *comp.Workspace
-	diagram *flowlib.Diagram
+	diagram *flow.Diagram
 	notice  comp.Notice
 
 	levels   LevelsIndex
@@ -80,9 +81,7 @@ func (a *App) canvas() {
 	m := locales.In(ui.Current().Locale())
 	ui.Themed(ui.LightTheme()).Style(s.Width(s.Percent(50)), s.Height(s.Fill)).Children(func() {
 		ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.RGB(255, 255, 255)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
-			if a.diagram != nil {
-				a.diagram.View()
-			}
+			a.diagram.View()
 		})
 		ui.Row().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Height(48)).Children(func() {
 			if a.level != nil {

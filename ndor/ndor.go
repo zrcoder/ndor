@@ -1,7 +1,6 @@
 package ndor
 
 import (
-	"encoding/base64"
 	"strings"
 
 	"github.com/zrcoder/ndor/internal/core/ndor"
@@ -9,12 +8,8 @@ import (
 	"github.com/zrcoder/ndor/internal/core/xgoerr"
 )
 
-// Drawing is a recorded ndor drawing, drawn with mygo's painter or exported
-// as SVG.
-type Drawing = ndor.Drawing
-
 // Compile executes the code and returns its recorded drawing.
-func Compile(code string) (*Drawing, *xgoerr.LineError) {
+func Compile(code string) (*ndor.Drawing, *xgoerr.LineError) {
 	if strings.TrimSpace(code) == "" {
 		return nil, ndor.ErrEmptyInput
 	}
@@ -27,13 +22,4 @@ func Compile(code string) (*Drawing, *xgoerr.LineError) {
 		return nil, err
 	}
 	return ndor.GlobalCtx.Drawing, nil
-}
-
-// Run executes the code and returns the SVG as a data URI.
-func Run(code string) (string, *xgoerr.LineError) {
-	d, lineErr := Compile(code)
-	if lineErr != nil {
-		return "", lineErr
-	}
-	return "data:image/svg+xml;base64," + base64.StdEncoding.EncodeToString(d.SVG()), nil
 }

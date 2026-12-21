@@ -1,2 +1,1 @@
-check := node("通过？")
-check.shape = "diamond"
+node("通过？").shape("diamond")

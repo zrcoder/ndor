@@ -69,11 +69,12 @@ func loadLevel(id string) (Level, error) {
 	}
 	lv.ID = id
 	var err error
-	if lv.Starter, err = readCode(dir + "starter.xgo"); err != nil {
-		return lv, err
-	}
 	if lv.Solution, err = readCode(dir + "solution.xgo"); err != nil {
 		return lv, err
+	}
+	lv.Starter, err = readCode(dir + "starter.xgo")
+	if err != nil {
+		lv.Starter = lv.Solution
 	}
 	return lv, nil
 }

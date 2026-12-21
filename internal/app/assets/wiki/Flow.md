@@ -35,8 +35,7 @@ link(a, b, "下一步")
 `node` 的参数是节点文字。文字里可以用 `\n` 换行：
 
 ```go
-start := node("第一步\n准备数据")
-start.shape = "oval"
+start := node("第一步\n准备数据").shape("oval")
 ```
 
 `shape` 支持以下值（不区分大小写），默认是矩形：
@@ -62,12 +61,9 @@ start.shape = "oval"
 | `cloud` | 云 |
 
 ```go
-check := node("通过？")
-check.shape = "diamond"
-db := node("数据库")
-db.shape = "hexagon"
-end := node("结束")
-end.shape = "circle"
+node("通过？").shape("diamond")
+node("数据库").shape("hexagon")
+node("结束").shape("circle")
 ```
 
 ## 样式

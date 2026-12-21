@@ -9,6 +9,7 @@ import (
 	"github.com/zrcoder/ndor/internal/app/comp"
 	"github.com/zrcoder/ndor/internal/app/locales"
 	"github.com/zrcoder/ndor/internal/app/sound"
+	"github.com/zrcoder/ndor/internal/core/ndor"
 	ndorlib "github.com/zrcoder/ndor/ndor"
 )
 
@@ -34,7 +35,7 @@ fill
 
 type App struct {
 	ws            *comp.Workspace
-	result        *ndorlib.Drawing
+	result        *ndor.Drawing
 	resultSVGData []byte
 	paintUntil    time.Time
 	painting      bool

@@ -1,7 +1,0 @@
-user := node("用户").shape("person")
-lb := node("负载均衡").shape("step")
-app := node("应用服务").shape("package")
-
-link(user, lb, "HTTPS")
-link(lb, app, "转发")
-// 补上 Redis 和 PostgreSQL，并给应用服务加上样式

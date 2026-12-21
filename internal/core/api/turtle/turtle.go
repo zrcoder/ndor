@@ -1,6 +1,3 @@
-// Turtle drawing commands used by xgo code.
-// Commands collect in CmdQueue and are replayed frame by frame by the app.
-
 package turtle
 
 import (

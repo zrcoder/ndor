@@ -1,4 +1,0 @@
-direction("down")
-
-node("New ticket").shape("document")
-node("Is the customer blocked?").shape("diamond")

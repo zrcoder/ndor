@@ -7,7 +7,7 @@ import (
 	"github.com/zrcoder/ndor/internal/core/xgoerr"
 )
 
-func TestRun(t *testing.T) {
+func TestCompile(t *testing.T) {
 	type args struct {
 		code string
 	}
@@ -23,22 +23,19 @@ func TestRun(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			_, got := Run(tt.args.code)
+			_, got := Compile(tt.args.code)
 			if got.Number != tt.want.Number {
-				t.Errorf("Run() got error number:%d, want:%d", got.Number, tt.want.Number)
+				t.Errorf("Compile() got error number:%d, want:%d", got.Number, tt.want.Number)
 			}
 		})
 	}
 
-	uri, lineErr := Run(`color "red"
+	_, lineErr := Compile(`color "red"
 circle 0, 0, 10
 fill
 `)
 	if lineErr != nil {
 		t.Fatal(lineErr)
-	}
-	if !strings.HasPrefix(uri, "data:image/svg+xml;base64,") {
-		t.Fatalf("Run() = %q", uri)
 	}
 	if _, lineErr := Compile("   "); lineErr == nil {
 		t.Fatal("Compile(empty) succeeded, want an error")

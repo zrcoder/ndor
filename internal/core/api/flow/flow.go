@@ -1,4 +1,3 @@
-// Diagram commands used by XGo code.
 package flow
 
 import (

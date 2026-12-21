@@ -3,7 +3,7 @@
 package ndor
 
 import (
-	q "github.com/zrcoder/ndor/api/ndor"
+	q "github.com/zrcoder/ndor/internal/core/api/ndor"
 
 	"go/constant"
 	"reflect"
@@ -14,7 +14,7 @@ import (
 func init() {
 	ixgo.RegisterPackage(&ixgo.Package{
 		Name: "ndor",
-		Path: "github.com/zrcoder/ndor/api/ndor",
+		Path: "ndor",
 		Deps: map[string]string{
 			"github.com/zrcoder/ndor/internal/core/ndor":   "ndor",
 			"github.com/zrcoder/ndor/internal/core/xgoerr": "xgoerr",

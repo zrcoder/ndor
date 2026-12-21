@@ -3,7 +3,7 @@ package xgo
 import (
 	"testing"
 
-	api "github.com/zrcoder/ndor/api/turtle"
+	api "github.com/zrcoder/ndor/internal/core/api/turtle"
 )
 
 func TestRunLoop(t *testing.T) {

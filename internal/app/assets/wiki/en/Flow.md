@@ -35,8 +35,7 @@ link(a, b, "Next")
 The argument of `node` is the node's text. Use `\n` to break it into lines:
 
 ```go
-start := node("Prepare\ndata")
-start.shape = "oval"
+start := node("Prepare\ndata").shape("oval")
 ```
 
 `shape` accepts the values below (case-insensitive). The default is a rectangle:
@@ -62,12 +61,9 @@ start.shape = "oval"
 | `cloud` | Cloud |
 
 ```go
-check := node("Passed?")
-check.shape = "diamond"
-db := node("Database")
-db.shape = "hexagon"
-end := node("Done")
-end.shape = "circle"
+node("Passed?").shape("diamond")
+node("Database").shape("hexagon")
+node("Done").shape("circle")
 ```
 
 ## Styles

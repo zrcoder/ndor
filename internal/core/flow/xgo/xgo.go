@@ -2,7 +2,7 @@
 package xgo
 
 import (
-	_ "github.com/zrcoder/ndor/internal/core/exported/github.com/zrcoder/ndor/api/flow"
+	_ "github.com/zrcoder/ndor/internal/core/exported/flow"
 	"github.com/zrcoder/ndor/internal/core/xgoerr"
 
 	_ "github.com/goplus/ixgo/pkg/math"
@@ -15,7 +15,7 @@ const preCodes = `
 		math "math"
 		rand "math/rand"
 
-		flow "github.com/zrcoder/ndor/api/flow"
+		flow "flow"
 	)
 
 	type Node = flow.Node

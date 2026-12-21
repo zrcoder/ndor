@@ -1,4 +1,0 @@
-direction("down")
-
-node("顾客打开购物车").shape("stadium")
-node("商品都有库存吗？").shape("diamond")

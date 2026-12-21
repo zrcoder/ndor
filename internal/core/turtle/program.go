@@ -4,7 +4,7 @@ import (
 	"math"
 	"strings"
 
-	api "github.com/zrcoder/ndor/api/turtle"
+	api "github.com/zrcoder/ndor/internal/core/api/turtle"
 	"github.com/zrcoder/ndor/internal/core/turtle/xgo"
 	"github.com/zrcoder/ndor/internal/core/xgoerr"
 )

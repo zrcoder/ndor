@@ -5,10 +5,8 @@ import (
 	"testing"
 )
 
-const sample = `a := node("A")
-a.shape = "diamond"
-b := node("B")
-b.style(style().fill("red"))
+const sample = `a := node("A").shape("diamond")
+b := node("B").fill("red")
 link(a, b, "hi")
 `
 
@@ -19,9 +17,6 @@ func TestCompile(t *testing.T) {
 	}
 	if d == nil || d.Scene == nil {
 		t.Fatal("no scene")
-	}
-	if d.W <= 0 || d.H <= 0 {
-		t.Fatalf("bad size: %vx%v", d.W, d.H)
 	}
 	svg := string(d.SVG())
 	if !strings.Contains(svg, "<svg") {

@@ -3,7 +3,7 @@
 package flow
 
 import (
-	q "github.com/zrcoder/ndor/api/flow"
+	q "github.com/zrcoder/ndor/internal/core/api/flow"
 
 	"reflect"
 
@@ -13,7 +13,7 @@ import (
 func init() {
 	ixgo.RegisterPackage(&ixgo.Package{
 		Name: "flow",
-		Path: "github.com/zrcoder/ndor/api/flow",
+		Path: "flow",
 		Deps: map[string]string{
 			"github.com/zrcoder/ndor/internal/core/flow": "flow",
 		},

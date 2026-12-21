@@ -8,7 +8,6 @@ import (
 	"github.com/firede/limu/diagram"
 	"github.com/firede/limu/layout"
 	"github.com/firede/limu/limumygo"
-	"github.com/firede/limu/scene"
 )
 
 // Style holds reusable visual properties for nodes and edges.
@@ -24,31 +23,31 @@ type Style struct {
 
 func NewStyle() *Style { return &Style{} }
 
-func (s *Style) SetFill(v string) *Style         { s.fill = v; return s }
-func (s *Style) SetStroke(v string) *Style       { s.stroke = v; return s }
-func (s *Style) SetColor(v string) *Style        { s.color = v; return s }
-func (s *Style) SetStrokeWidth(v float32) *Style { s.strokeWidth = &v; return s }
-func (s *Style) SetOpacity(v float32) *Style     { s.opacity = &v; return s }
-func (s *Style) SetArrowThick(v ...bool) *Style {
+func (s *Style) Fill(v string) *Style         { s.fill = v; return s }
+func (s *Style) Stroke(v string) *Style       { s.stroke = v; return s }
+func (s *Style) Color(v string) *Style        { s.color = v; return s }
+func (s *Style) StrokeWidth(v float32) *Style { s.strokeWidth = &v; return s }
+func (s *Style) Opacity(v float32) *Style     { s.opacity = &v; return s }
+func (s *Style) ArrowThick(v ...bool) *Style {
 	if len(v) == 0 || v[0] {
 		s.arrowKind = "thick"
 	}
 	return s
 }
-func (s *Style) SetArrowDotted(v ...bool) *Style {
+func (s *Style) ArrowDotted(v ...bool) *Style {
 	if len(v) == 0 || v[0] {
 		s.arrowKind = "dotted"
 	}
 	return s
 }
-func (s *Style) SetArrowBi(v ...bool) *Style {
+func (s *Style) ArrowBi(v ...bool) *Style {
 	if len(v) == 0 || v[0] {
 		s.arrowTail = "arrow"
 	}
 	return s
 }
-func (s *Style) SetArrowHead(v string) *Style { s.arrowHead = v; return s }
-func (s *Style) SetArrowTail(v string) *Style { s.arrowTail = v; return s }
+func (s *Style) ArrowHead(v string) *Style { s.arrowHead = v; return s }
+func (s *Style) ArrowTail(v string) *Style { s.arrowTail = v; return s }
 func (s *Style) Copy() *Style {
 	return &Style{
 		fill:        s.fill,
@@ -65,7 +64,7 @@ func (s *Style) Copy() *Style {
 // Node is one node of a diagram.
 type Node struct {
 	Label    string
-	Shape    string
+	shape    string
 	style    Style
 	children []*Node
 	dir      *direction
@@ -78,24 +77,24 @@ type Edge struct {
 	style    Style
 }
 
-// SetShape sets the node's shape and returns the node, for chaining.
-func (n *Node) SetShape(shape string) *Node { n.Shape = shape; return n }
+// Shape sets the node's shape and returns the node, for chaining.
+func (n *Node) Shape(shape string) *Node { n.shape = shape; return n }
 
-// SetStyle applies a reusable style to the node and returns the node.
-func (n *Node) SetStyle(s *Style) *Node {
+// Style applies a reusable style to the node and returns the node.
+func (n *Node) Style(s *Style) *Node {
 	if s != nil {
 		mergeNodeStyle(&n.style, s)
 	}
 	return n
 }
 
-func (n *Node) SetFill(v string) *Node         { n.style.fill = v; return n }
-func (n *Node) SetStroke(v string) *Node       { n.style.stroke = v; return n }
-func (n *Node) SetColor(v string) *Node        { n.style.color = v; return n }
-func (n *Node) SetStrokeWidth(v float32) *Node { n.style.strokeWidth = &v; return n }
+func (n *Node) Fill(v string) *Node         { n.style.fill = v; return n }
+func (n *Node) Stroke(v string) *Node       { n.style.stroke = v; return n }
+func (n *Node) Color(v string) *Node        { n.style.color = v; return n }
+func (n *Node) StrokeWidth(v float32) *Node { n.style.strokeWidth = &v; return n }
 
-// SetBody makes the node a container and runs fn to build its children.
-func (n *Node) SetBody(fn func()) *Node {
+// Body makes the node a container and runs fn to build its children.
+func (n *Node) Body(fn func()) *Node {
 	if fn == nil {
 		return n
 	}
@@ -106,32 +105,32 @@ func (n *Node) SetBody(fn func()) *Node {
 	return n
 }
 
-// SetStyle applies a reusable style to the edge and returns the edge.
-func (e *Edge) SetStyle(s *Style) *Edge {
+// Style applies a reusable style to the edge and returns the edge.
+func (e *Edge) Style(s *Style) *Edge {
 	if s != nil {
 		mergeEdgeStyle(&e.style, s)
 	}
 	return e
 }
 
-func (e *Edge) SetStroke(v string) *Edge       { e.style.stroke = v; return e }
-func (e *Edge) SetStrokeWidth(v float32) *Edge { e.style.strokeWidth = &v; return e }
-func (e *Edge) SetOpacity(v float32) *Edge     { e.style.opacity = &v; return e }
+func (e *Edge) Stroke(v string) *Edge       { e.style.stroke = v; return e }
+func (e *Edge) StrokeWidth(v float32) *Edge { e.style.strokeWidth = &v; return e }
+func (e *Edge) Opacity(v float32) *Edge     { e.style.opacity = &v; return e }
 
-// SetThick makes the edge thick.
-func (e *Edge) SetThick(v ...bool) *Edge { e.style.SetArrowThick(v...); return e }
+// Thick makes the edge thick.
+func (e *Edge) Thick(v ...bool) *Edge { e.style.ArrowThick(v...); return e }
 
-// SetDotted makes the edge dotted.
-func (e *Edge) SetDotted(v ...bool) *Edge { e.style.SetArrowDotted(v...); return e }
+// Dotted makes the edge dotted.
+func (e *Edge) Dotted(v ...bool) *Edge { e.style.ArrowDotted(v...); return e }
 
-// SetBi makes the edge bidirectional.
-func (e *Edge) SetBi(v ...bool) *Edge { e.style.SetArrowBi(v...); return e }
+// Bi makes the edge bidirectional.
+func (e *Edge) Bi(v ...bool) *Edge { e.style.ArrowBi(v...); return e }
 
-// SetHead sets the target end marker: arrow, circle, cross, none.
-func (e *Edge) SetHead(v string) *Edge { e.style.SetArrowHead(v); return e }
+// Head sets the target end marker: arrow, circle, cross, none.
+func (e *Edge) Head(v string) *Edge { e.style.ArrowHead(v); return e }
 
-// SetTail sets the source end marker: arrow, circle, cross, none.
-func (e *Edge) SetTail(v string) *Edge { e.style.SetArrowTail(v); return e }
+// Tail sets the source end marker: arrow, circle, cross, none.
+func (e *Edge) Tail(v string) *Edge { e.style.ArrowTail(v); return e }
 
 func mergeNodeStyle(dst, src *Style) {
 	if src.fill != "" {
@@ -235,12 +234,6 @@ func (c *Context) Link(a, b *Node, label string) *Edge {
 	return e
 }
 
-// Diagram is a laid out flow.
-type Diagram struct {
-	Scene *scene.Scene
-	W, H  float32
-}
-
 // Build measures, ranks and routes the current diagram.
 func Build(c *Context) (*Diagram, error) {
 	src := mermaid(c)
@@ -252,7 +245,7 @@ func Build(c *Context) (*Diagram, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Diagram{Scene: sc, W: float32(sc.Width), H: float32(sc.Height)}, nil
+	return &Diagram{Scene: sc}, nil
 }
 
 func mermaid(c *Context) string {
@@ -346,7 +339,7 @@ func edgeStyleParts(s Style) []string {
 
 func nodeShape(n *Node) string {
 	label := esc(n.Label)
-	switch strings.ToLower(strings.TrimSpace(n.Shape)) {
+	switch strings.ToLower(strings.TrimSpace(n.shape)) {
 	case "diamond":
 		return "{" + quote(label) + "}"
 	case "circle":

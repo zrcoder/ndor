@@ -1,8 +1,0 @@
-direction("down")
-
-req := node("Page request")
-cache := node("In Redis?").shape("diamond")
-reply := node("Return the page")
-
-link(req, cache).thick()
-link(cache, reply, "Hit").thick()
