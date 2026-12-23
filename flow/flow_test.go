@@ -112,3 +112,81 @@ l.noArrow()`)
 		t.Fatal("no scene")
 	}
 }
+
+func TestSequence(t *testing.T) {
+	d, err := Compile(`sequence()
+a := node("Alice")
+b := node("Bob")
+link(a, b, "Hello")
+link(b, a, "Hi").dotted()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d == nil || d.Scene == nil {
+		t.Fatal("no scene")
+	}
+}
+
+func TestSequenceAutonumberActivate(t *testing.T) {
+	d, err := Compile(`sequence()
+autonumber()
+user := node("User").shape("actor")
+app := node("Web app")
+auth := node("Identity provider")
+
+link(user, app, "Sign in")
+link(app, auth, "Exchange").activate()
+link(auth, app, "Tokens").dotted().deactivate()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d == nil || d.Scene == nil {
+		t.Fatal("no scene")
+	}
+}
+
+func TestSequenceCommandStyle(t *testing.T) {
+	d, err := Compile(`sequence
+autonumber
+
+a := node("Alice").shape("actor")
+b := node("Bob")
+link a, b, "Hi"
+link(b, a, "Yo").dotted()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d == nil || d.Scene == nil {
+		t.Fatal("no scene")
+	}
+}
+
+func TestSequenceBlocksAndNotes(t *testing.T) {
+	d, err := Compile(`sequence
+a := node("A")
+b := node("B")
+loop "L"
+	link a, b, "hi"
+end
+par "P"
+	link a, b, "x"
+and "Q"
+	link b, a, "y"
+end
+critical "C"
+	link a, b, "z"
+option "O"
+	link b, a, "w"
+end
+break_ "B"
+	link a, b, "stop"
+end
+note "over", a, b, "note"
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d == nil || d.Scene == nil {
+		t.Fatal("no scene")
+	}
+}

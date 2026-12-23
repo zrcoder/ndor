@@ -14,6 +14,12 @@
     "3.01 tide-pools",
     "3.02 cache",
     "3.03 ticket",
-    "3.04 checkout"
+    "3.04 checkout",
+    "3.05 signin",
+    "3.06 checkout",
+    "3.07 deploy",
+    "3.08 ferry",
+    "3.09 job",
+    "3.10 runner"
   ]
 }

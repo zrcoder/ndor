@@ -11,10 +11,10 @@ Flow computes node positions and edge routes for you: describe which nodes exist
 ```go
 a := node("Start").shape("diamond")
 b := node("Process").fill("red")
-link a, b, "OK"
+link link
 ```
 
-`node("...")` creates a node and returns it; `link a, b, "label"` creates an edge from `a` to `b` (label is optional). Use the returned value for further setup.
+`node("...")` creates a node and returns it; `link link` creates an edge from `a` to `b` (label is optional). Use the returned value for further setup.
 
 ## Chaining
 
@@ -25,7 +25,7 @@ node("Start").shape("circle")
 node("Check").shape("diamond").fill("#fef3c7").stroke("#f59e0b")
 a := node("A")
 b := node("B")
-link a, b, "Next"
+link link
 ```
 
 `style()` creates a reusable style object. `shape(...)`, `style(...)`, and `body(...)` can be chained.
@@ -88,14 +88,14 @@ For reuse, create a style with `style()` and apply with `.style(s)`; `copy()` cl
 
 ## Connections and labels
 
-`link a, b, "label"` draws an arrowed curve from `a` to `b`. The label may be omitted:
+`link link` draws an arrowed curve from `a` to `b`. The label may be omitted:
 
 ```go
 a := node("A")
 b := node("B")
 c := node("C")
-link a, b
-link b, c, "Next"
+link link
+link link
 ```
 
 The argument order sets the direction: the arrow points at the second node. A node may have many edges, and many nodes may feed into one.
@@ -109,18 +109,18 @@ var x, y, z *Node
 node("A").body(func() {
     x = node("x")
     y = node("y")
-    link x, y, "inner"
+    link link
 })
 
 b := node("B").body(func() {
     z = node("z")
 })
 
-link x, b, "xb"
-link y, z, "yz"
+link link
+link link
 ```
 
-Nodes can link across containers. Containers/nodes have a transparent background by default; set `fill` in `style` when needed. Calling `direction(...)` inside a container `body` sets that container's direction.
+Nodes can link across containers. Containers/nodes have a transparent background by default; set `fill` in `style` when needed. Calling `direction direction` inside a container `body` sets that container's direction.
 
 ## Layout
 
@@ -131,13 +131,13 @@ Flow lays the diagram out automatically:
 - Nodes with no edges sit in the top layer
 - Cycles and back edges are placed after the nodes already processed, so they may cross
 
-`direction name` sets the overall flow: `down` (default), `up`, `left` or `right`. With `right`, layers become columns and the first node sits on the left:
+`direction direction` sets the overall flow: `down` (default), `up`, `left` or `right`. With `right`, layers become columns and the first node sits on the left:
 
 ```go
-direction "right"
+direction direction
 a := node("Request")
 b := node("Handler")
-link a, b
+link link
 ```
 
 There are no manual coordinates or layout engine choices. To express order, draw an edge.
@@ -151,38 +151,63 @@ The download button above the preview produces a standalone `flow.svg`:
 
 Preview and export share the same layout data. Text width is estimated while laying out, so a particular font may wrap slightly differently between the preview and the SVG.
 
-## Relationship to D2
+## Sequence diagram
 
-Flow aims to cover the most common D2 flowchart features, not to be fully compatible with D2. The [D2 Tour](https://d2lang.com/tour) is useful background, but Flow does not support:
+Call `sequence()` to switch to a sequence diagram. `node` creates a participant (`.shape("actor")` renders a person icon), and `link` creates a message.
 
-- Groups and nested diagrams (basic containers are supported)
-- Icons, images, Markdown / LaTeX / HTML labels
-- Layout engines (dagre, ELK, TALA) and other layout controls
-- Themes, dark mode and Sketch mode
-- Custom edge styles, arrow shapes and label positions
-- Variables, imports, templates, links and tooltips
-- PNG / PDF / PPT and other export formats
-- Panning, zooming or drag editing in the preview
+```go
+sequence
+autonumber
 
-If you need nodes, shapes, styles, connections and labels, Flow covers it.
+a := node("Alice").shape("actor")
+b := node("Bob")
+
+link a, b, "Hello"
+link(a, b, "Work").activate()
+link(b, a, "Done").dotted().deactivate()
+```
+
+`autonumber()` shows message numbers; `activate()` / `deactivate()` on a message activate/deactivate the target participant; `deactivate pay` deactivates a participant explicitly. Blocks: `alt/else_/end`, `opt/end`, `loop/end`, `par/and/end`, `critical/option/end`, `break_/end`.
+
+```go
+sequence
+shop := node("Checkout service")
+pay := node("Payment provider")
+
+link(shop, pay, "Authorize").activate()
+alt "Approved"
+	link(pay, shop, "OK").dotted()
+else_ "Declined"
+	link(pay, shop, "No").dotted()
+end
+deactivate pay
+opt "Customer opted in"
+	link shop, pay, "Save token"
+end
+```
+
+Also: `box "name" ... end` groups participants; `note "right"/"left"/"over", node, "text"` (`over` can take two nodes); `node(...).type("boundary")` sets participant type; `create node` / `destroy node`; message `.async()`.
 
 ## Commands
 
 | Command | Description | Arguments |
 | ------- | ----------- | --------- |
 | `node(label)` | Create a node and return it | `label`: node text, a string; `\n` starts a new line |
-| `link a, b, label...` | Create an edge from `a` to `b` and return it | `label`: optional edge text; omit for no label |
-| `direction name` | Set overall direction; inside a container `body` it sets that container's direction | `name`: `down` (default), `up`, `left` or `right` |
+| `link link` | Create an edge from `a` to `b` and return it | `label`: optional edge text; omit for no label |
+| `direction direction` | Set overall direction; inside a container `body` it sets that container's direction | `name`: `down` (default), `up`, `left` or `right` |
+| `sequence()` | Switch to a sequence diagram | none |
+| `autonumber()` | Show message numbers in sequence diagrams | none |
 
 Returned values support chaining:
 
 | Method | Description |
 | ------ | ----------- |
 | `shape(name)` | Set the shape; returns the node |
+| `icon(name)` | Set the icon; returns the node |
 | `style(s)` | Apply a style; returns the node/edge |
 | `body(func(){...})` | Turn the node into a container and create children inside the function; returns the node |
 
-Edge methods: `thick()`, `dotted()`, `bi()` (bidirectional), `head("circle"|"cross"|"arrow"|"none")`, `tail(...)`.
+Edge methods: `thick()`, `dotted()`, `bi()` (bidirectional), `noArrow()` (no arrowheads), `head("circle"|"cross"|"arrow"|"none")`, `tail(...)`; in sequence diagrams also `activate()` / `deactivate()`.
 
 ## Node fields
 

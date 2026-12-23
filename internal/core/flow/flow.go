@@ -63,23 +63,39 @@ func (s *Style) Copy() *Style {
 
 // Node is one node of a diagram.
 type Node struct {
-	Label    string
-	shape    string
-	icon     string
-	style    Style
-	children []*Node
-	dir      *direction
+	Label     string
+	shape     string
+	icon      string
+	style     Style
+	children  []*Node
+	dir       *direction
+	box       string
+	created   bool
+	destroyed bool
+	kind      string // sequence participant type
 }
 
 // Edge connects two nodes.
 type Edge struct {
-	from, to *Node
-	Label    string
-	style    Style
+	from, to   *Node
+	Label      string
+	style      Style
+	activate   bool
+	deactivate bool
+	async      bool
 }
 
 // Shape sets the node's shape and returns the node, for chaining.
 func (n *Node) Shape(shape string) *Node { n.shape = shape; return n }
+
+// Type sets the sequence participant type (boundary, control, entity, queue, database, collections).
+func (n *Node) Type(kind string) *Node { n.kind = kind; return n }
+
+// Create marks this participant as created at runtime (sequence diagrams).
+func (n *Node) Create() *Node { n.created = true; return n }
+
+// Destroy marks this participant as destroyed at runtime (sequence diagrams).
+func (n *Node) Destroy() *Node { n.destroyed = true; return n }
 
 // Icon sets the node's icon and returns the node, for chaining.
 func (n *Node) Icon(icon string) *Node { n.icon = icon; return n }
@@ -139,6 +155,24 @@ func (e *Edge) NoArrow(v ...bool) *Edge {
 	return e
 }
 
+// Activate activates the target participant (sequence diagrams).
+func (e *Edge) Activate(v ...bool) *Edge {
+	e.activate = len(v) == 0 || v[0]
+	return e
+}
+
+// Deactivate deactivates the target participant (sequence diagrams).
+func (e *Edge) Deactivate(v ...bool) *Edge {
+	e.deactivate = len(v) == 0 || v[0]
+	return e
+}
+
+// Async marks the message as async (sequence diagrams).
+func (e *Edge) Async(v ...bool) *Edge {
+	e.async = len(v) == 0 || v[0]
+	return e
+}
+
 // Head sets the target end marker: arrow, circle, cross, none.
 func (e *Edge) Head(v string) *Edge { e.style.ArrowHead(v); return e }
 
@@ -193,12 +227,33 @@ const (
 	dirRight
 )
 
+type diagramKind uint8
+
+const (
+	kindFlowchart diagramKind = iota
+	kindSequence
+)
+
+type seqItem struct {
+	kind  string // msg/alt/else/opt/loop/par/and/break/critical/option/box/end/activate/deactivate/destroy/note
+	label string
+	pos   string // note position
+	edge  *Edge
+	node  *Node
+	node2 *Node
+}
+
 // Context collects the nodes and edges of one run.
 type Context struct {
-	nodes []*Node
-	edges []*Edge
-	dir   direction
-	cur   *Node
+	kind       diagramKind
+	autonumber bool
+	nodes      []*Node
+	edges      []*Edge
+	seq        []seqItem
+	dir        direction
+	cur        *Node
+	curBox     string
+	blockStack []string
 }
 
 // Direction sets the overall layout direction: down (default), up, left or right.
@@ -220,6 +275,105 @@ func (c *Context) Direction(name string) {
 	c.dir = d
 }
 
+// Sequence switches the diagram to a sequence diagram.
+func (c *Context) Sequence() { c.kind = kindSequence }
+
+// Autonumber enables message numbering in sequence diagrams.
+func (c *Context) Autonumber() { c.autonumber = true }
+
+func (c *Context) pushBlock(kind, label string) {
+	c.seq = append(c.seq, seqItem{kind: kind, label: label})
+	c.blockStack = append(c.blockStack, kind)
+}
+
+// Alt starts an alt block.
+func (c *Context) Alt(label string) { c.pushBlock("alt", label) }
+
+// Else starts an else section in an alt block.
+func (c *Context) Else(label string) { c.seq = append(c.seq, seqItem{kind: "else", label: label}) }
+
+// Opt starts an opt block.
+func (c *Context) Opt(label string) { c.pushBlock("opt", label) }
+
+// Loop starts a loop block.
+func (c *Context) Loop(label string) { c.pushBlock("loop", label) }
+
+// Par starts a par block.
+func (c *Context) Par(label string) { c.pushBlock("par", label) }
+
+// And starts an and section in a par block.
+func (c *Context) And(label string) { c.seq = append(c.seq, seqItem{kind: "and", label: label}) }
+
+// Break starts a break block.
+func (c *Context) Break(label string) { c.pushBlock("break", label) }
+
+// Critical starts a critical block.
+func (c *Context) Critical(label string) { c.pushBlock("critical", label) }
+
+// Option starts an option section in a critical block.
+func (c *Context) Option(label string) { c.seq = append(c.seq, seqItem{kind: "option", label: label}) }
+
+// Box starts a participant box.
+func (c *Context) Box(label string) {
+	c.curBox = label
+	c.blockStack = append(c.blockStack, "box")
+}
+
+// End closes a sequence block.
+func (c *Context) End() {
+	if len(c.blockStack) == 0 {
+		return
+	}
+	if c.blockStack[len(c.blockStack)-1] == "box" {
+		c.curBox = ""
+		c.blockStack = c.blockStack[:len(c.blockStack)-1]
+		return
+	}
+	c.blockStack = c.blockStack[:len(c.blockStack)-1]
+	c.seq = append(c.seq, seqItem{kind: "end"})
+}
+
+// Activate activates a participant (sequence diagrams).
+func (c *Context) Activate(n *Node) { c.seq = append(c.seq, seqItem{kind: "activate", node: n}) }
+
+// Deactivate deactivates a participant (sequence diagrams).
+func (c *Context) Deactivate(n *Node) { c.seq = append(c.seq, seqItem{kind: "deactivate", node: n}) }
+
+// Destroy destroys a participant (sequence diagrams).
+func (c *Context) Destroy(n *Node) {
+	if n != nil {
+		n.destroyed = true
+	}
+	c.seq = append(c.seq, seqItem{kind: "destroy", node: n})
+}
+
+// Create creates a participant at runtime (sequence diagrams).
+func (c *Context) Create(n *Node) {
+	if n != nil {
+		n.created = true
+	}
+	c.seq = append(c.seq, seqItem{kind: "create", node: n})
+}
+
+// Note adds a note. pos is "left", "right", or "over".
+func (c *Context) Note(pos string, args ...any) {
+	pos = strings.ToLower(strings.TrimSpace(pos))
+	it := seqItem{kind: "note", pos: pos}
+	for _, a := range args {
+		switch v := a.(type) {
+		case *Node:
+			if it.node == nil {
+				it.node = v
+			} else {
+				it.node2 = v
+			}
+		case string:
+			it.label = v
+		}
+	}
+	c.seq = append(c.seq, it)
+}
+
 // Global is the context of the code being run.
 var Global = &Context{}
 
@@ -228,7 +382,7 @@ func Reset() { Global = &Context{} }
 
 // NewNode adds a node labeled label and returns it.
 func (c *Context) NewNode(label string) *Node {
-	n := &Node{Label: label}
+	n := &Node{Label: label, box: c.curBox}
 	if c.cur != nil {
 		c.cur.children = append(c.cur.children, n)
 	} else {
@@ -244,6 +398,7 @@ func (c *Context) Link(a, b *Node, label string) *Edge {
 	}
 	e := &Edge{from: a, to: b, Label: label}
 	c.edges = append(c.edges, e)
+	c.seq = append(c.seq, seqItem{kind: "msg", edge: e})
 	return e
 }
 
@@ -262,6 +417,165 @@ func Build(c *Context) (*Diagram, error) {
 }
 
 func mermaid(c *Context) string {
+	if c.kind == kindSequence {
+		return sequenceMermaid(c)
+	}
+	return flowchartMermaid(c)
+}
+
+func sequenceMermaid(c *Context) string {
+	var b strings.Builder
+	b.WriteString("sequenceDiagram\n")
+	if c.autonumber {
+		b.WriteString("    autonumber\n")
+	}
+	id := map[*Node]string{}
+	var all []*Node
+	var walk func([]*Node)
+	walk = func(ns []*Node) {
+		for _, n := range ns {
+			all = append(all, n)
+			id[n] = fmt.Sprintf("n%d", len(all))
+			walk(n.children)
+		}
+	}
+	walk(c.nodes)
+
+	emitParticipant := func(n *Node) {
+		kind := "participant"
+		if strings.EqualFold(strings.TrimSpace(n.shape), "actor") {
+			kind = "actor"
+		}
+		if n.kind != "" {
+			fmt.Fprintf(&b, "    %s %s@{ \"type\": %q } as %s\n", kind, id[n], n.kind, quote(esc(n.Label)))
+		} else {
+			fmt.Fprintf(&b, "    %s %s as %s\n", kind, id[n], quote(esc(n.Label)))
+		}
+	}
+
+	// emit participants, grouping by box; skip created participants (declared at create time)
+	curBox := ""
+	boxOpen := false
+	for _, n := range all {
+		if n.created {
+			continue
+		}
+		if n.box != curBox {
+			if boxOpen {
+				b.WriteString("    end\n")
+				boxOpen = false
+			}
+			curBox = n.box
+			if curBox != "" {
+				fmt.Fprintf(&b, "    box %s\n", esc(curBox))
+				boxOpen = true
+			}
+		}
+		emitParticipant(n)
+	}
+	if boxOpen {
+		b.WriteString("    end\n")
+	}
+
+	for _, it := range c.seq {
+		switch it.kind {
+		case "msg":
+			e := it.edge
+			from, to := id[e.from], id[e.to]
+			if from == "" || to == "" {
+				continue
+			}
+			label := esc(e.Label)
+			if label == "" {
+				label = " "
+			}
+			target := to
+			if e.activate {
+				target = "+" + to
+			} else if e.deactivate {
+				target = "-" + to
+			}
+			fmt.Fprintf(&b, "    %s%s%s: %s\n", from, seqArrow(e), target, label)
+		case "alt", "opt", "loop", "par", "break", "critical":
+			fmt.Fprintf(&b, "    %s %s\n", it.kind, esc(it.label))
+		case "else":
+			fmt.Fprintf(&b, "    else %s\n", esc(it.label))
+		case "and":
+			fmt.Fprintf(&b, "    and %s\n", esc(it.label))
+		case "option":
+			fmt.Fprintf(&b, "    option %s\n", esc(it.label))
+		case "end":
+			b.WriteString("    end\n")
+		case "activate", "deactivate":
+			if nid := id[it.node]; nid != "" {
+				fmt.Fprintf(&b, "    %s %s\n", it.kind, nid)
+			}
+		case "destroy":
+			if nid := id[it.node]; nid != "" {
+				fmt.Fprintf(&b, "    destroy %s\n", nid)
+			}
+		case "create":
+			if n := it.node; n != nil {
+				kind := "participant"
+				if strings.EqualFold(strings.TrimSpace(n.shape), "actor") {
+					kind = "actor"
+				}
+				if n.kind != "" {
+					fmt.Fprintf(&b, "    create %s %s@{ \"type\": %q } as %s\n", kind, id[n], n.kind, quote(esc(n.Label)))
+				} else {
+					fmt.Fprintf(&b, "    create %s %s as %s\n", kind, id[n], quote(esc(n.Label)))
+				}
+			}
+		case "note":
+			who := ""
+			if it.node != nil {
+				who = id[it.node]
+				if it.node2 != nil {
+					who += "," + id[it.node2]
+				}
+			}
+			if who == "" {
+				fmt.Fprintf(&b, "    Note %s: %s\n", it.pos, esc(it.label))
+			} else if it.pos == "over" {
+				fmt.Fprintf(&b, "    Note over %s: %s\n", who, esc(it.label))
+			} else {
+				fmt.Fprintf(&b, "    Note %s of %s: %s\n", it.pos, who, esc(it.label))
+			}
+		}
+	}
+	return b.String()
+}
+
+func seqArrow(e *Edge) string {
+	dotted := e.style.arrowKind == "dotted"
+	cross := e.style.arrowHead == "cross" || e.style.arrowTail == "cross"
+	open := e.style.arrowHead == "none" && e.style.arrowTail == "none"
+	bi := e.style.arrowTail == "arrow"
+	switch {
+	case bi && dotted:
+		return "<<-->>"
+	case bi:
+		return "<<->>"
+	case cross && dotted:
+		return "--x"
+	case cross:
+		return "-x"
+	case e.async && dotted:
+		return "--)"
+	case e.async:
+		return "-)"
+	case dotted && open:
+		return "-->"
+	case dotted:
+		return "-->>"
+	case open:
+		return "->"
+	default:
+		return "->>"
+	}
+}
+
+func flowchartMermaid(c *Context) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "flowchart %s\n", dirName(c.dir))
 	id := map[*Node]string{}

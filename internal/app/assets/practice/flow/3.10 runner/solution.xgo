@@ -1,0 +1,19 @@
+sequence
+
+sched := node("Scheduler")
+pool := node("Runner pool")
+
+link sched, pool, "Request a runner for build 2817"
+runner := node("Ephemeral runner")
+create runner
+link pool, runner, "Start a fresh VM"
+link(runner, sched, "Ready").dotted()
+link sched, runner, "Run the build"
+critical "Upload artifacts"
+	link(runner, sched, "Upload the test report").dotted()
+option "Upload fails"
+	link(runner, sched, "Retry once, then fail the build").dotted()
+end
+destroy runner
+link(pool, runner, "Tear down the VM").head("cross")
+note "over", sched, pool, "Each build gets a clean machine"

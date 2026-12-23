@@ -11,10 +11,10 @@ Flow 用 XGo 代码描述流程图：节点、形状、样式和连线。左侧�
 ```go
 a := node("开始").shape("diamond")
 b := node("处理").fill("red")
-link a, b, "确认"
+link link
 ```
 
-`node("...")` 新建一个节点并返回它，`link a, b, "标签"` 新建一条从 `a` 指向 `b` 的连线（标签可省略）。返回值可用来继续设置。
+`node("...")` 新建一个节点并返回它，`link link` 新建一条从 `a` 指向 `b` 的连线（标签可省略）。返回值可用来继续设置。
 
 ## 链式调用
 
@@ -25,7 +25,7 @@ node("开始").shape("circle")
 node("判断").shape("diamond").fill("#fef3c7").stroke("#f59e0b")
 a := node("A")
 b := node("B")
-link a, b, "下一步"
+link link
 ```
 
 `style()` 创建可复用样式对象，`shape(...)` / `style(...)` / `body(...)` 可链式调用。
@@ -88,14 +88,14 @@ node("成功").fill("#dcfce7").stroke("green").color("#14532d").strokeWidth(2)
 
 ## 连线与标签
 
-`link a, b, "标签"` 画一条从 `a` 到 `b` 的带箭头曲线。标签可以省略：
+`link link` 画一条从 `a` 到 `b` 的带箭头曲线。标签可以省略：
 
 ```go
 a := node("A")
 b := node("B")
 c := node("C")
-link a, b
-link b, c, "下一步"
+link link
+link link
 ```
 
 连线方向由参数顺序决定，箭头指向第二个节点。节点可以连多条线，也可以从多个节点汇聚到同一个节点。
@@ -109,18 +109,18 @@ var x, y, z *Node
 node("A").body(func() {
     x = node("x")
     y = node("y")
-    link x, y, "inner"
+    link link
 })
 
 b := node("B").body(func() {
     z = node("z")
 })
 
-link x, b, "xb"
-link y, z, "yz"
+link link
+link link
 ```
 
-容器内外的节点都可以正常连线。容器/节点默认背景透明；需要时可用 `style` 设置 `fill`。在容器 `body` 内调用 `direction(...)` 可单独设置该容器方向。
+容器内外的节点都可以正常连线。容器/节点默认背景透明；需要时可用 `style` 设置 `fill`。在容器 `body` 内调用 `direction direction` 可单独设置该容器方向。
 
 ## 布局
 
@@ -131,13 +131,13 @@ Flow 根据连线自动做分层布局：
 - 没有连线的节点放在最上层
 - 环形和回边会排在已处理节点的后面，复杂时可能交叉
 
-`direction name` 指定整体方向：`down`（默认）、`up`、`left`、`right`。设为 `right` 时层级变成列，第一个节点在最左边：
+`direction direction` 指定整体方向：`down`（默认）、`up`、`left`、`right`。设为 `right` 时层级变成列，第一个节点在最左边：
 
 ```go
-direction "right"
+direction direction
 a := node("请求")
 b := node("处理")
-link a, b
+link link
 ```
 
 目前不提供手动坐标或布局引擎选择。想表达先后关系，就连一条边。
@@ -151,38 +151,63 @@ link a, b
 
 预览和导出使用同一套布局数据。文字宽度在布局时是估算的，个别字体下预览和 SVG 的换行宽度可能略有差异。
 
-## 和 D2 的关系
+## 时序图
 
-Flow 的目标是覆盖 D2 里最常用的流程图能力，而不是完整兼容 D2。你可以参考 [D2 Tour](https://d2lang.com/tour) 了解这些概念的背景，但下面这些 D2 特性 Flow 暂不支持：
+调用 `sequence()` 切换为时序图。`node` 表示参与者（`.shape("actor")` 可显示为小人），`link` 表示消息。
 
-- 分组和嵌套图（容器已支持基础用法）
-- 图标、图片、Markdown / LaTeX / HTML 标签
-- 布局引擎（dagre、ELK、TALA）等布局控制
-- 主题、暗色模式、Sketch 手绘模式
-- 自定义边样式、箭头形状、标签位置
-- 变量、导入、模板、链接和提示
-- PNG / PDF / PPT 等其它导出格式
-- 预览中的平移、缩放和拖拽编辑
+```go
+sequence
+autonumber
 
-如果只需要节点、形状、样式、连线、标签和容器，Flow 就够用了。
+a := node("Alice").shape("actor")
+b := node("Bob")
+
+link a, b, "Hello"
+link(a, b, "Work").activate()
+link(b, a, "Done").dotted().deactivate()
+```
+
+`autonumber()` 显示消息序号；消息上的 `activate()` / `deactivate()` 用于激活/取消激活目标参与者；`deactivate pay` 可单独取消激活。块结构用 `alt/else_/end`、`opt/end`、`loop/end`、`par/and/end`、`critical/option/end`、`break_/end`。
+
+```go
+sequence
+shop := node("Checkout service")
+pay := node("Payment provider")
+
+link(shop, pay, "Authorize").activate()
+alt "Approved"
+	link(pay, shop, "OK").dotted()
+else_ "Declined"
+	link(pay, shop, "No").dotted()
+end
+deactivate pay
+opt "Customer opted in"
+	link shop, pay, "Save token"
+end
+```
+
+其他：`box "name" ... end` 分组参与者；`note "right"/"left"/"over", node, "text"`（`over` 可传两个节点）；`node(...).type("boundary")` 设置参与者类型；`create node` / `destroy node`；消息 `.async()`。
 
 ## 命令
 
 | 命令 | 说明 | 参数 |
 | ---- | ---- | ---- |
 | `node(label)` | 新建节点，返回该节点 | `label`：节点文字，字符串，可用 `\n` 换行 |
-| `link a, b, label...` | 新建从 `a` 到 `b` 的连线，返回该连线 | `label`：可选连线文字，不传则无标签 |
-| `direction name` | 设置整体布局方向；在容器 `body` 内调用可设置该容器方向 | `name`：`down`（默认）、`up`、`left`、`right` |
+| `link link` | 新建从 `a` 到 `b` 的连线，返回该连线 | `label`：可选连线文字，不传则无标签 |
+| `direction direction` | 设置整体布局方向；在容器 `body` 内调用可设置该容器方向 | `name`：`down`（默认）、`up`、`left`、`right` |
+| `sequence()` | 切换为时序图 | 无 |
+| `autonumber()` | 时序图显示消息序号 | 无 |
 
 返回值可以直接链式调用：
 
 | 方法 | 说明 |
 | ---- | ---- |
 | `shape(name)` | 设置形状，返回节点 |
+| `icon(name)` | 设置图标，返回节点 |
 | `style(s)` | 应用样式，返回节点/连线 |
 | `body(func(){...})` | 把节点变成容器，在函数里创建子节点；返回节点 |
 
-连线还支持：`thick()`、`dotted()`、`bi()`（双向）、`head("circle"|"cross"|"arrow"|"none")`、`tail(...)`。
+连线还支持：`thick()`、`dotted()`、`bi()`（双向）、`noArrow()`（无箭头）、`head("circle"|"cross"|"arrow"|"none")`、`tail(...)`；时序图里还支持 `activate()` / `deactivate()`。
 
 ## 节点字段
 

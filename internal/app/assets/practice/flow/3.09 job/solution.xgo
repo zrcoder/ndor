@@ -1,0 +1,16 @@
+sequence
+
+editor := node("Editor").shape("actor")
+api := node("Upload API").type("boundary")
+jobs := node("Job queue").type("queue")
+worker := node("Thumbnailer").type("control")
+store := node("S3 bucket").type("database")
+
+link editor, api, "POST /photos"
+link api, store, "Put the original"
+link(api, jobs, "Enqueue a resize job").async()
+link(api, editor, "202 Accepted").dotted()
+link(jobs, worker, "Deliver the job").async()
+link worker, store, "Read the original"
+link worker, store, "Write three thumbnails"
+link(worker, jobs, "Acknowledge").dotted().head("cross")

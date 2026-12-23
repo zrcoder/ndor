@@ -1,0 +1,20 @@
+sequence
+
+cd := node("Deploy pipeline")
+lb := node("Load balancer")
+web := node("Web servers")
+mon := node("Monitoring")
+
+loop "For each batch of 10 servers"
+	link cd, lb, "Drain the batch"
+	link cd, web, "Install release 4.12"
+	par "Health checks"
+		link cd, web, "GET /healthz"
+	and "Error budget"
+		link cd, mon, "Query the error rate"
+	end
+	link cd, lb, "Put the batch back in rotation"
+end
+break_ "Error rate above 1%"
+	link cd, web, "Roll back to 4.11"
+end
