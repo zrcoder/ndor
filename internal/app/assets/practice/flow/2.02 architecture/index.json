@@ -4,7 +4,7 @@
     "zh-Hans": "架构图"
   },
   "hint": {
-    "en": "Build a small web architecture: user -> load balancer -> app -> database/cache. Use shapes and styles to show roles.",
-    "zh-Hans": "搭一个小型 Web 架构：用户 -> 负载均衡 -> 应用 -> 数据库/缓存。用形状和样式表示角色。"
+    "en": "Build a small web architecture: user -> load balancer -> app -> database/cache. Use shapes, styles and icons to show roles.",
+    "zh-Hans": "搭一个小型 Web 架构：用户 -> 负载均衡 -> 应用 -> 数据库/缓存。用形状、样式和 icon 表示角色。"
   }
 }

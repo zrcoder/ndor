@@ -65,6 +65,7 @@ func (s *Style) Copy() *Style {
 type Node struct {
 	Label    string
 	shape    string
+	icon     string
 	style    Style
 	children []*Node
 	dir      *direction
@@ -79,6 +80,9 @@ type Edge struct {
 
 // Shape sets the node's shape and returns the node, for chaining.
 func (n *Node) Shape(shape string) *Node { n.shape = shape; return n }
+
+// Icon sets the node's icon and returns the node, for chaining.
+func (n *Node) Icon(icon string) *Node { n.icon = icon; return n }
 
 // Style applies a reusable style to the node and returns the node.
 func (n *Node) Style(s *Style) *Node {
@@ -125,6 +129,15 @@ func (e *Edge) Dotted(v ...bool) *Edge { e.style.ArrowDotted(v...); return e }
 
 // Bi makes the edge bidirectional.
 func (e *Edge) Bi(v ...bool) *Edge { e.style.ArrowBi(v...); return e }
+
+// NoArrow removes markers from both ends.
+func (e *Edge) NoArrow(v ...bool) *Edge {
+	if len(v) == 0 || v[0] {
+		e.style.arrowHead = "none"
+		e.style.arrowTail = "none"
+	}
+	return e
+}
 
 // Head sets the target end marker: arrow, circle, cross, none.
 func (e *Edge) Head(v string) *Edge { e.style.ArrowHead(v); return e }
@@ -277,6 +290,19 @@ func mermaid(c *Context) string {
 			fmt.Fprintf(&b, "%send\n", indent)
 			return
 		}
+		if n.icon != "" {
+			form := ""
+			switch strings.ToLower(strings.TrimSpace(n.shape)) {
+			case "circle":
+				form = ", form: \"circle\""
+			case "square", "rect", "rectangle":
+				form = ", form: \"square\""
+			case "rounded", "stadium", "oval":
+				form = ", form: \"rounded\""
+			}
+			fmt.Fprintf(&b, "%s%s@{ label: %q, icon: %q%s }\n", indent, nid, n.Label, n.icon, form)
+			return
+		}
 		fmt.Fprintf(&b, "%s%s%s\n", indent, nid, nodeShape(n))
 	}
 	for _, n := range c.nodes {
@@ -398,13 +424,31 @@ func edgeArrow(e *Edge) string {
 			r := right
 			if r == ">" {
 				r = "->"
+			} else if r == "" {
+				r = "-"
 			}
 			return left + "-." + r
 		}
 		return left + "-. " + esc(e.Label) + " .-" + right
 	}
 	if e.Label == "" {
+		if right == "" {
+			switch e.style.arrowKind {
+			case "thick":
+				return left + "==="
+			default:
+				return left + "---"
+			}
+		}
 		return left + line + right
+	}
+	if right == "" {
+		switch e.style.arrowKind {
+		case "thick":
+			return left + "===|" + esc(e.Label) + "|"
+		default:
+			return left + "---|" + esc(e.Label) + "|"
+		}
 	}
 	return left + line + right + "|" + esc(e.Label) + "|"
 }

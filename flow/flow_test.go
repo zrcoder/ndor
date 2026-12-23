@@ -101,3 +101,14 @@ link(y, z, "yz")`)
 		t.Fatal("no scene")
 	}
 }
+
+func TestNoArrow(t *testing.T) {
+	d, err := Compile(`l := link(node("a"), node("b"))
+l.noArrow()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d == nil || d.Scene == nil {
+		t.Fatal("no scene")
+	}
+}

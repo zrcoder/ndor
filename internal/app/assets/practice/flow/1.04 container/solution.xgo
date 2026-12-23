@@ -2,12 +2,12 @@ var x, y, z *Node
 node("A").body(func() {
     x = node("x")
     y = node("y")
-    link(x, y, "inner")
+    link x, y, "inner"
 })
 
 b := node("B").body(func() {
     z = node("z")
 })
 
-link(x, b, "xb")
-link(y, z, "yz")
+link x, b, "xb"
+link y, z, "yz"

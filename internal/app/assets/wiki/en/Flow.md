@@ -11,10 +11,10 @@ Flow computes node positions and edge routes for you: describe which nodes exist
 ```go
 a := node("Start").shape("diamond")
 b := node("Process").fill("red")
-link(a, b, "OK")
+link a, b, "OK"
 ```
 
-`node("...")` creates a node and returns it; `link(a, b, "label")` creates an edge from `a` to `b` (label is optional). Use the returned value for further setup.
+`node("...")` creates a node and returns it; `link a, b, "label"` creates an edge from `a` to `b` (label is optional). Use the returned value for further setup.
 
 ## Chaining
 
@@ -25,7 +25,7 @@ node("Start").shape("circle")
 node("Check").shape("diamond").fill("#fef3c7").stroke("#f59e0b")
 a := node("A")
 b := node("B")
-link(a, b, "Next")
+link a, b, "Next"
 ```
 
 `style()` creates a reusable style object. `shape(...)`, `style(...)`, and `body(...)` can be chained.
@@ -66,6 +66,16 @@ node("Database").shape("hexagon")
 node("Done").shape("circle")
 ```
 
+Use `icon(name)` to add an icon. When an icon is set, `label` can be empty (icon only).
+
+Supported icons: `database`, `server`, `disk`, `internet`, `cloud`, `user`, `users`, `api`, `browser`, `mobile`, `mail`, `lock`, `settings`, `folder`, `file`, `queue`, `function`, `search`, `shield`, `key`, `bug`, `terminal`, `package`.
+
+```go
+node("User").icon("user")
+node("").icon("server")
+node("DB").icon("database")
+```
+
 ## Styles
 
 Set styles directly on a node/edge:
@@ -78,14 +88,14 @@ For reuse, create a style with `style()` and apply with `.style(s)`; `copy()` cl
 
 ## Connections and labels
 
-`link(a, b, "label")` draws an arrowed curve from `a` to `b`. The label may be omitted:
+`link a, b, "label"` draws an arrowed curve from `a` to `b`. The label may be omitted:
 
 ```go
 a := node("A")
 b := node("B")
 c := node("C")
-link(a, b)
-link(b, c, "Next")
+link a, b
+link b, c, "Next"
 ```
 
 The argument order sets the direction: the arrow points at the second node. A node may have many edges, and many nodes may feed into one.
@@ -99,15 +109,15 @@ var x, y, z *Node
 node("A").body(func() {
     x = node("x")
     y = node("y")
-    link(x, y, "inner")
+    link x, y, "inner"
 })
 
 b := node("B").body(func() {
     z = node("z")
 })
 
-link(x, b, "xb")
-link(y, z, "yz")
+link x, b, "xb"
+link y, z, "yz"
 ```
 
 Nodes can link across containers. Containers/nodes have a transparent background by default; set `fill` in `style` when needed. Calling `direction(...)` inside a container `body` sets that container's direction.
@@ -121,13 +131,13 @@ Flow lays the diagram out automatically:
 - Nodes with no edges sit in the top layer
 - Cycles and back edges are placed after the nodes already processed, so they may cross
 
-`direction(name)` sets the overall flow: `down` (default), `up`, `left` or `right`. With `right`, layers become columns and the first node sits on the left:
+`direction name` sets the overall flow: `down` (default), `up`, `left` or `right`. With `right`, layers become columns and the first node sits on the left:
 
 ```go
-direction("right")
+direction "right"
 a := node("Request")
 b := node("Handler")
-link(a, b)
+link a, b
 ```
 
 There are no manual coordinates or layout engine choices. To express order, draw an edge.
@@ -161,8 +171,8 @@ If you need nodes, shapes, styles, connections and labels, Flow covers it.
 | Command | Description | Arguments |
 | ------- | ----------- | --------- |
 | `node(label)` | Create a node and return it | `label`: node text, a string; `\n` starts a new line |
-| `link(a, b, label...)` | Create an edge from `a` to `b` and return it | `label`: optional edge text; omit for no label |
-| `direction(name)` | Set overall direction; inside a container `body` it sets that container's direction | `name`: `down` (default), `up`, `left` or `right` |
+| `link a, b, label...` | Create an edge from `a` to `b` and return it | `label`: optional edge text; omit for no label |
+| `direction name` | Set overall direction; inside a container `body` it sets that container's direction | `name`: `down` (default), `up`, `left` or `right` |
 
 Returned values support chaining:
 

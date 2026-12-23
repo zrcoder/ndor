@@ -1,4 +1,4 @@
 {
   "name": {"en": "Tide pools", "zh-Hans": "潮汐池"},
-  "hint": {"en": "Use container `.body(...)` and `direction(...)` inside each container. Use transparent edge for invisible links.", "zh-Hans": "用 `.body(...)` 做容器，容器内可用 `direction(...)`。隐形连线可用透明边。"}
+  "hint": {"en": "Use container `.body(...)` and `direction \"right\"` inside each container. Use transparent edge for invisible links.", "zh-Hans": "用 `.body(...)` 做容器，容器内可用 `direction \"right\"`。隐形连线可用透明边。"}
 }

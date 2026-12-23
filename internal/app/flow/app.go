@@ -18,9 +18,9 @@ b := node("Tests pass?").shape("diamond")
 c := node("Deploy")
 d := node("Fix")
 
-link(a, b)
-link(b, c, "Yes")
-link(b, d, "No")
+link a, b
+link b, c, "Yes"
+link b, d, "No"
 `
 
 // App is the flow workspace: code on the right, the diagram on the left.

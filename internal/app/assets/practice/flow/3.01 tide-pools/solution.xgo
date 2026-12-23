@@ -1,7 +1,7 @@
-direction("down")
+direction "down"
 
 pools := node("Tide pools").body(func() {
-    direction("right")
+    direction "right"
     temp := node("Temperature")
     salt := node("Salinity")
     light := node("Light")
@@ -10,20 +10,20 @@ pools := node("Tide pools").body(func() {
 })
 
 shore := node("Shore station").body(func() {
-    direction("right")
+    direction "right"
     gateway := node("LoRa gateway")
     buffer := node("Local buffer").shape("cylinder")
-    link(gateway, buffer)
+    link gateway, buffer
 })
 
 cloud := node("Cloud").body(func() {
-    direction("right")
+    direction "right"
     ingest := node("Ingest")
     series := node("Time series").shape("cylinder")
     dash := node("Dashboard")
-    link(ingest, series)
-    link(series, dash)
+    link ingest, series
+    link series, dash
 })
 
-link(pools, shore, "every 5 minutes")
-link(shore, cloud, "hourly upload")
+link pools, shore, "every 5 minutes"
+link shore, cloud, "hourly upload"

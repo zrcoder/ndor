@@ -3,6 +3,6 @@ check := node("主管审批").shape("diamond")
 pass := node("通过").shape("step")
 reject := node("驳回").shape("callout")
 
-link(start, check, "提交")
-link(check, pass, "同意")
-link(check, reject, "拒绝")
+link start, check, "提交"
+link check, pass, "同意"
+link check, reject, "拒绝"

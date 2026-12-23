@@ -1,4 +1,4 @@
-direction("down")
+direction "down"
 
 req := node("Page request")
 cache := node("In Redis?").shape("diamond")
@@ -11,9 +11,9 @@ stale := node("Skip lagging replicas")
 
 link(req, cache).thick()
 link(cache, reply, "Hit").thick()
-link(cache, db, "Miss")
-link(db, render)
-link(render, reply)
+link cache, db, "Miss"
+link db, render
+link render, reply
 link(render, cache, "write back").dotted()
 link(cache, peer, "replicate").dotted().bi()
 link(reply, metrics).head("circle")
