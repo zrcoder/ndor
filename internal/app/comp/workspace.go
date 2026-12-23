@@ -10,12 +10,13 @@ import (
 
 // WorkspaceConfig configures the shared workspace shell.
 type WorkspaceConfig struct {
-	Code       string
-	DocModule  string
-	Canvas     func()
-	OnRun      func()
-	OnPractice func(level int) // fired on tutorial toggle: 0 to enter, -1 to leave
-	OnHelp     func()          // replaces opening the docs, e.g. with a level hint
+	Code        string
+	DocModule   string
+	Canvas      func()
+	OnRun       func()
+	OnPractice  func(level int) // fired on tutorial toggle: 0 to enter, -1 to leave
+	OnHelp      func()          // replaces opening the docs, e.g. with a level hint
+	Completions []editor.Completion
 }
 
 // Workspace lays out the canvas, code editor, help dialog and floating buttons.
@@ -48,6 +49,12 @@ func NewWorkspace(cfg WorkspaceConfig) *Workspace {
 		Label:        "Code",
 	}
 	w.Editor.Buffer.SetLanguage(editor.LanguageNamed("go"))
+	if len(cfg.Completions) > 0 {
+		items := cfg.Completions
+		w.Editor.OnCompletion = func(r editor.CompletionRequest) {
+			w.Editor.ShowCompletions(r.Offset-len(r.Prefix), items)
+		}
+	}
 
 	w.help = NewHelp(HelpConfig{
 		Module: cfg.DocModule,

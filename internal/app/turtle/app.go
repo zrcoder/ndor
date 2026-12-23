@@ -15,12 +15,12 @@ import (
 )
 
 const freeCode = `func branch(size, ratio, angle float64, iterations int) {
-	color "black"
+	color black
 	// Branch length also sets line width; thinner branches draw thinner strokes.
 	width size
-	pen "down"
+	pen down
 	step size
-	pen "up"
+	pen up
 
 	if iterations > 0 {
 		left angle
@@ -72,11 +72,12 @@ func New() *App {
 		prog:     turtlelib.New(),
 	}
 	a.ws = comp.NewWorkspace(comp.WorkspaceConfig{
-		Code:       freeCode,
-		DocModule:  "turtle",
-		Canvas:     a.canvas,
-		OnRun:      a.runCode,
-		OnPractice: a.selectLevel,
+		Code:        freeCode,
+		DocModule:   "turtle",
+		Completions: comp.TurtleCompletions(),
+		Canvas:      a.canvas,
+		OnRun:       a.runCode,
+		OnPractice:  a.selectLevel,
 		OnHelp: func() {
 			if a.cfg != nil {
 				a.hint.Open()

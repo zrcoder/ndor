@@ -1,5 +1,5 @@
 node("成功").
-	shape("circle").
+	shape(circle).
 	fill("#dcfce7").
-	stroke("green").
+	stroke(green).
 	color("#14532d")

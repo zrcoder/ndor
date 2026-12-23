@@ -1,4 +1,4 @@
-color "steelblue"
+color steelblue
 lineWidth 2
 for i <- :5 {
     // Rotate float64(i)*60 degrees, then draw a rectangle

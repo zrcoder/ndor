@@ -9,8 +9,8 @@ Flow computes node positions and edge routes for you: describe which nodes exist
 ## Hello Flow
 
 ```go
-a := node("Start").shape("diamond")
-b := node("Process").fill("red")
+a := node("Start").shape(diamond)
+b := node("Process").fill(red)
 link link
 ```
 
@@ -21,8 +21,8 @@ link link
 The returned values can also set their properties in a chain, equivalent to assigning line by line:
 
 ```go
-node("Start").shape("circle")
-node("Check").shape("diamond").fill("#fef3c7").stroke("#f59e0b")
+node("Start").shape(circle)
+node("Check").shape(diamond).fill("#fef3c7").stroke("#f59e0b")
 a := node("A")
 b := node("B")
 link link
@@ -35,7 +35,7 @@ link link
 The argument of `node` is the node's text. Use `\n` to break it into lines:
 
 ```go
-start := node("Prepare\ndata").shape("oval")
+start := node("Prepare\ndata").shape(oval)
 ```
 
 `shape` accepts the values below (case-insensitive). The default is a rectangle:
@@ -61,9 +61,9 @@ start := node("Prepare\ndata").shape("oval")
 | `cloud` | Cloud |
 
 ```go
-node("Passed?").shape("diamond")
-node("Database").shape("hexagon")
-node("Done").shape("circle")
+node("Passed?").shape(diamond)
+node("Database").shape(hexagon)
+node("Done").shape(circle)
 ```
 
 Use `icon(name)` to add an icon. When an icon is set, `label` can be empty (icon only).
@@ -71,9 +71,9 @@ Use `icon(name)` to add an icon. When an icon is set, `label` can be empty (icon
 Supported icons: `database`, `server`, `disk`, `internet`, `cloud`, `user`, `users`, `api`, `browser`, `mobile`, `mail`, `lock`, `settings`, `folder`, `file`, `queue`, `function`, `search`, `shield`, `key`, `bug`, `terminal`, `package`.
 
 ```go
-node("User").icon("user")
-node("").icon("server")
-node("DB").icon("database")
+node("User").icon(user)
+node("").icon(server)
+node("DB").icon(database)
 ```
 
 ## Styles
@@ -81,7 +81,7 @@ node("DB").icon("database")
 Set styles directly on a node/edge:
 
 ```go
-node("Success").fill("#dcfce7").stroke("green").color("#14532d").strokeWidth(2)
+node("Success").fill("#dcfce7").stroke(green).color("#14532d").strokeWidth(2)
 ```
 
 For reuse, create a style with `style()` and apply with `.style(s)`; `copy()` clones it. Node and edge styles are independent.
@@ -153,13 +153,13 @@ Preview and export share the same layout data. Text width is estimated while lay
 
 ## Sequence diagram
 
-Call `sequence()` to switch to a sequence diagram. `node` creates a participant (`.shape("actor")` renders a person icon), and `link` creates a message.
+Call `sequence()` to switch to a sequence diagram. `node` creates a participant (`.shape(actor)` renders a person icon), and `link` creates a message.
 
 ```go
 sequence
 autonumber
 
-a := node("Alice").shape("actor")
+a := node("Alice").shape(actor)
 b := node("Bob")
 
 link a, b, "Hello"

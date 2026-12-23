@@ -1,4 +1,4 @@
-color "white"
+color white
 clear
 
 colors := [

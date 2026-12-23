@@ -12,14 +12,14 @@ pools := node("Tide pools").body(func() {
 shore := node("Shore station").body(func() {
     direction "right"
     gateway := node("LoRa gateway")
-    buffer := node("Local buffer").shape("cylinder")
+    buffer := node("Local buffer").shape(cylinder)
     link gateway, buffer
 })
 
 cloud := node("Cloud").body(func() {
     direction "right"
     ingest := node("Ingest")
-    series := node("Time series").shape("cylinder")
+    series := node("Time series").shape(cylinder)
     dash := node("Dashboard")
     link ingest, series
     link series, dash

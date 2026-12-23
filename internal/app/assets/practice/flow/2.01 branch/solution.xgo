@@ -1,6 +1,6 @@
-start := node("提交申请").shape("oval")
-check := node("主管审批").shape("diamond")
-pass := node("通过").shape("step")
+start := node("提交申请").shape(oval)
+check := node("主管审批").shape(diamond)
+pass := node("通过").shape(step)
 reject := node("驳回").shape("callout")
 
 link start, check, "提交"

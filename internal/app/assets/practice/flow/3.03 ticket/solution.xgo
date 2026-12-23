@@ -1,9 +1,9 @@
 direction "down"
 ticket := node("New ticket").shape("document")
-blocked := node("Is the customer blocked?").shape("diamond")
+blocked := node("Is the customer blocked?").shape(diamond)
 urgent := node("Priority 1\nPage support on call").strokeWidth(3)
 queue := node("Add to the queue\nAnswered within one business day")
-engineer := node("Escalate to engineering").shape("hexagon")
+engineer := node("Escalate to engineering").shape(hexagon)
 reply := node("Reply with a fix or a workaround").shape("stadium")
 
 link ticket, blocked

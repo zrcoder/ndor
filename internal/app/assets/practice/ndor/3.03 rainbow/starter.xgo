@@ -1,4 +1,4 @@
-color "white"
+color white
 clear
 r := 400.0
 colors := ["red", "orange", "yellow", "green", "blue", "violet", "indigo", "white"]

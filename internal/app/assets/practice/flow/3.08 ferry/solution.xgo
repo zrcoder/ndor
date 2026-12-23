@@ -1,6 +1,6 @@
 sequence
 
-rider := node("Rider").shape("actor")
+rider := node("Rider").shape(actor)
 box "Ferry company"
 site := node("Booking site")
 sched := node("Schedule service")

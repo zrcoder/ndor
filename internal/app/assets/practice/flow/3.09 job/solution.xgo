@@ -1,6 +1,6 @@
 sequence
 
-editor := node("Editor").shape("actor")
+editor := node("Editor").shape(actor)
 api := node("Upload API").type("boundary")
 jobs := node("Job queue").type("queue")
 worker := node("Thumbnailer").type("control")

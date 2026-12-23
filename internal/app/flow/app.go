@@ -14,7 +14,7 @@ import (
 )
 
 const freeCode = `a := node("Push")
-b := node("Tests pass?").shape("diamond")
+b := node("Tests pass?").shape(diamond)
 c := node("Deploy")
 d := node("Fix")
 
@@ -55,11 +55,12 @@ func New() *App {
 	}
 	a := &App{levels: levels, levelSel: -1}
 	a.ws = comp.NewWorkspace(comp.WorkspaceConfig{
-		Code:       freeCode,
-		DocModule:  "flow",
-		Canvas:     a.canvas,
-		OnRun:      a.runCode,
-		OnPractice: a.selectLevel,
+		Code:        freeCode,
+		DocModule:   "flow",
+		Canvas:      a.canvas,
+		OnRun:       a.runCode,
+		OnPractice:  a.selectLevel,
+		Completions: comp.FlowCompletions(),
 		OnHelp: func() {
 			if a.level != nil {
 				a.hint.Open()
@@ -126,6 +127,7 @@ func (a *App) buildLevelMenu(menu *ui.Menu) {
 }
 
 // selectLevel loads a level's starter code; -1 switches to free drawing.
+
 func (a *App) selectLevel(i int) {
 	if i < -1 || i >= len(a.levels.Items) {
 		return

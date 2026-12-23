@@ -18,7 +18,7 @@ const freeCode = `// spiral
 const s = 1024
 const n = 512
 
-color "black"
+color black
 
 for i in n {
 	t := float64(i) / n
@@ -62,11 +62,12 @@ func New() *App {
 		levelSel: -1,
 	}
 	a.ws = comp.NewWorkspace(comp.WorkspaceConfig{
-		Code:       freeCode,
-		DocModule:  "ndor",
-		Canvas:     a.canvas,
-		OnRun:      a.runCode,
-		OnPractice: a.selectLevel,
+		Code:        freeCode,
+		DocModule:   "ndor",
+		Completions: comp.NdorCompletions(),
+		Canvas:      a.canvas,
+		OnRun:       a.runCode,
+		OnPractice:  a.selectLevel,
 		OnHelp: func() {
 			if a.level != nil {
 				a.hint.Open()

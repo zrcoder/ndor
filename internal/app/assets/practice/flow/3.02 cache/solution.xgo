@@ -1,11 +1,11 @@
 direction "down"
 
 req := node("Page request")
-cache := node("In Redis?").shape("diamond")
+cache := node("In Redis?").shape(diamond)
 reply := node("Return the page")
-db := node("PostgreSQL").shape("cylinder")
+db := node("PostgreSQL").shape(cylinder)
 render := node("Render the page")
-peer := node("Redis replica").shape("cylinder")
+peer := node("Redis replica").shape(cylinder)
 metrics := node("Latency histogram")
 stale := node("Skip lagging replicas")
 

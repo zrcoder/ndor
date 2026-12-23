@@ -1,4 +1,4 @@
-color "steelblue"
+color steelblue
 lineWidth 8
 from -250, 0
 to 250, 0

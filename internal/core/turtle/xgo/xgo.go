@@ -3,6 +3,7 @@ package xgo
 
 import (
 	_ "github.com/zrcoder/ndor/internal/core/exported/turtle"
+	"github.com/zrcoder/ndor/internal/core/prelude"
 	"github.com/zrcoder/ndor/internal/core/xgoerr"
 
 	_ "github.com/goplus/ixgo/pkg/math"
@@ -10,7 +11,7 @@ import (
 	_ "github.com/goplus/ixgo/xgobuild"
 )
 
-const preCodes = `
+var preCodes = `
 import (
 	math "math"
 	rand "math/rand"
@@ -21,6 +22,8 @@ import (
 var (
 	_ = math.Pi
 	_ rand.Source
+` + prelude.ColorConsts("\t") + `	up = "up"
+	down = "down"
 )
 `
 

@@ -1,4 +1,4 @@
-color "orange"
+color orange
 // Draw a small circle with radius 200
 circle 0, 0, 
 // and we should fill here

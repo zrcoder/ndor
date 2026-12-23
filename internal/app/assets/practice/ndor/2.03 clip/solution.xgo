@@ -3,5 +3,5 @@ clip
 circle 150, 0, 300
 clip
 rectangle -500, -500, 1000, 1000
-color "black"
+color black
 fill

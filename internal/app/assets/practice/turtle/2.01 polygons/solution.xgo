@@ -6,13 +6,13 @@ func polygon(n int, side float64) {
 }
 
 func jump(x, y float64) {
-	pen "up"
+	pen up
 	home
 	right 90
 	step x
 	left 90
 	step y
-	pen "down"
+	pen down
 }
 
 jump -45, 10

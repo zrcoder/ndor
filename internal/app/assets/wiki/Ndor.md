@@ -14,7 +14,7 @@
 
 ```go
 // Set current color to light green
-color "lightgreen"
+color lightgreen
 
 // Add a circle with center and radius to the current path
 circle 0, 0, 300

@@ -1,7 +1,7 @@
 sequence
 autonumber
 
-user := node("User").shape("actor")
+user := node("User").shape(actor)
 app := node("Web app")
 auth := node("Identity provider")
 api := node("Profile API")

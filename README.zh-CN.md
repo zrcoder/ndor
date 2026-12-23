@@ -6,9 +6,9 @@
 
 用代码画画，给孩子，也给程序员。
 
-![ndor](images/ndor.png?v=1)
-![turtle](images/turtle.png?v=1)
-![flow](images/flow.png?v=1)
+![ndor](images/ndor.png?v=2)
+![turtle](images/turtle.png?v=2)
+![flow](images/flow.png?v=2)
 
 ## 模块
 
