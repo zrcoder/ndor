@@ -6,6 +6,8 @@ tasks:
       - go tool mygo generate
   test:
     cmd: go test ./...
+  screenshot:
+    cmd: go run ./scripts/screenshot
   vet:
     cmds:
       - go tool mygo vet .
@@ -25,7 +27,7 @@ tasks:
   deploy:
     cmds:
       # Build mac arm64 + win amd64 installers and upload to Gitee Release (prompts for token).
-      - go run ./scripts/deploy_gitee.go
+      - go run ./scripts/deploy_gitee
   deploy-web:
     cmds:
       # Run once to create the Pages project (skip if it already exists):

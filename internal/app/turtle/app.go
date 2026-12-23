@@ -270,8 +270,8 @@ func (a *App) runCode() {
 	}
 	a.steps = 0
 	a.finished = false
-	a.animStart = time.Now()
-	a.stepTimer = time.Now().Add(-stepDelay)
+	a.animStart = time.Time{}
+	a.stepTimer = time.Time{}
 	if p.Done() {
 		a.finish()
 	} else {
@@ -291,8 +291,8 @@ func (a *App) runFree(code string) {
 	a.prog = prog
 	a.resultSVGData = nil
 	a.steps = 0
-	a.animStart = time.Now()
-	a.stepTimer = time.Now().Add(-stepDelay)
+	a.animStart = time.Time{}
+	a.stepTimer = time.Time{}
 	if prog.Done() {
 		a.resultSVGData = prog.SVG()
 	} else {
@@ -305,13 +305,18 @@ func (a *App) tickStep(p *ui.Painter) {
 	if a.prog.Done() || a.hint.IsOpen() {
 		return
 	}
-	if !a.stepTimer.IsZero() && p.Now().Sub(a.stepTimer) < stepDelay {
+	now := p.Now()
+	if a.animStart.IsZero() {
+		a.animStart = now
+		a.stepTimer = now.Add(-stepDelay)
+	}
+	if now.Sub(a.stepTimer) < stepDelay {
 		p.AnimationFrame()
 		return
 	}
 
 	a.prog.Advance()
-	a.stepTimer = p.Now()
+	a.stepTimer = now
 
 	if a.prog.Done() {
 		if a.cfg == nil {

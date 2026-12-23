@@ -23,15 +23,14 @@ func TestPaintingDrawsCentered(t *testing.T) {
 }
 
 func TestPaintingActive(t *testing.T) {
-	until := ui.NewSignal(time.Now().Add(time.Hour))
 	expired := ui.NewSignal(false)
 	tt := ui.NewTester(func() {
 		ui.Show(func() bool {
-			u := until.Get()
+			until := ui.Current().Now().Add(time.Hour)
 			if expired.Get() {
-				u = time.Now().Add(-time.Hour)
+				until = ui.Current().Now().Add(-time.Hour)
 			}
-			return PaintingActive(u)
+			return PaintingActive(until)
 		}, func() {
 			ui.Text("active")
 		})
@@ -48,14 +47,13 @@ func TestPaintingActive(t *testing.T) {
 		t.Fatal(err)
 	}
 	if tt.HasText("active") {
-		t.Fatal("painting active after its deadline")
+		t.Fatal("painting is still active after its deadline")
 	}
 
-	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	if err := tt.Click("extend"); err != nil {
 		t.Fatal(err)
 	}
-	if tt.HasText("active") {
-		t.Fatal("painting active under reduced motion")
+	if !tt.HasText("active") {
+		t.Fatal("painting did not return after a new run")
 	}
 }

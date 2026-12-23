@@ -216,7 +216,7 @@ func (a *App) runCode() {
 
 	a.result = d
 	a.resultSVGData = d.SVG()
-	a.paintUntil = time.Now().Add(comp.PaintingDuration)
+	a.paintUntil = ui.Current().Now().Add(comp.PaintingDuration)
 	sound.Play(sound.Swipe)
 	a.Bump()
 	ui.Current().After(comp.PaintingDuration, a.Bump)

@@ -9,11 +9,11 @@ import (
 )
 
 // PaintingDuration is how long the painting overlay shows.
-const PaintingDuration = 1200 * time.Millisecond
+const PaintingDuration = 600 * time.Millisecond
 
 // PaintingActive reports whether the painting overlay shows until.
 func PaintingActive(until time.Time) bool {
-	return !ui.Current().Preferences().ReduceMotion && time.Now().Before(until)
+	return !ui.Current().Preferences().ReduceMotion && ui.Current().Now().Before(until)
 }
 
 // Painting draws the painting overlay across the window.
