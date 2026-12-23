@@ -43,10 +43,12 @@ func NewWorkspace(cfg WorkspaceConfig) *Workspace {
 		runImg:  assets.Bitmap("gopher.png"),
 	}
 	w.Editor = &editor.State{
-		Buffer:       editor.NewBuffer(cfg.Code),
-		Indent:       editor.IndentDetect,
-		GutterDigits: 2,
-		Label:        "Code",
+		Buffer:        editor.NewBuffer(cfg.Code),
+		Indent:        editor.IndentDetect,
+		GutterDigits:  2,
+		Label:         "Code",
+		SmoothCaret:   true,
+		BracketColors: true,
 	}
 	w.Editor.Buffer.SetLanguage(editor.LanguageNamed("go"))
 	if len(cfg.Completions) > 0 {
