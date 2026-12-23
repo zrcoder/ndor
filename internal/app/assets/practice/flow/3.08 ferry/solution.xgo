@@ -11,10 +11,10 @@ end
 
 link rider, site, "Find Saturday crossings"
 link site, sched, "List sailings"
-note "right", sched, "Times shift with the tide"
+note right, sched, "Times shift with the tide"
 link sched, port, "Check berth availability"
 link(port, sched, "Berths 2 and 4 open").dotted()
 link(site, rider, "7:40, 10:15 and 1:30").dotted()
-note "over", rider, site, "Seats are held for 15 minutes"
+note over, rider, site, "Seats are held for 15 minutes"
 link rider, site, "Book the 10:15 sailing"
 link(site, rider, "Ticket with a QR code").dotted()

@@ -50,12 +50,8 @@ start := node("第一步\n准备数据").shape(oval)
 | `square` | 正方形 |
 | `page` | 折角纸页 |
 | `parallelogram` | 平行四边形 |
-| `document` | 底边波浪的文档 |
 | `cylinder` | 圆柱，常用于数据库 |
 | `queue` | 队列，一端开口 |
-| `package` | 包裹 |
-| `step` | 流程步骤，两端带箭头 |
-| `callout` | 标注气泡 |
 | `stored_data` | 存储数据，开口管道 |
 | `person` | 人物 |
 | `cloud` | 云 |
@@ -186,7 +182,7 @@ opt "Customer opted in"
 end
 ```
 
-其他：`box "name" ... end` 分组参与者；`note "right"/"left"/"over", node, "text"`（`over` 可传两个节点）；`node(...).type("boundary")` 设置参与者类型；`create node` / `destroy node`；消息 `.async()`。
+其他：`box "name" ... end` 分组参与者；`note right/left/over, node, "text"`（`over` 可传两个节点）；`node(...).type(boundary)` 设置参与者类型；`create node` / `destroy node`；消息 `.async()`。
 
 ## 命令
 
@@ -207,7 +203,7 @@ end
 | `style(s)` | 应用样式，返回节点/连线 |
 | `body(func(){...})` | 把节点变成容器，在函数里创建子节点；返回节点 |
 
-连线还支持：`thick()`、`dotted()`、`bi()`（双向）、`noArrow()`（无箭头）、`head("circle"|"cross"|"arrow"|"none")`、`tail(...)`；时序图里还支持 `activate()` / `deactivate()`。
+连线还支持：`thick()`、`dotted()`、`bi()`（双向）、`noArrow()`（无箭头）、`head(circle/cross/arrow/none)`、`tail(...)`；时序图里还支持 `activate()` / `deactivate()`。
 
 ## 节点字段
 
@@ -242,7 +238,7 @@ end
 
 ```go
 n := node("节点").fill("#dbeafe").stroke("#3b82f6").strokeWidth(2).color("#1e3a8a")
-link(n, node("B")).stroke("transparent")
+link(n, node("B")).stroke(transparent)
 ```
 
 ## 颜色

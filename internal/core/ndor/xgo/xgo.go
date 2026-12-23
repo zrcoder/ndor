@@ -22,6 +22,8 @@ var preCodes = `
 	var (
 		_ = math.Pi
 		_ rand.Source
+		transparent = "transparent"
+		preserve = "preserve"
 ` + prelude.ColorConsts("\t\t") + "\t)\n"
 
 // Run interprets code on top of the ndor prelude.

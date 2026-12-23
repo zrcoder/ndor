@@ -50,12 +50,8 @@ start := node("Prepare\ndata").shape(oval)
 | `square` | Square |
 | `page` | Page with a folded corner |
 | `parallelogram` | Parallelogram |
-| `document` | Document with a wavy bottom |
 | `cylinder` | Cylinder, often a database |
 | `queue` | Queue, open at one end |
-| `package` | Package |
-| `step` | Process step with pointed ends |
-| `callout` | Callout bubble |
 | `stored_data` | Stored data, an open pipe |
 | `person` | Person |
 | `cloud` | Cloud |
@@ -186,7 +182,7 @@ opt "Customer opted in"
 end
 ```
 
-Also: `box "name" ... end` groups participants; `note "right"/"left"/"over", node, "text"` (`over` can take two nodes); `node(...).type("boundary")` sets participant type; `create node` / `destroy node`; message `.async()`.
+Also: `box "name" ... end` groups participants; `note right/left/over, node, "text"` (`over` can take two nodes); `node(...).type(boundary)` sets participant type; `create node` / `destroy node`; message `.async()`.
 
 ## Commands
 
@@ -207,7 +203,7 @@ Returned values support chaining:
 | `style(s)` | Apply a style; returns the node/edge |
 | `body(func(){...})` | Turn the node into a container and create children inside the function; returns the node |
 
-Edge methods: `thick()`, `dotted()`, `bi()` (bidirectional), `noArrow()` (no arrowheads), `head("circle"|"cross"|"arrow"|"none")`, `tail(...)`; in sequence diagrams also `activate()` / `deactivate()`.
+Edge methods: `thick()`, `dotted()`, `bi()` (bidirectional), `noArrow()` (no arrowheads), `head(circle/cross/arrow/none)`, `tail(...)`; in sequence diagrams also `activate()` / `deactivate()`.
 
 ## Node fields
 
@@ -242,7 +238,7 @@ Edge methods: `thick()`, `dotted()`, `bi()` (bidirectional), `noArrow()` (no arr
 
 ```go
 n := node("Node").fill("#dbeafe").stroke("#3b82f6").strokeWidth(2).color("#1e3a8a")
-link(n, node("B")).stroke("transparent")
+link(n, node("B")).stroke(transparent)
 ```
 
 ## Colors

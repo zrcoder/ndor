@@ -1,6 +1,6 @@
-source := node("日志采集").shape("document")
-buffer := node("Kafka").shape(queue)
-clean := node("清洗").shape(step)
+source := node("日志采集")
+buffer := node("Kafka")
+clean := node("清洗")
 sink := node("数据仓库").shape(cylinder)
 
 link source, buffer, "写入"

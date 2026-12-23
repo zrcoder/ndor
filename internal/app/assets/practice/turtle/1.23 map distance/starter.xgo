@@ -1,2 +1,2 @@
-dist := map[string]int{"up": 30, "down": 10}
-step dist["down"]
+dist := map[string]int{up: 30, down: 10}
+step dist[down]

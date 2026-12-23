@@ -1,4 +1,4 @@
-direction "down"
+direction down
 
 req := node("Page request")
 cache := node("In Redis?").shape(diamond)
@@ -16,5 +16,5 @@ link db, render
 link render, reply
 link(render, cache, "write back").dotted()
 link(cache, peer, "replicate").dotted().bi()
-link(reply, metrics).head("circle")
-link(db, stale).head("cross")
+link(reply, metrics).head(circle)
+link(db, stale).head(cross)

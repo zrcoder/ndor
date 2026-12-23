@@ -22,6 +22,7 @@ import (
 var (
 	_ = math.Pi
 	_ rand.Source
+	transparent = "transparent"
 ` + prelude.ColorConsts("\t") + `	up = "up"
 	down = "down"
 )

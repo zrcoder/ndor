@@ -6,7 +6,8 @@ import (
 )
 
 func colorCompletions() []editor.Completion {
-	out := make([]editor.Completion, 0, len(prelude.ColorNames))
+	out := make([]editor.Completion, 0, len(prelude.ColorNames)+1)
+	out = append(out, editor.Completion{Label: "transparent", Kind: editor.CompletionVariable, Detail: "color"})
 	for _, n := range prelude.ColorNames {
 		out = append(out, editor.Completion{Label: n, Kind: editor.CompletionVariable, Detail: "color"})
 	}
@@ -48,8 +49,19 @@ func FlowCompletions() []editor.Completion {
 		{Label: "circle", Kind: editor.CompletionVariable, Detail: "shape"},
 		{Label: "diamond", Kind: editor.CompletionVariable, Detail: "shape"},
 		{Label: "oval", Kind: editor.CompletionVariable, Detail: "shape"},
+		{Label: "stadium", Kind: editor.CompletionVariable, Detail: "shape"},
 		{Label: "hexagon", Kind: editor.CompletionVariable, Detail: "shape"},
 		{Label: "cylinder", Kind: editor.CompletionVariable, Detail: "shape"},
+		{Label: "db", Kind: editor.CompletionVariable, Detail: "shape"},
+		{Label: "subroutine", Kind: editor.CompletionVariable, Detail: "shape"},
+		{Label: "parallelogram", Kind: editor.CompletionVariable, Detail: "shape"},
+		{Label: "inv_parallelogram", Kind: editor.CompletionVariable, Detail: "shape"},
+		{Label: "parallelogram_alt", Kind: editor.CompletionVariable, Detail: "shape"},
+		{Label: "trapezoid", Kind: editor.CompletionVariable, Detail: "shape"},
+		{Label: "inv_trapezoid", Kind: editor.CompletionVariable, Detail: "shape"},
+		{Label: "trapezoid_alt", Kind: editor.CompletionVariable, Detail: "shape"},
+		{Label: "asymmetric", Kind: editor.CompletionVariable, Detail: "shape"},
+		{Label: "flag", Kind: editor.CompletionVariable, Detail: "shape"},
 		{Label: "actor", Kind: editor.CompletionVariable, Detail: "shape"},
 		{Label: "database", Kind: editor.CompletionVariable, Detail: "icon"},
 		{Label: "server", Kind: editor.CompletionVariable, Detail: "icon"},
@@ -57,6 +69,19 @@ func FlowCompletions() []editor.Completion {
 		{Label: "user", Kind: editor.CompletionVariable, Detail: "icon"},
 		{Label: "internet", Kind: editor.CompletionVariable, Detail: "icon"},
 		{Label: "disk", Kind: editor.CompletionVariable, Detail: "icon"},
+		{Label: "left", Kind: editor.CompletionVariable, Detail: "direction"},
+		{Label: "right", Kind: editor.CompletionVariable, Detail: "direction"},
+		{Label: "up", Kind: editor.CompletionVariable, Detail: "direction"},
+		{Label: "down", Kind: editor.CompletionVariable, Detail: "direction"},
+		{Label: "boundary", Kind: editor.CompletionVariable, Detail: "type"},
+		{Label: "control", Kind: editor.CompletionVariable, Detail: "type"},
+		{Label: "entity", Kind: editor.CompletionVariable, Detail: "type"},
+		{Label: "collections", Kind: editor.CompletionVariable, Detail: "type"},
+		{Label: "queue", Kind: editor.CompletionVariable, Detail: "type"},
+		{Label: "cross", Kind: editor.CompletionVariable, Detail: "arrow"},
+		{Label: "arrow", Kind: editor.CompletionVariable, Detail: "arrow"},
+		{Label: "none", Kind: editor.CompletionVariable, Detail: "value"},
+		{Label: "over", Kind: editor.CompletionVariable, Detail: "position"},
 	}
 	return append(base, colorCompletions()...)
 }
@@ -85,6 +110,7 @@ func NdorCompletions() []editor.Completion {
 		{Label: "clip", Kind: editor.CompletionFunction, Detail: "clip"},
 		{Label: "from", Kind: editor.CompletionFunction, Detail: "path from"},
 		{Label: "to", Kind: editor.CompletionFunction, Detail: "path to"},
+		{Label: "preserve", Kind: editor.CompletionVariable, Detail: "fill/stroke mode"},
 	}
 	return append(base, colorCompletions()...)
 }
