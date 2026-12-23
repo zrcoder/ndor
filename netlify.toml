@@ -1,0 +1,3 @@
+[build]
+command = "go tool mygo build -platform web"
+publish = "build/web"

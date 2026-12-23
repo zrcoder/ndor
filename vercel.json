@@ -1,0 +1,4 @@
+{
+  "buildCommand": "go tool mygo build -platform web",
+  "outputDirectory": "build/web"
+}
