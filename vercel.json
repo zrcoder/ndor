@@ -1,4 +1,4 @@
 {
-  "buildCommand": "go tool mygo build -platform web",
+  "buildCommand": "go tool mygo build -platform web && printf 'package main\\nfunc main(){}\\n' > /tmp/_main.go && GOOS=linux CGO_ENABLED=0 go build -o app /tmp/_main.go",
   "outputDirectory": "build/web"
 }
