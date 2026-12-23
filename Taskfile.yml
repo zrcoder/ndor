@@ -28,23 +28,6 @@ tasks:
     cmds:
       # Build mac arm64 + win amd64 installers and upload to Gitee Release (prompts for token).
       - go run ./scripts/deploy_gitee
-  deploy-web:
-    cmds:
-      # Run once to create the Pages project (skip if it already exists):
-      #   npx wrangler pages project create ndor --production-branch=master
-      - task: build-web
-      # Cloudflare Pages has a 25 MiB per-file upload limit; Go wasm is larger.
-      # Optimize, gzip the wasm, and patch index.html to decompress in browser.
-      - |
-        set -euo pipefail
-        wasm=$(ls build/web/*.wasm)
-        wasm-opt -Oz --all-features "$wasm" -o "$wasm"
-        gzip -9 -f "$wasm"
-        name=$(basename "$wasm")
-        sed -i '' "s|WebAssembly.instantiateStreaming(fetch(\"$name\"), go.importObject)|fetch(\"$name.gz\").then(r=>new Response(r.body.pipeThrough(new DecompressionStream(\"gzip\")),{headers:{\"Content-Type\":\"application/wasm\"}})).then(r=>WebAssembly.instantiateStreaming(r,go.importObject))|" build/web/index.html
-        grep -Fq "$name.gz" build/web/index.html || { echo "deploy-web: failed to patch wasm reference in index.html" >&2; exit 1; }
-      # Web app: https://ndor.pages.dev
-      - npx wrangler pages deploy build/web --project-name=ndor --branch=master
   clean:
     cmds:
       - rm -rf internal/core/exported
