@@ -2,31 +2,28 @@
 package xgo
 
 import (
-	_ "github.com/zrcoder/ndor/internal/core/exported/turtle"
-	"github.com/zrcoder/ndor/internal/core/prelude"
+	api "github.com/zrcoder/ndor/internal/core/api/turtle"
 	"github.com/zrcoder/ndor/internal/core/xgoerr"
 
 	_ "github.com/goplus/ixgo/pkg/math"
 	_ "github.com/goplus/ixgo/pkg/math/rand"
-	_ "github.com/goplus/ixgo/xgobuild"
+	_ "github.com/zrcoder/ndor/internal/core/exported/turtle"
 )
 
-var preCodes = `
-import (
-	math "math"
-	rand "math/rand"
-
-	. "turtle"
+const (
+	ext     = "_turtle.gox"
+	appPath = "github.com/zrcoder/ndor/internal/core/api/turtle"
 )
 
-var (
-	_ = math.Pi
-	_ rand.Source
-	transparent = "transparent"
-` + prelude.ColorConsts("\t") + `	up = "up"
-	down = "down"
-)
-`
+func init() { xgoerr.RegisterClass(ext, "turtle", appPath) }
 
-// Run interprets code; turtle commands collect in the api CmdQueue.
-func Run(code string) *xgoerr.LineError { return xgoerr.Run(code, preCodes) }
+func Run(code string) ([]api.Cmd, *xgoerr.LineError) {
+	var cmds []api.Cmd
+	err := xgoerr.Run(ext, appPath, code, func(a xgoerr.Runner) {
+		a.(interface{ SetCmds(*[]api.Cmd) }).SetCmds(&cmds)
+	})
+	if err != nil && err.Flag != "" {
+		err.Number = xgoerr.FindLine(code, err.Flag)
+	}
+	return cmds, err
+}

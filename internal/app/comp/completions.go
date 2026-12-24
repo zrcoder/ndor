@@ -63,12 +63,6 @@ func FlowCompletions() []editor.Completion {
 		{Label: "asymmetric", Kind: editor.CompletionVariable, Detail: "shape"},
 		{Label: "flag", Kind: editor.CompletionVariable, Detail: "shape"},
 		{Label: "actor", Kind: editor.CompletionVariable, Detail: "shape"},
-		{Label: "database", Kind: editor.CompletionVariable, Detail: "icon"},
-		{Label: "server", Kind: editor.CompletionVariable, Detail: "icon"},
-		{Label: "cloud", Kind: editor.CompletionVariable, Detail: "icon"},
-		{Label: "user", Kind: editor.CompletionVariable, Detail: "icon"},
-		{Label: "internet", Kind: editor.CompletionVariable, Detail: "icon"},
-		{Label: "disk", Kind: editor.CompletionVariable, Detail: "icon"},
 		{Label: "left", Kind: editor.CompletionVariable, Detail: "direction"},
 		{Label: "right", Kind: editor.CompletionVariable, Detail: "direction"},
 		{Label: "up", Kind: editor.CompletionVariable, Detail: "direction"},
@@ -77,11 +71,13 @@ func FlowCompletions() []editor.Completion {
 		{Label: "control", Kind: editor.CompletionVariable, Detail: "type"},
 		{Label: "entity", Kind: editor.CompletionVariable, Detail: "type"},
 		{Label: "collections", Kind: editor.CompletionVariable, Detail: "type"},
-		{Label: "queue", Kind: editor.CompletionVariable, Detail: "type"},
 		{Label: "cross", Kind: editor.CompletionVariable, Detail: "arrow"},
 		{Label: "arrow", Kind: editor.CompletionVariable, Detail: "arrow"},
 		{Label: "none", Kind: editor.CompletionVariable, Detail: "value"},
 		{Label: "over", Kind: editor.CompletionVariable, Detail: "position"},
+	}
+	for _, name := range prelude.FlowIconConstants {
+		base = append(base, editor.Completion{Label: name, Kind: editor.CompletionVariable, Detail: "icon"})
 	}
 	return append(base, colorCompletions()...)
 }

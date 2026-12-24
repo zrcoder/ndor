@@ -66,6 +66,8 @@ node("结束").shape(circle)
 
 当前支持的 icon：`database`、`server`、`disk`、`internet`、`cloud`、`user`、`users`、`api`、`browser`、`mobile`、`mail`、`lock`、`settings`、`folder`、`file`、`queue`、`function`、`search`、`shield`、`key`、`bug`、`terminal`、`package`。
 
+除 `package` 是 Go 关键字需写成 `"package"` 外，其余名字都可以直接作无引号常量使用，如 `.icon(user)`。
+
 ```go
 node("用户").icon(user)
 node("").icon(server)

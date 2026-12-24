@@ -13,6 +13,8 @@ require (
 	github.com/firede/limu/limumygo v0.6.0
 	github.com/goplus/gogen v1.26.7
 	github.com/goplus/ixgo v1.2.12
+	github.com/goplus/mod v0.22.1
+	github.com/goplus/reflectx v1.8.6
 	golang.org/x/image v0.49.0
 )
 
@@ -21,8 +23,6 @@ require (
 	github.com/cloudflare/circl v1.6.2 // indirect
 	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/go-text/typesetting v0.3.5 // indirect
-	github.com/goplus/mod v0.22.1 // indirect
-	github.com/goplus/reflectx v1.8.6 // indirect
 	github.com/goplus/xgo v1.8.0 // indirect
 	github.com/klauspost/compress v1.18.6 // indirect
 	github.com/qiniu/x v1.19.3 // indirect

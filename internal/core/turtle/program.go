@@ -4,7 +4,6 @@ import (
 	"math"
 	"strings"
 
-	api "github.com/zrcoder/ndor/internal/core/api/turtle"
 	"github.com/zrcoder/ndor/internal/core/turtle/xgo"
 	"github.com/zrcoder/ndor/internal/core/xgoerr"
 )
@@ -131,13 +130,8 @@ func CompileLevel(code string, level Level) (*Program, *xgoerr.LineError) {
 }
 
 func compile(code string, p *Program) (*Program, *xgoerr.LineError) {
-	api.CmdQueue = nil
-	xgoerr.TakeGlobalErr() // discard any error left by the previous compile
-	if err := xgo.Run(code); err != nil {
-		return p, err
-	}
-	if err := xgoerr.TakeGlobalErr(); err != nil {
-		err.Number = xgoerr.FindLine(code, err.Flag)
+	cmds, err := xgo.Run(code)
+	if err != nil {
 		return p, err
 	}
 
@@ -147,7 +141,7 @@ func compile(code string, p *Program) (*Program, *xgoerr.LineError) {
 			p.lines++
 		}
 	}
-	for _, cmd := range api.CmdQueue {
+	for _, cmd := range cmds {
 		if cmd.Kind == "step" {
 			p.steps++
 		}

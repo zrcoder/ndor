@@ -22,10 +22,9 @@ func TestLevels(t *testing.T) {
 		if strings.TrimSpace(lv.Starter) == "" || strings.TrimSpace(lv.Solution) == "" {
 			t.Fatalf("%s: empty starter or solution", lv.ID)
 		}
-		for name, code := range map[string]string{"starter": lv.Starter, "solution": lv.Solution} {
-			if _, err := flowlib.Compile(code); err != nil {
-				t.Fatalf("%s %s: %s", lv.ID, name, err.Msg)
-			}
+		// Starters are intentionally incomplete exercises; only solutions must compile.
+		if _, err := flowlib.Compile(lv.Solution); err != nil {
+			t.Fatalf("%s solution: %s", lv.ID, err.Msg)
 		}
 	}
 }

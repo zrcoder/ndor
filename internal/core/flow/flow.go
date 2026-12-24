@@ -68,6 +68,7 @@ type Node struct {
 	icon      string
 	style     Style
 	children  []*Node
+	ctx       *Context
 	dir       *direction
 	box       string
 	created   bool
@@ -115,13 +116,13 @@ func (n *Node) StrokeWidth(v float32) *Node { n.style.strokeWidth = &v; return n
 
 // Body makes the node a container and runs fn to build its children.
 func (n *Node) Body(fn func()) *Node {
-	if fn == nil {
+	if fn == nil || n.ctx == nil {
 		return n
 	}
-	old := Global.cur
-	Global.cur = n
+	old := n.ctx.cur
+	n.ctx.cur = n
+	defer func() { n.ctx.cur = old }()
 	fn()
-	Global.cur = old
 	return n
 }
 
@@ -374,15 +375,9 @@ func (c *Context) Note(pos string, args ...any) {
 	c.seq = append(c.seq, it)
 }
 
-// Global is the context of the code being run.
-var Global = &Context{}
-
-// Reset clears Global for a new run.
-func Reset() { Global = &Context{} }
-
 // NewNode adds a node labeled label and returns it.
 func (c *Context) NewNode(label string) *Node {
-	n := &Node{Label: label, box: c.curBox}
+	n := &Node{Label: label, box: c.curBox, ctx: c}
 	if c.cur != nil {
 		c.cur.children = append(c.cur.children, n)
 	} else {
@@ -447,9 +442,9 @@ func sequenceMermaid(c *Context) string {
 			kind = "actor"
 		}
 		if n.kind != "" {
-			fmt.Fprintf(&b, "    %s %s@{ \"type\": %q } as %s\n", kind, id[n], n.kind, quote(esc(n.Label)))
+			fmt.Fprintf(&b, "    %s %s@{ \"type\": %q } as %s\n", kind, id[n], n.kind, esc(n.Label))
 		} else {
-			fmt.Fprintf(&b, "    %s %s as %s\n", kind, id[n], quote(esc(n.Label)))
+			fmt.Fprintf(&b, "    %s %s as %s\n", kind, id[n], esc(n.Label))
 		}
 	}
 
@@ -521,9 +516,9 @@ func sequenceMermaid(c *Context) string {
 					kind = "actor"
 				}
 				if n.kind != "" {
-					fmt.Fprintf(&b, "    create %s %s@{ \"type\": %q } as %s\n", kind, id[n], n.kind, quote(esc(n.Label)))
+					fmt.Fprintf(&b, "    create %s %s@{ \"type\": %q } as %s\n", kind, id[n], n.kind, esc(n.Label))
 				} else {
-					fmt.Fprintf(&b, "    create %s %s as %s\n", kind, id[n], quote(esc(n.Label)))
+					fmt.Fprintf(&b, "    create %s %s as %s\n", kind, id[n], esc(n.Label))
 				}
 			}
 		case "note":

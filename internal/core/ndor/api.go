@@ -8,16 +8,7 @@ const (
 	colorFlag = "color"
 )
 
-var (
-	GlobalCtx *Context
-
-	ErrEmptyInput = &xgoerr.LineError{
-		Number: -1,
-		Msg:    "empty input",
-	}
-)
-
-func Init() {
-	xgoerr.TakeGlobalErr()
-	GlobalCtx = NewContext()
+var ErrEmptyInput = &xgoerr.LineError{
+	Number: -1,
+	Msg:    "empty input",
 }

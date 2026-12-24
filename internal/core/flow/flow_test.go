@@ -6,17 +6,17 @@ import (
 )
 
 func TestMermaidEdgeKinds(t *testing.T) {
-	Reset()
-	a := Global.NewNode("A")
-	b := Global.NewNode("B")
-	Global.Link(a, b, "x").Thick()
-	Global.Link(a, b, "").Dotted()
-	Global.Link(a, b, "").Bi()
-	Global.Link(a, b, "").Head("cross")
-	Global.Link(a, b, "").NoArrow()
-	Global.Link(a, b, "hi").NoArrow()
+	c := &Context{}
+	a := c.NewNode("A")
+	b := c.NewNode("B")
+	c.Link(a, b, "x").Thick()
+	c.Link(a, b, "").Dotted()
+	c.Link(a, b, "").Bi()
+	c.Link(a, b, "").Head("cross")
+	c.Link(a, b, "").NoArrow()
+	c.Link(a, b, "hi").NoArrow()
 
-	s := mermaid(Global)
+	s := mermaid(c)
 	for _, want := range []string{"==>|x|", "-.->", "<-->", "--x", "n1 --- n2", "n1 ---|hi| n2"} {
 		if !strings.Contains(s, want) {
 			t.Fatalf("missing %q in:\n%s", want, s)
@@ -25,114 +25,144 @@ func TestMermaidEdgeKinds(t *testing.T) {
 }
 
 func TestNoArrowBuilds(t *testing.T) {
-	Reset()
-	a := Global.NewNode("a")
-	b := Global.NewNode("b")
-	Global.Link(a, b, "").NoArrow()
-	Global.Link(a, b, "hi").NoArrow()
-	if _, err := Build(Global); err != nil {
+	c := &Context{}
+	a := c.NewNode("a")
+	b := c.NewNode("b")
+	c.Link(a, b, "").NoArrow()
+	c.Link(a, b, "hi").NoArrow()
+	if _, err := Build(c); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestSequenceMermaid(t *testing.T) {
-	Reset()
-	Global.Sequence()
-	a := Global.NewNode("Alice")
-	b := Global.NewNode("Bob")
-	Global.Link(a, b, "Hello")
-	Global.Link(b, a, "Hi").Dotted()
-	s := mermaid(Global)
-	for _, want := range []string{"sequenceDiagram", `participant n1 as "Alice"`, "n1->>n2: Hello", "n2-->>n1: Hi"} {
+	c := &Context{}
+	c.Sequence()
+	a := c.NewNode("Alice")
+	b := c.NewNode("Bob")
+	c.Link(a, b, "Hello")
+	c.Link(b, a, "Hi").Dotted()
+	s := mermaid(c)
+	for _, want := range []string{"sequenceDiagram", "participant n1 as Alice", "n1->>n2: Hello", "n2-->>n1: Hi"} {
 		if !strings.Contains(s, want) {
 			t.Fatalf("missing %q in:\n%s", want, s)
 		}
 	}
-	if _, err := Build(Global); err != nil {
+	if _, err := Build(c); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestSequenceActor(t *testing.T) {
-	Reset()
-	Global.Sequence()
-	a := Global.NewNode("User").Shape("actor")
-	b := Global.NewNode("API")
-	Global.Link(a, b, "call")
-	s := mermaid(Global)
-	if !strings.Contains(s, `actor n1 as "User"`) {
+	c := &Context{}
+	c.Sequence()
+	a := c.NewNode("User").Shape("actor")
+	b := c.NewNode("API")
+	c.Link(a, b, "call")
+	s := mermaid(c)
+	if !strings.Contains(s, "actor n1 as User") {
 		t.Fatalf("missing actor in:\n%s", s)
 	}
-	if _, err := Build(Global); err != nil {
+	if _, err := Build(c); err != nil {
 		t.Fatal(err)
 	}
 }
 
+func TestSequenceSVGLabelsNoExtraQuotes(t *testing.T) {
+	c := &Context{}
+	c.Sequence()
+	c.Box("External")
+	a := c.NewNode("Alice").Shape("actor").Type("actor")
+	c.End()
+	b := c.NewNode("Web app")
+	c.Link(a, b, `Click "Sign in"`)
+	c.Create(c.NewNode("Worker").Type("database"))
+	src := mermaid(c)
+	if strings.Contains(src, `as "`) {
+		t.Fatalf("unexpected quotes in sequence mermaid:\n%s", src)
+	}
+	d, err := Build(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	svg := string(d.SVG())
+	for _, want := range []string{"Alice", "Web app", "Worker", "External", `Click &quot;Sign in&quot;`} {
+		if !strings.Contains(svg, want) {
+			t.Fatalf("missing %q in SVG:\n%s", want, svg)
+		}
+	}
+	for _, unwanted := range []string{`&quot;Alice&quot;`, `&quot;Web app&quot;`, `&quot;Worker&quot;`, `&quot;External&quot;`} {
+		if strings.Contains(svg, unwanted) {
+			t.Fatalf("unexpected quoted label %q in SVG:\n%s", unwanted, svg)
+		}
+	}
+}
+
 func TestSequenceAutonumberActivate(t *testing.T) {
-	Reset()
-	Global.Sequence()
-	Global.Autonumber()
-	a := Global.NewNode("A")
-	b := Global.NewNode("B")
-	Global.Link(a, b, "hi").Activate()
-	Global.Link(b, a, "ok").Dotted().Deactivate()
-	s := mermaid(Global)
+	c := &Context{}
+	c.Sequence()
+	c.Autonumber()
+	a := c.NewNode("A")
+	b := c.NewNode("B")
+	c.Link(a, b, "hi").Activate()
+	c.Link(b, a, "ok").Dotted().Deactivate()
+	s := mermaid(c)
 	for _, want := range []string{"autonumber", "n1->>+n2: hi", "n2-->>-n1: ok"} {
 		if !strings.Contains(s, want) {
 			t.Fatalf("missing %q in:\n%s", want, s)
 		}
 	}
-	if _, err := Build(Global); err != nil {
+	if _, err := Build(c); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestSequenceBlocks(t *testing.T) {
-	Reset()
-	Global.Sequence()
-	a := Global.NewNode("A")
-	b := Global.NewNode("B")
-	Global.Link(a, b, "hi").Activate()
-	Global.Alt("yes")
-	Global.Link(b, a, "ok").Dotted()
-	Global.Else("no")
-	Global.Link(b, a, "bad").Dotted()
-	Global.End()
-	Global.Deactivate(b)
-	Global.Opt("maybe")
-	Global.Link(a, b, "ping")
-	Global.End()
-	s := mermaid(Global)
+	c := &Context{}
+	c.Sequence()
+	a := c.NewNode("A")
+	b := c.NewNode("B")
+	c.Link(a, b, "hi").Activate()
+	c.Alt("yes")
+	c.Link(b, a, "ok").Dotted()
+	c.Else("no")
+	c.Link(b, a, "bad").Dotted()
+	c.End()
+	c.Deactivate(b)
+	c.Opt("maybe")
+	c.Link(a, b, "ping")
+	c.End()
+	s := mermaid(c)
 	for _, want := range []string{"alt yes", "else no", "end", "deactivate n2", "opt maybe"} {
 		if !strings.Contains(s, want) {
 			t.Fatalf("missing %q in:\n%s", want, s)
 		}
 	}
-	if _, err := Build(Global); err != nil {
+	if _, err := Build(c); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestMermaidLinkStyleIndexSkipsInvalidEdge(t *testing.T) {
-	Reset()
-	a := Global.NewNode("A")
-	b := Global.NewNode("B")
+	c := &Context{}
+	a := c.NewNode("A")
+	b := c.NewNode("B")
 	ghost := &Node{Label: "ghost"} // not in context
-	Global.Link(a, ghost, "bad").Stroke("red")
-	Global.Link(a, b, "ok").Stroke("blue")
+	c.Link(a, ghost, "bad").Stroke("red")
+	c.Link(a, b, "ok").Stroke("blue")
 
-	s := mermaid(Global)
+	s := mermaid(c)
 	if strings.Contains(s, "linkStyle 1") || !strings.Contains(s, "linkStyle 0 stroke:blue") {
 		t.Fatalf("unexpected linkStyle index:\n%s", s)
 	}
 }
 
 func TestMermaidNodeIcon(t *testing.T) {
-	Reset()
-	Global.NewNode("DB").Icon("fa:fa-database").Shape("cylinder")
-	Global.NewNode("User").Icon("fa:fa-user").Shape("circle")
-	Global.NewNode("Plain")
-	s := mermaid(Global)
+	c := &Context{}
+	c.NewNode("DB").Icon("fa:fa-database").Shape("cylinder")
+	c.NewNode("User").Icon("fa:fa-user").Shape("circle")
+	c.NewNode("Plain")
+	s := mermaid(c)
 	if !strings.Contains(s, `n1@{ label: "DB", icon: "fa:fa-database" }`) {
 		t.Fatalf("missing icon node:\n%s", s)
 	}
@@ -142,7 +172,7 @@ func TestMermaidNodeIcon(t *testing.T) {
 	if !strings.Contains(s, `n3["Plain"]`) {
 		t.Fatalf("plain node changed:\n%s", s)
 	}
-	if _, err := Build(Global); err != nil {
+	if _, err := Build(c); err != nil {
 		t.Fatal(err)
 	}
 }

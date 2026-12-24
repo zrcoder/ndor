@@ -14,13 +14,13 @@ func Compile(code string) (*flowlib.Diagram, *xgoerr.LineError) {
 	if strings.TrimSpace(code) == "" {
 		return nil, &xgoerr.LineError{Number: -1, Msg: "code is empty"}
 	}
-	flowlib.Reset()
-	if err := xgo.Run(code); err != nil {
+	c, err := xgo.Run(code)
+	if err != nil {
 		return nil, err
 	}
-	d, err := flowlib.Build(flowlib.Global)
-	if err != nil {
-		return nil, &xgoerr.LineError{Number: -1, Msg: err.Error()}
+	d, berr := flowlib.Build(c)
+	if berr != nil {
+		return nil, &xgoerr.LineError{Number: -1, Msg: berr.Error()}
 	}
 	return d, nil
 }

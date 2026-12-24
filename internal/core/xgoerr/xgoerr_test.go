@@ -2,7 +2,10 @@ package xgoerr
 
 import (
 	"errors"
+	"go/token"
+	"go/types"
 	"testing"
+	"time"
 )
 
 func TestFindLine(t *testing.T) {
@@ -22,19 +25,53 @@ color "unkown"
 	}
 }
 
-func TestNewFallbackLine(t *testing.T) {
-	e := New(errors.New("main.xgo:9: undefined: terst"))
-	if e.Number != 9 {
-		t.Fatalf("line=%d", e.Number)
-	}
-	if e.Msg != "undefined: terst" {
-		t.Fatalf("msg=%q", e.Msg)
+func TestNewFallback(t *testing.T) {
+	for _, tc := range []struct {
+		msg  string
+		line int
+		want string
+	}{
+		{"main.xgo:9: undefined: terst", 9, "undefined: terst"},
+		{"main_ndor.gox:2:5: undefined: cc", 2, "undefined: cc"},
+		{"boom", -1, "boom"},
+	} {
+		e := New(errors.New(tc.msg))
+		if e.Number != tc.line || e.Msg != tc.want {
+			t.Errorf("New(%q) = %+v, want line %d msg %q", tc.msg, e, tc.line, tc.want)
+		}
 	}
 }
 
-func TestNewFallbackNoLine(t *testing.T) {
-	e := New(errors.New("boom"))
-	if e.Number != -1 || e.Msg != "boom" {
+func TestNewTypesError(t *testing.T) {
+	fset := token.NewFileSet()
+	f := fset.AddFile("main_ndor.gox", -1, 100)
+	f.SetLines([]int{0, 10, 20})
+	var err error = types.Error{
+		Fset: fset,
+		Pos:  f.Pos(15),
+		Msg:  "declared and not used: x",
+	}
+	e := New(err)
+	if e.Number != 2 || e.Msg != "declared and not used: x" {
 		t.Fatalf("got %+v", e)
+	}
+}
+
+func TestRunSlotTimeout(t *testing.T) {
+	SetRunTimeout(30 * time.Millisecond)
+	defer SetRunTimeout(0)
+
+	for range maxConcurrentRuns {
+		runLimit <- struct{}{}
+	}
+	defer func() {
+		for range maxConcurrentRuns {
+			<-runLimit
+		}
+	}()
+
+	err := Run(".fake", "fake", "", nil)
+	if !IsTimeout(err) || err.Msg != "execution timeout" {
+		t.Fatalf("got %+v, want execution timeout", err)
 	}
 }

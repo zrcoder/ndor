@@ -1,127 +1,138 @@
 package ndor
 
 import (
-	"github.com/zrcoder/ndor/internal/core/ndor"
+	ndorlib "github.com/zrcoder/ndor/internal/core/ndor"
+	"github.com/zrcoder/ndor/internal/core/prelude"
 	"github.com/zrcoder/ndor/internal/core/xgoerr"
 )
 
-const (
-	Preserve = "preserve"
-)
+const XGoPackage = true
 
-func Color(args ...any) {
-	rgba, err := ndor.ParseColor(args...)
+const Preserve = "preserve"
+
+type App struct {
+	xgoerr.App
+	prelude.Base
+	Ctx *ndorlib.Context
+}
+
+func XGot_App_Main(a xgoerr.Runner) { a.MainEntry() }
+
+func (a *App) SetContext(c *ndorlib.Context) { a.Ctx = c }
+
+func (a *App) Color(args ...any) {
+	rgba, err := ndorlib.ParseColor(args...)
 	if err != nil {
-		xgoerr.SetGlobalErr(err)
+		a.SetErr(err)
 		return
 	}
-	ndor.GlobalCtx.SetRGBA255(int(rgba.R), int(rgba.G), int(rgba.B), int(rgba.A))
+	a.Ctx.SetRGBA255(int(rgba.R), int(rgba.G), int(rgba.B), int(rgba.A))
 }
 
-func Rectangle(x, y, w, h float64, r ...float64) {
+func (a *App) Rectangle(x, y, w, h float64, r ...float64) {
 	if len(r) == 0 {
-		ndor.GlobalCtx.DrawRectangle(x, y, w, h)
+		a.Ctx.DrawRectangle(x, y, w, h)
 	} else {
-		ndor.GlobalCtx.DrawRoundedRectangle(x, y, w, h, r[0])
+		a.Ctx.DrawRoundedRectangle(x, y, w, h, r[0])
 	}
 }
 
-func Circle(x, y, r float64) {
-	ndor.GlobalCtx.DrawCircle(x, y, r)
+func (a *App) Circle(x, y, r float64) {
+	a.Ctx.DrawCircle(x, y, r)
 }
 
-func Clip() {
-	ndor.GlobalCtx.Clip()
+func (a *App) Clip() {
+	a.Ctx.Clip()
 }
 
-func Ellipse(x, y, rx, ry float64) {
-	ndor.GlobalCtx.DrawEllipse(x, y, rx, ry)
+func (a *App) Ellipse(x, y, rx, ry float64) {
+	a.Ctx.DrawEllipse(x, y, rx, ry)
 }
 
-func From(x, y float64) {
-	ndor.GlobalCtx.MoveTo(x, y)
+func (a *App) From(x, y float64) {
+	a.Ctx.MoveTo(x, y)
 }
 
-func To(x, y float64) {
-	ndor.GlobalCtx.LineTo(x, y)
+func (a *App) To(x, y float64) {
+	a.Ctx.LineTo(x, y)
 }
 
-func Dash(args ...float64) {
-	ndor.GlobalCtx.SetDash(args...)
+func (a *App) Dash(args ...float64) {
+	a.Ctx.SetDash(args...)
 }
 
-func LineWidth(width float64) {
-	ndor.GlobalCtx.SetLineWidth(width)
+func (a *App) LineWidth(width float64) {
+	a.Ctx.SetLineWidth(width)
 }
 
-func Text(s string, x, y float64, textSize ...float64) {
-	ndor.GlobalCtx.DrawString(s, x, y, textSize...)
+func (a *App) Text(s string, x, y float64, textSize ...float64) {
+	a.Ctx.DrawString(s, x, y, textSize...)
 }
 
-func Arc(x, y, r, angle1, angle2 float64) {
-	angle1 = ndor.Radians(angle1)
-	angle2 = ndor.Radians(angle2)
-	ndor.GlobalCtx.DrawArc(x, y, r, angle1, angle2)
+func (a *App) Arc(x, y, r, angle1, angle2 float64) {
+	angle1 = ndorlib.Radians(angle1)
+	angle2 = ndorlib.Radians(angle2)
+	a.Ctx.DrawArc(x, y, r, angle1, angle2)
 }
 
-func EllipseArc(x, y, rx, ry, angle1, angle2 float64) {
-	angle1 = ndor.Radians(angle1)
-	angle2 = ndor.Radians(angle2)
-	ndor.GlobalCtx.DrawEllipticalArc(x, y, rx, ry, angle1, angle2)
+func (a *App) EllipseArc(x, y, rx, ry, angle1, angle2 float64) {
+	angle1 = ndorlib.Radians(angle1)
+	angle2 = ndorlib.Radians(angle2)
+	a.Ctx.DrawEllipticalArc(x, y, rx, ry, angle1, angle2)
 }
 
-func Polygon(n int, x, y, r float64, degree ...float64) {
+func (a *App) Polygon(n int, x, y, r float64, degree ...float64) {
 	deg := 0.0
 	if len(degree) > 0 {
 		deg = degree[0]
 	}
-	ndor.GlobalCtx.DrawRegularPolygon(n, x, y, r, ndor.Radians(deg))
+	a.Ctx.DrawRegularPolygon(n, x, y, r, ndorlib.Radians(deg))
 }
 
-func Translate(x, y float64) {
-	ndor.GlobalCtx.Translate(x, y)
+func (a *App) Translate(x, y float64) {
+	a.Ctx.Translate(x, y)
 }
 
-func Scale(x, y float64) {
-	ndor.GlobalCtx.Scale(x, y)
+func (a *App) Scale(x, y float64) {
+	a.Ctx.Scale(x, y)
 }
 
-func Rotate(x, y, angle float64) {
-	ndor.GlobalCtx.RotateAbout(ndor.Radians(angle), x, y)
+func (a *App) Rotate(x, y, angle float64) {
+	a.Ctx.RotateAbout(ndorlib.Radians(angle), x, y)
 }
 
-func Bezier(x1, y1, x2, y2 float64, p ...float64) {
+func (a *App) Bezier(x1, y1, x2, y2 float64, p ...float64) {
 	if len(p) == 2 {
-		ndor.GlobalCtx.CubicTo(x1, y1, x2, y2, p[0], p[1])
+		a.Ctx.CubicTo(x1, y1, x2, y2, p[0], p[1])
 	} else {
-		ndor.GlobalCtx.QuadraticTo(x1, y1, x2, y2)
+		a.Ctx.QuadraticTo(x1, y1, x2, y2)
 	}
 }
 
-func Fill(preserve ...string) {
-	if len(preserve) == 1 && preserve[0] == Preserve {
-		ndor.GlobalCtx.FillPreserve()
+func (a *App) Fill(mode ...string) {
+	if len(mode) == 1 && mode[0] == Preserve {
+		a.Ctx.FillPreserve()
 	} else {
-		ndor.GlobalCtx.Fill()
+		a.Ctx.Fill()
 	}
 }
 
-func Stroke(preserve ...string) {
-	if len(preserve) == 1 && preserve[0] == Preserve {
-		ndor.GlobalCtx.StrokePreserve()
+func (a *App) Stroke(mode ...string) {
+	if len(mode) == 1 && mode[0] == Preserve {
+		a.Ctx.StrokePreserve()
 	} else {
-		ndor.GlobalCtx.Stroke()
+		a.Ctx.Stroke()
 	}
 }
 
-func Clear() {
-	ndor.GlobalCtx.Clear()
+func (a *App) Clear() {
+	a.Ctx.Clear()
 }
 
-func Push() {
-	ndor.GlobalCtx.Push()
+func (a *App) Push() {
+	a.Ctx.Push()
 }
 
-func Pop() {
-	ndor.GlobalCtx.Pop()
+func (a *App) Pop() {
+	a.Ctx.Pop()
 }

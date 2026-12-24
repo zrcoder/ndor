@@ -66,6 +66,8 @@ Use `icon(name)` to add an icon. When an icon is set, `label` can be empty (icon
 
 Supported icons: `database`, `server`, `disk`, `internet`, `cloud`, `user`, `users`, `api`, `browser`, `mobile`, `mail`, `lock`, `settings`, `folder`, `file`, `queue`, `function`, `search`, `shield`, `key`, `bug`, `terminal`, `package`.
 
+All names except `package` (a Go keyword, so pass it as `"package"`) can be used as unquoted constants, e.g. `.icon(user)`.
+
 ```go
 node("User").icon(user)
 node("").icon(server)

@@ -5,7 +5,6 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/zrcoder/ndor/internal/core/ndor"
 	"github.com/zrcoder/ndor/internal/core/xgoerr"
 )
 
@@ -24,11 +23,21 @@ fill`,
 	}
 	for i, code := range codes {
 		t.Run(strconv.Itoa(i), func(t *testing.T) {
-			ndor.Init()
-			err := Run(code)
-			if err != nil {
-				t.Error("code:\n", code)
-				t.Error(err)
+			_, err := Run(code)
+			switch i {
+			case 1, 2:
+				if err == nil || err.Flag != "color" || err.Msg != "invalid parameters" {
+					t.Fatalf("code %d: got %v", i, err)
+				}
+			case 5:
+				if err == nil || err.Flag != "color" || err.Msg != "invalid color name or hex color format" {
+					t.Fatalf("code %d: got %v", i, err)
+				}
+			default:
+				if err != nil {
+					t.Error("code:\n", code)
+					t.Error(err)
+				}
 			}
 		})
 	}
@@ -53,12 +62,13 @@ func TestRunErrors(t *testing.T) {
 		{
 			name: "too many arguments",
 			code: "color \"black\"\ncircle 1, 2, 3, 4",
-			want: &xgoerr.LineError{Number: 2, Msg: "too many arguments in call to ndor.Circle"},
+			want: &xgoerr.LineError{Number: 2, Msg: "too many arguments in call to this.Circle"},
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := Run(tt.code); !reflect.DeepEqual(got, tt.want) {
+			_, got := Run(tt.code)
+			if !reflect.DeepEqual(got, tt.want) {
 				t.Errorf("Run() = %v, want %v", got, tt.want)
 			}
 		})

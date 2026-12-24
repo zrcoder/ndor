@@ -33,3 +33,4 @@ tasks:
       - rm -rf internal/core/exported
       - rm -rf build .mygo
       - rm -f internal/app/locales/catalog_gen.go
+      - rm -f internal/core/prelude/base_gen.go
