@@ -1,10 +1,10 @@
-Flow describes flowcharts in XGo: nodes, shapes, styles and connections. The preview on the left updates as you run, and the top-right button exports an SVG. It sits beside `ndor` and `turtle` and suits diagrams, processes and dependency graphs.
+Flow describes flowcharts and sequence diagrams in XGo: nodes, shapes, styles and connections. It sits beside `ndor` and `turtle` and suits block diagrams, processes, and dependency graphs.
 
 ## Usage
 
 Write XGo code in the editor on the right, then click the run button at the bottom right (or press `Ctrl+R`). The help button at the bottom left (or `Ctrl+H`) opens these docs.
 
-Flow computes node positions and edge routes for you: describe which nodes exist and which one connects to which. The download button above the preview saves the current diagram as `flow.svg`.
+Flow computes node positions and edge routes for you: describe which nodes exist and which one connects to which.
 
 ## Hello Flow
 
@@ -138,15 +138,6 @@ link link
 
 There are no manual coordinates or layout engine choices. To express order, draw an edge.
 
-## SVG export
-
-The download button above the preview produces a standalone `flow.svg`:
-
-- Every node, text, arrow and edge label is included
-- The system's reduced-motion preference (`prefers-reduced-motion`) is respected
-
-Preview and export share the same layout data. Text width is estimated while laying out, so a particular font may wrap slightly differently between the preview and the SVG.
-
 ## Sequence diagram
 
 Call `sequence()` to switch to a sequence diagram. `node` creates a participant (`.shape(actor)` renders a person icon), and `link` creates a message.
@@ -184,7 +175,7 @@ end
 
 Also: `box "name" ... end` groups participants; `note right/left/over, node, "text"` (`over` can take two nodes); `node(...).type(boundary)` sets participant type; `create node` / `destroy node`; message `.async()`.
 
-## Commands
+## API
 
 | Command | Description | Arguments |
 | ------- | ----------- | --------- |
@@ -249,14 +240,3 @@ A color is a string and may be:
 - A name: `black`, `white`, `red`, `green`, `blue`, `yellow`, `orange`, `purple`, `gray`, `grey`, `lightgray`, `lightgrey`, `darkgray`, `darkgrey`, `transparent`
 
 An unknown color uses the default and raises no error.
-
-## Layout
-
-Layout is automatic and has no options:
-
-- Directed edges create layers; an edge starts above where it ends
-- Nodes in a layer are placed side by side and centered as a row
-- Nodes with no edges sit in the top layer
-- Cycles and back edges are placed after the nodes already processed, so they may cross
-
-There are no manual coordinates or layout engines. Self-loops have no dedicated layout.

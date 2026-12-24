@@ -14,7 +14,7 @@ Draw with code, for kids and coders~
 
 - **ndor** — canvas drawing (`circle`, `rectangle`, `bezier`, `fill`, `stroke`, color, text, transforms).
 - **turtle** — turtle graphics (`step`, `left`/`right`, `pen`, `color`, `width`), animated stroke by stroke.
-- **flow** — flow diagrams (`node`, `connect`, shapes, styles, animated edges, SVG export).
+- **flow** — flow diagrams (`node`, `connect`, shapes, styles, sequence).
 
 Each module has a tutorial mode with levels, hints, and reference solutions.
 
