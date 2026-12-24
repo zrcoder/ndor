@@ -3,6 +3,7 @@ package parse
 
 import (
 	icolor "image/color"
+	"math"
 	"strconv"
 
 	"golang.org/x/image/colornames"
@@ -21,17 +22,35 @@ func Color(args ...any) (icolor.RGBA, bool) {
 		}
 		return hexColor(s)
 	case 3, 4:
-		values := [4]float64{0, 0, 0, 0xff}
+		var values [4]float64
 		for i, arg := range args {
 			f, ok := Float(arg)
-			if !ok {
+			if !ok || math.IsNaN(f) || math.IsInf(f, 0) {
 				return icolor.RGBA{}, false
 			}
 			values[i] = f
 		}
-		return icolor.RGBA{R: uint8(values[0]), G: uint8(values[1]), B: uint8(values[2]), A: uint8(values[3])}, true
+		if len(args) == 3 {
+			values[3] = 0xff
+		}
+		return icolor.RGBA{
+			R: clampByte(values[0]),
+			G: clampByte(values[1]),
+			B: clampByte(values[2]),
+			A: clampByte(values[3]),
+		}, true
 	}
 	return icolor.RGBA{}, false
+}
+
+func clampByte(v float64) uint8 {
+	if v <= 0 {
+		return 0
+	}
+	if v >= 255 {
+		return 255
+	}
+	return uint8(v)
 }
 
 func hexColor(s string) (icolor.RGBA, bool) {
