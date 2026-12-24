@@ -11,26 +11,79 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  CGO_ENABLED: "0"
+  GOFLAGS: -mod=readonly
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
-  build:
-    name: ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: macOS, os: macos-latest, platform: "darwin/amd64,darwin/arm64,darwin/universal" }
-          - { name: Windows, os: ubuntu-latest, platform: "windows/amd64,windows/arm64" }
-          - { name: Linux, os: ubuntu-latest, platform: "linux/amd64,linux/arm64" }
+  # Runs on Ubuntu so validation never waits behind macOS runner queues.
+  check:
+    name: Check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Verify dependencies
+        run: |
+          go mod download
+          go mod verify
+      - name: Test
+        run: go test -timeout 15m ./...
+      - name: Vet
+        run: |
+          for goos in linux darwin windows; do
+            echo "GOOS=$goos"
+            GOOS=$goos go vet ./...
+          done
+      - name: Check formatting
+        run: test -z "$(gofmt -l .)"
+
+  package:
+    name: Package ${{ matrix.name }}
+    needs: check
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Signing and DMG creation need macOS; build all darwin variants in
+          # one job so a queued runner holds up only the darwin artifacts.
+          - name: macOS
+            runner: macos-15
+            platform: "darwin/amd64,darwin/arm64,darwin/universal"
+          - name: Windows
+            runner: ubuntu-24.04
+            platform: "windows/amd64,windows/arm64"
+          - name: Linux
+            runner: ubuntu-24.04
+            platform: "linux/amd64,linux/arm64"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
       - name: Install NSIS, for the Windows installers
         if: matrix.name == 'Windows'
         run: sudo apt-get update && sudo apt-get install -y nsis
@@ -42,15 +95,24 @@ jobs:
           mkdir -p _dist
           find build -type f \( -name '*.dmg' -o -name '*.tar.gz' -o -name '*.deb' -o -name '*.rpm' -o -name '*-setup-*.exe' \) -exec cp {} _dist/ \;
           find build -name PKGBUILD -exec sh -c 'cp "$1" "_dist/PKGBUILD-$(basename "$(dirname "$1")")"' _ {} \;
+          find build/linux-* -maxdepth 1 -type f \( -name '*-256x256.png' -o -name '*-512x512.png' \) -exec cp {} _dist/ \;
           ls -la _dist/
+          test -n "$(ls -A _dist)"
       - uses: actions/upload-artifact@v7
         with:
           name: dist-${{ matrix.name }}
           path: _dist/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
 
   release:
-    needs: build
-    runs-on: ubuntu-latest
+    name: Publish GitHub release
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
       - uses: actions/download-artifact@v7
         with:
