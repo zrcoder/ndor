@@ -108,22 +108,12 @@ func (a *App) canvas() {
 
 // buildLevelMenu offers chapters as submenus, marking the current choice.
 func (a *App) buildLevelMenu(menu *ui.Menu) {
-	m := locales.In(ui.Current().Locale())
-	for ch, items := range a.levels.levelGroups() {
-		if len(items) == 0 {
-			continue
-		}
-		menu.Submenu(m.Chapter(ch+1), func(sub *ui.Menu) {
-			for _, i := range items {
-				item := sub.Item(a.levels.Items[i].Name.String(ui.Current().Locale()))
-				item.Radio(i == a.levelSel)
-				item.OnClick(func() {
-					a.selectLevel(i)
-					sound.Play(sound.Select)
-				})
-			}
+	comp.LevelsMenu(menu, a.levels.levelGroups(), a.levelSel,
+		func(i int) string { return a.levels.Items[i].Name.String(ui.Current().Locale()) },
+		func(i int) {
+			a.selectLevel(i)
+			sound.Play(sound.Select)
 		})
-	}
 }
 
 // selectLevel loads a level's starter code; -1 switches to free drawing.
@@ -151,7 +141,7 @@ func (a *App) selectLevel(i int) {
 
 	a.level = &a.levels.Items[i]
 	a.ws.Editor.Buffer.Set(a.level.Starter)
-	a.ws.Editor.GoTo(a.level.Cursor.pos())
+	a.ws.Editor.GoTo(a.level.Cursor.Pos())
 	a.ws.FocusEditor()
 }
 

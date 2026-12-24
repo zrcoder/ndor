@@ -4,6 +4,7 @@ package assets
 import (
 	"bytes"
 	"embed"
+	"encoding/json/v2"
 	"image"
 	"image/png"
 	"io/fs"
@@ -22,6 +23,21 @@ func read(name string) []byte {
 		panic(err)
 	}
 	return data
+}
+
+// ReadFile returns an embedded file as a string.
+func ReadFile(name string) (string, error) {
+	data, err := fs.ReadFile(FS, name)
+	return string(data), err
+}
+
+// DecodeJSON unmarshals an embedded JSON file into v.
+func DecodeJSON(name string, v any) error {
+	data, err := fs.ReadFile(FS, name)
+	if err != nil {
+		return err
+	}
+	return json.Unmarshal(data, v)
 }
 
 // Bitmap decodes an embedded PNG.

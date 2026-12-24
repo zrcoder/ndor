@@ -1,54 +1,25 @@
 package turtle
 
 import (
-	"encoding/json/v2"
-	"fmt"
-	"io/fs"
-	"strings"
-
-	"github.com/egoist/mygo/ui/editor"
-
 	"github.com/zrcoder/ndor/internal/app/assets"
+	"github.com/zrcoder/ndor/internal/app/comp"
 	turtlelib "github.com/zrcoder/ndor/internal/core/turtle"
 )
 
 const (
-	assetDir     = "practice/turtle/"
-	starterFile  = "starter.xgo"
-	solutionFile = "solution.xgo"
-	endOfLine    = 999 // a column past the line end clamps to the end
+	assetDir  = "practice/turtle/"
+	endOfLine = 999 // a column past the line end clamps to the end
 )
 
-// Text is a level string in English and, optionally, Simplified Chinese.
-type Text struct {
-	En string `json:"en"`
-	Zh string `json:"zh-Hans"`
-}
-
-// String picks the text for locale, falling back to English.
-func (t Text) String(locale string) string {
-	if strings.HasPrefix(locale, "zh") && t.Zh != "" {
-		return t.Zh
-	}
-	return t.En
-}
+type (
+	Text   = comp.LevelText
+	Cursor = comp.Cursor
+)
 
 // Index is the top-level level list.
 type Index struct {
 	Title  Text     `json:"title"`
 	Levels []string `json:"levels"`
-}
-
-// Cursor is the 1-based line and column where the editor caret starts.
-// An omitted col means the end of the line; an explicit 0 is kept.
-type Cursor struct {
-	Line int `json:"line"`
-	Col  int `json:"col"`
-}
-
-// pos converts to the editor's 0-based position.
-func (c Cursor) pos() editor.Pos {
-	return editor.Pos{Line: c.Line - 1, Col: c.Col - 1}
 }
 
 // Config is one level: turtle data plus its text.
@@ -66,7 +37,7 @@ type Config struct {
 // LoadIndex reads only the top-level manifest from the GUI assets.
 func LoadIndex() (Index, error) {
 	var index Index
-	err := decode(assetDir+"index.json", &index)
+	err := assets.DecodeJSON(assetDir+"index.json", &index)
 	return index, err
 }
 
@@ -78,35 +49,16 @@ func LoadLevel(id string) (Config, string, string, error) {
 		Cursor: Cursor{Col: endOfLine},
 	}
 	dir := assetDir + id + "/"
-	if err := decode(dir+"index.json", &cfg); err != nil {
+	if err := assets.DecodeJSON(dir+"index.json", &cfg); err != nil {
 		return cfg, "", "", err
 	}
-	starter, err := codeFile(dir, starterFile)
+	starter, err := assets.ReadFile(dir + "starter.xgo")
 	if err != nil {
 		return cfg, "", "", err
 	}
-	solution, err := codeFile(dir, solutionFile)
+	solution, err := assets.ReadFile(dir + "solution.xgo")
 	if err != nil {
 		return cfg, "", "", err
 	}
 	return cfg, starter, solution, nil
-}
-
-func codeFile(dir, name string) (string, error) {
-	if name == "" {
-		return "", fmt.Errorf("turtle: %s has no code file name", dir)
-	}
-	data, err := fs.ReadFile(assets.FS, dir+name)
-	if err != nil {
-		return "", fmt.Errorf("turtle: %s: %w", dir+name, err)
-	}
-	return string(data), nil
-}
-
-func decode(name string, v any) error {
-	data, err := fs.ReadFile(assets.FS, name)
-	if err != nil {
-		return fmt.Errorf("turtle: %s: %w", name, err)
-	}
-	return json.Unmarshal(data, v)
 }

@@ -7,6 +7,7 @@ import (
 
 	"github.com/egoist/mygo/ui/editor"
 
+	"github.com/zrcoder/ndor/internal/app/assets"
 	turtlelib "github.com/zrcoder/ndor/internal/core/turtle"
 )
 
@@ -25,7 +26,7 @@ func TestTextFallback(t *testing.T) {
 }
 
 func TestMissingCodeFile(t *testing.T) {
-	if _, err := codeFile(assetDir+"1.01 hello world/", "missing.xgo"); err == nil {
+	if _, err := assets.ReadFile(assetDir + "1.01 hello world/missing.xgo"); err == nil {
 		t.Fatal("missing code file did not fail")
 	}
 }
@@ -83,7 +84,7 @@ func TestConfigDecodesStart(t *testing.T) {
 	if cfg.Cursor != (Cursor{Line: 1, Col: 8}) {
 		t.Fatalf("cursor = %+v", cfg.Cursor)
 	}
-	if got := cfg.Cursor.pos(); got != (editor.Pos{Line: 0, Col: 7}) {
+	if got := cfg.Cursor.Pos(); got != (editor.Pos{Line: 0, Col: 7}) {
 		t.Fatalf("cursor pos = %+v", got)
 	}
 }

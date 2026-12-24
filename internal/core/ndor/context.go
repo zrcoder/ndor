@@ -346,22 +346,29 @@ func (d *Drawing) SVG() []byte {
 	return []byte(out.String())
 }
 
-func writeSVG(b *strings.Builder, ops []drawOp, start int) {
-	var draw func(int)
-	draw = func(i int) {
+// walkOps visits ops in order, nesting clips; drawing starts at start.
+func walkOps(ops []drawOp, start int, clip func(clipOp, func()), draw func(drawOp)) {
+	var walk func(int)
+	walk = func(i int) {
 		for ; i < len(ops); i++ {
 			if cl, ok := ops[i].(clipOp); ok {
-				fmt.Fprintf(b, `<g clip-path="url(#ndor-clip-%d)">`, cl.id)
-				draw(i + 1)
-				b.WriteString(`</g>`)
+				clip(cl, func() { walk(i + 1) })
 				return
 			}
 			if i >= start {
-				ops[i].svg(b)
+				draw(ops[i])
 			}
 		}
 	}
-	draw(0)
+	walk(0)
+}
+
+func writeSVG(b *strings.Builder, ops []drawOp, start int) {
+	walkOps(ops, start, func(cl clipOp, body func()) {
+		fmt.Fprintf(b, `<g clip-path="url(#ndor-clip-%d)">`, cl.id)
+		body()
+		b.WriteString(`</g>`)
+	}, func(op drawOp) { op.svg(b) })
 }
 
 // renderPlan finds the last Clear, whose color becomes the background.
@@ -376,20 +383,10 @@ func (d *Drawing) renderPlan() (start int, bg s.Color, hasBG bool) {
 
 // replay draws ops in order, applying each clip to everything after it.
 func replay(p *ui.Painter, ops []drawOp, start int, tf renderXform) {
-	var draw func(int)
-	draw = func(i int) {
-		for ; i < len(ops); i++ {
-			if cl, ok := ops[i].(clipOp); ok {
-				path := cl.path.ui(tf)
-				p.ClipPath(&path, func() { draw(i + 1) })
-				return
-			}
-			if i >= start {
-				ops[i].draw(p, tf)
-			}
-		}
-	}
-	draw(0)
+	walkOps(ops, start, func(cl clipOp, body func()) {
+		path := cl.path.ui(tf)
+		p.ClipPath(&path, body)
+	}, func(op drawOp) { op.draw(p, tf) })
 }
 
 // Context records the ndor API into a Drawing.
@@ -647,15 +644,14 @@ func (c *Context) DrawString(str string, x, y float64, textSize ...float64) {
 	if size < 1 {
 		size = float32(base)
 	}
-	fontFamily, svgFamily := textFontFamily, textFontFamily
-	layout := ui.ShapeText(str, s.Of(s.Font(fontFamily), s.FontSize(size)), 0)
-	baseline := float32(0)
-	if len(layout.Lines) > 0 {
-		baseline = layout.Lines[0].Baseline
-	}
+	layout := ui.ShapeText(str, s.Of(s.Font(textFontFamily), s.FontSize(size)), 0)
 	baselines := make([]float32, len(layout.Lines))
 	for i, ln := range layout.Lines {
 		baselines[i] = ln.Baseline
+	}
+	baseline := float32(0)
+	if len(baselines) > 0 {
+		baseline = baselines[0]
 	}
 	op := textOp{
 		text: str, x: tx, y: ty, color: c.textColor, size: size, angle: angle,
@@ -664,7 +660,7 @@ func (c *Context) DrawString(str string, x, y float64, textSize ...float64) {
 		height:     layout.Height,
 		baselines:  baselines,
 		baseline:   baseline,
-		fontFamily: svgFamily,
+		fontFamily: textFontFamily,
 	}
 	c.ops = append(c.ops, op)
 	// Text is painted under the active clip; its ink must be clipped too,
@@ -680,20 +676,14 @@ func (c *Context) DrawString(str string, x, y float64, textSize ...float64) {
 
 // pathRect returns the path's box widened by pad, cut to the active clip.
 func (c *Context) pathRect(pad float32) (ui.Rect, bool) {
-	b := c.pathBox
+	b := c.pathBox.expanded(pad)
+	if c.clipBox.ok {
+		b = intersectBox(b, c.clipBox)
+	}
 	if !b.ok {
 		return ui.Rect{}, false
 	}
-	r := ui.Rect{X: b.x0 - pad, Y: b.y0 - pad, W: b.x1 - b.x0 + 2*pad, H: b.y1 - b.y0 + 2*pad}
-	if c.clipBox.ok {
-		x0, y0 := max(r.X, c.clipBox.x0), max(r.Y, c.clipBox.y0)
-		x1, y1 := min(r.X+r.W, c.clipBox.x1), min(r.Y+r.H, c.clipBox.y1)
-		if x1 <= x0 || y1 <= y0 {
-			return ui.Rect{}, false
-		}
-		r = ui.Rect{X: x0, Y: y0, W: x1 - x0, H: y1 - y0}
-	}
-	return r, true
+	return ui.Rect{X: b.x0, Y: b.y0, W: b.x1 - b.x0, H: b.y1 - b.y0}, true
 }
 
 func (c *Context) Fill() {

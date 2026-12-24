@@ -102,13 +102,14 @@ func (ti *tabIndicator) rect(listRect ui.Rect) (ui.Rect, bool) {
 		ti.lastSel = sel
 		ti.lastBox = box
 	}
-	if ti.settled && sel == ti.lastSel && (box.X != ti.lastBox.X || box.W != ti.lastBox.W) {
+	rect := ui.Rect{X: listRect.X + box.X, Y: listRect.Y + box.Y, W: box.W, H: box.H}
+	if !ti.settled {
+		rect.X, rect.W = listRect.X+ti.x.Peek(), ti.w.Peek()
+		return rect, true
+	}
+	if sel == ti.lastSel && (box.X != ti.lastBox.X || box.W != ti.lastBox.W) {
 		ti.jump(box)
 		ti.lastBox = box
-		return ui.Rect{X: listRect.X + box.X, Y: listRect.Y + box.Y, W: box.W, H: box.H}, true
 	}
-	if ti.settled {
-		return ui.Rect{X: listRect.X + box.X, Y: listRect.Y + box.Y, W: box.W, H: box.H}, true
-	}
-	return ui.Rect{X: listRect.X + ti.x.Peek(), Y: listRect.Y + box.Y, W: ti.w.Peek(), H: box.H}, true
+	return rect, true
 }

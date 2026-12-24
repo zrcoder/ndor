@@ -5,124 +5,124 @@ import (
 	"github.com/zrcoder/ndor/internal/core/prelude"
 )
 
+func funcCompletion(label, detail string) editor.Completion {
+	return editor.Completion{Label: label, Kind: editor.CompletionFunction, Detail: detail}
+}
+
+func methodCompletion(label, detail string) editor.Completion {
+	return editor.Completion{Label: label, Kind: editor.CompletionMethod, Detail: detail}
+}
+
+func varCompletion(label, detail string) editor.Completion {
+	return editor.Completion{Label: label, Kind: editor.CompletionVariable, Detail: detail}
+}
+
 func colorCompletions() []editor.Completion {
 	out := make([]editor.Completion, 0, len(prelude.ColorNames)+1)
-	out = append(out, editor.Completion{Label: "transparent", Kind: editor.CompletionVariable, Detail: "color"})
+	out = append(out, varCompletion("transparent", "color"))
 	for _, n := range prelude.ColorNames {
-		out = append(out, editor.Completion{Label: n, Kind: editor.CompletionVariable, Detail: "color"})
+		out = append(out, varCompletion(n, "color"))
 	}
 	return out
 }
 
 func FlowCompletions() []editor.Completion {
 	base := []editor.Completion{
-		{Label: "node", Kind: editor.CompletionFunction, Detail: "create node"},
-		{Label: "link", Kind: editor.CompletionFunction, Detail: "connect nodes"},
-		{Label: "direction", Kind: editor.CompletionFunction, Detail: "set direction"},
-		{Label: "sequence", Kind: editor.CompletionFunction, Detail: "sequence diagram"},
-		{Label: "autonumber", Kind: editor.CompletionFunction, Detail: "sequence numbers"},
-		{Label: "shape", Kind: editor.CompletionMethod, Detail: "set shape"},
-		{Label: "icon", Kind: editor.CompletionMethod, Detail: "set icon"},
-		{Label: "fill", Kind: editor.CompletionMethod, Detail: "fill color"},
-		{Label: "stroke", Kind: editor.CompletionMethod, Detail: "stroke color"},
-		{Label: "color", Kind: editor.CompletionMethod, Detail: "text color"},
-		{Label: "strokeWidth", Kind: editor.CompletionMethod, Detail: "stroke width"},
-		{Label: "style", Kind: editor.CompletionFunction, Detail: "reusable style"},
-		{Label: "body", Kind: editor.CompletionMethod, Detail: "container body"},
-		{Label: "alt", Kind: editor.CompletionFunction, Detail: "alt block"},
-		{Label: "opt", Kind: editor.CompletionFunction, Detail: "opt block"},
-		{Label: "loop", Kind: editor.CompletionFunction, Detail: "loop block"},
-		{Label: "par", Kind: editor.CompletionFunction, Detail: "par block"},
-		{Label: "and", Kind: editor.CompletionFunction, Detail: "par branch"},
-		{Label: "else_", Kind: editor.CompletionFunction, Detail: "alt else"},
-		{Label: "break_", Kind: editor.CompletionFunction, Detail: "break block"},
-		{Label: "critical", Kind: editor.CompletionFunction, Detail: "critical block"},
-		{Label: "option", Kind: editor.CompletionFunction, Detail: "critical option"},
-		{Label: "box", Kind: editor.CompletionFunction, Detail: "participant box"},
-		{Label: "create", Kind: editor.CompletionFunction, Detail: "create participant"},
-		{Label: "destroy", Kind: editor.CompletionFunction, Detail: "destroy participant"},
-		{Label: "end", Kind: editor.CompletionFunction, Detail: "end block"},
-		{Label: "note", Kind: editor.CompletionFunction, Detail: "sequence note"},
-		{Label: "activate", Kind: editor.CompletionMethod, Detail: "activate"},
-		{Label: "deactivate", Kind: editor.CompletionMethod, Detail: "deactivate"},
-		{Label: "rectangle", Kind: editor.CompletionVariable, Detail: "shape"},
-		{Label: "circle", Kind: editor.CompletionVariable, Detail: "shape"},
-		{Label: "diamond", Kind: editor.CompletionVariable, Detail: "shape"},
-		{Label: "oval", Kind: editor.CompletionVariable, Detail: "shape"},
-		{Label: "stadium", Kind: editor.CompletionVariable, Detail: "shape"},
-		{Label: "hexagon", Kind: editor.CompletionVariable, Detail: "shape"},
-		{Label: "cylinder", Kind: editor.CompletionVariable, Detail: "shape"},
-		{Label: "db", Kind: editor.CompletionVariable, Detail: "shape"},
-		{Label: "subroutine", Kind: editor.CompletionVariable, Detail: "shape"},
-		{Label: "parallelogram", Kind: editor.CompletionVariable, Detail: "shape"},
-		{Label: "inv_parallelogram", Kind: editor.CompletionVariable, Detail: "shape"},
-		{Label: "parallelogram_alt", Kind: editor.CompletionVariable, Detail: "shape"},
-		{Label: "trapezoid", Kind: editor.CompletionVariable, Detail: "shape"},
-		{Label: "inv_trapezoid", Kind: editor.CompletionVariable, Detail: "shape"},
-		{Label: "trapezoid_alt", Kind: editor.CompletionVariable, Detail: "shape"},
-		{Label: "asymmetric", Kind: editor.CompletionVariable, Detail: "shape"},
-		{Label: "flag", Kind: editor.CompletionVariable, Detail: "shape"},
-		{Label: "actor", Kind: editor.CompletionVariable, Detail: "shape"},
-		{Label: "left", Kind: editor.CompletionVariable, Detail: "direction"},
-		{Label: "right", Kind: editor.CompletionVariable, Detail: "direction"},
-		{Label: "up", Kind: editor.CompletionVariable, Detail: "direction"},
-		{Label: "down", Kind: editor.CompletionVariable, Detail: "direction"},
-		{Label: "boundary", Kind: editor.CompletionVariable, Detail: "type"},
-		{Label: "control", Kind: editor.CompletionVariable, Detail: "type"},
-		{Label: "entity", Kind: editor.CompletionVariable, Detail: "type"},
-		{Label: "collections", Kind: editor.CompletionVariable, Detail: "type"},
-		{Label: "cross", Kind: editor.CompletionVariable, Detail: "arrow"},
-		{Label: "arrow", Kind: editor.CompletionVariable, Detail: "arrow"},
-		{Label: "none", Kind: editor.CompletionVariable, Detail: "value"},
-		{Label: "over", Kind: editor.CompletionVariable, Detail: "position"},
+		funcCompletion("node", "create node"),
+		funcCompletion("link", "connect nodes"),
+		funcCompletion("direction", "set direction"),
+		funcCompletion("sequence", "sequence diagram"),
+		funcCompletion("autonumber", "sequence numbers"),
+		methodCompletion("shape", "set shape"),
+		methodCompletion("icon", "set icon"),
+		methodCompletion("fill", "fill color"),
+		methodCompletion("stroke", "stroke color"),
+		methodCompletion("color", "text color"),
+		methodCompletion("strokeWidth", "stroke width"),
+		funcCompletion("style", "reusable style"),
+		methodCompletion("body", "container body"),
+		funcCompletion("alt", "alt block"),
+		funcCompletion("opt", "opt block"),
+		funcCompletion("loop", "loop block"),
+		funcCompletion("par", "par block"),
+		funcCompletion("and", "par branch"),
+		funcCompletion("else_", "alt else"),
+		funcCompletion("break_", "break block"),
+		funcCompletion("critical", "critical block"),
+		funcCompletion("option", "critical option"),
+		funcCompletion("box", "participant box"),
+		funcCompletion("create", "create participant"),
+		funcCompletion("destroy", "destroy participant"),
+		funcCompletion("end", "end block"),
+		funcCompletion("note", "sequence note"),
+		methodCompletion("activate", "activate"),
+		methodCompletion("deactivate", "deactivate"),
 	}
+	for _, s := range []string{
+		"rectangle", "circle", "diamond", "oval", "stadium", "hexagon",
+		"cylinder", "db", "subroutine", "parallelogram", "inv_parallelogram",
+		"parallelogram_alt", "trapezoid", "inv_trapezoid", "trapezoid_alt",
+		"asymmetric", "flag", "actor",
+	} {
+		base = append(base, varCompletion(s, "shape"))
+	}
+	for _, d := range []string{"left", "right", "up", "down"} {
+		base = append(base, varCompletion(d, "direction"))
+	}
+	for _, t := range []string{"boundary", "control", "entity", "collections"} {
+		base = append(base, varCompletion(t, "type"))
+	}
+	for _, a := range []string{"cross", "arrow"} {
+		base = append(base, varCompletion(a, "arrow"))
+	}
+	base = append(base, varCompletion("none", "value"), varCompletion("over", "position"))
 	for _, name := range prelude.FlowIconConstants {
-		base = append(base, editor.Completion{Label: name, Kind: editor.CompletionVariable, Detail: "icon"})
+		base = append(base, varCompletion(name, "icon"))
 	}
 	return append(base, colorCompletions()...)
 }
 
 func NdorCompletions() []editor.Completion {
 	base := []editor.Completion{
-		{Label: "rectangle", Kind: editor.CompletionFunction, Detail: "draw rectangle"},
-		{Label: "circle", Kind: editor.CompletionFunction, Detail: "draw circle"},
-		{Label: "ellipse", Kind: editor.CompletionFunction, Detail: "draw ellipse"},
-		{Label: "polygon", Kind: editor.CompletionFunction, Detail: "draw polygon"},
-		{Label: "arc", Kind: editor.CompletionFunction, Detail: "draw arc"},
-		{Label: "ellipseArc", Kind: editor.CompletionFunction, Detail: "draw ellipse arc"},
-		{Label: "bezier", Kind: editor.CompletionFunction, Detail: "draw bezier"},
-		{Label: "text", Kind: editor.CompletionFunction, Detail: "draw text"},
-		{Label: "color", Kind: editor.CompletionFunction, Detail: "set color"},
-		{Label: "fill", Kind: editor.CompletionFunction, Detail: "fill"},
-		{Label: "stroke", Kind: editor.CompletionFunction, Detail: "stroke"},
-		{Label: "lineWidth", Kind: editor.CompletionFunction, Detail: "line width"},
-		{Label: "dash", Kind: editor.CompletionFunction, Detail: "dash"},
-		{Label: "clear", Kind: editor.CompletionFunction, Detail: "clear canvas"},
-		{Label: "translate", Kind: editor.CompletionFunction, Detail: "translate"},
-		{Label: "rotate", Kind: editor.CompletionFunction, Detail: "rotate"},
-		{Label: "scale", Kind: editor.CompletionFunction, Detail: "scale"},
-		{Label: "push", Kind: editor.CompletionFunction, Detail: "push state"},
-		{Label: "pop", Kind: editor.CompletionFunction, Detail: "pop state"},
-		{Label: "clip", Kind: editor.CompletionFunction, Detail: "clip"},
-		{Label: "from", Kind: editor.CompletionFunction, Detail: "path from"},
-		{Label: "to", Kind: editor.CompletionFunction, Detail: "path to"},
-		{Label: "preserve", Kind: editor.CompletionVariable, Detail: "fill/stroke mode"},
+		funcCompletion("rectangle", "draw rectangle"),
+		funcCompletion("circle", "draw circle"),
+		funcCompletion("ellipse", "draw ellipse"),
+		funcCompletion("polygon", "draw polygon"),
+		funcCompletion("arc", "draw arc"),
+		funcCompletion("ellipseArc", "draw ellipse arc"),
+		funcCompletion("bezier", "draw bezier"),
+		funcCompletion("text", "draw text"),
+		funcCompletion("color", "set color"),
+		funcCompletion("fill", "fill"),
+		funcCompletion("stroke", "stroke"),
+		funcCompletion("lineWidth", "line width"),
+		funcCompletion("dash", "dash"),
+		funcCompletion("clear", "clear canvas"),
+		funcCompletion("translate", "translate"),
+		funcCompletion("rotate", "rotate"),
+		funcCompletion("scale", "scale"),
+		funcCompletion("push", "push state"),
+		funcCompletion("pop", "pop state"),
+		funcCompletion("clip", "clip"),
+		funcCompletion("from", "path from"),
+		funcCompletion("to", "path to"),
+		varCompletion("preserve", "fill/stroke mode"),
 	}
 	return append(base, colorCompletions()...)
 }
 
 func TurtleCompletions() []editor.Completion {
 	base := []editor.Completion{
-		{Label: "step", Kind: editor.CompletionFunction, Detail: "move"},
-		{Label: "left", Kind: editor.CompletionFunction, Detail: "turn left"},
-		{Label: "right", Kind: editor.CompletionFunction, Detail: "turn right"},
-		{Label: "pen", Kind: editor.CompletionFunction, Detail: "pen up/down"},
-		{Label: "color", Kind: editor.CompletionFunction, Detail: "set color"},
-		{Label: "width", Kind: editor.CompletionFunction, Detail: "line width"},
-		{Label: "home", Kind: editor.CompletionFunction, Detail: "go home"},
-		{Label: "clear", Kind: editor.CompletionFunction, Detail: "clear"},
-		{Label: "up", Kind: editor.CompletionVariable, Detail: "pen up"},
-		{Label: "down", Kind: editor.CompletionVariable, Detail: "pen down"},
+		funcCompletion("step", "move"),
+		funcCompletion("left", "turn left"),
+		funcCompletion("right", "turn right"),
+		funcCompletion("pen", "pen up/down"),
+		funcCompletion("color", "set color"),
+		funcCompletion("width", "line width"),
+		funcCompletion("home", "go home"),
+		funcCompletion("clear", "clear"),
+		varCompletion("up", "pen up"),
+		varCompletion("down", "pen down"),
 	}
 	return append(base, colorCompletions()...)
 }

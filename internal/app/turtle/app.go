@@ -130,7 +130,7 @@ func (a *App) selectLevel(i int) {
 	a.cfg, a.solution = &cfg, solution
 	a.guide = a.solutionGuide()
 	a.ws.Editor.Buffer.Set(starter)
-	a.ws.Editor.GoTo(cfg.Cursor.pos())
+	a.ws.Editor.GoTo(cfg.Cursor.Pos())
 	a.ws.FocusEditor()
 	a.prog = a.newProgram()
 }
@@ -171,27 +171,12 @@ func (a *App) levelGroups() [][]int {
 
 // buildLevelMenu offers chapters as submenus, marking the current choice.
 func (a *App) buildLevelMenu(menu *ui.Menu) {
-	m := locales.In(ui.Current().Locale())
-	for ch, levels := range a.levelGroups() {
-		if len(levels) == 0 {
-			continue
-		}
-		menu.Submenu(m.Chapter(ch+1), func(sub *ui.Menu) {
-			for _, i := range levels {
-				// OnClick replacement for .Chosen()
-				item := sub.Item(a.index.Levels[i])
-				if i == a.levelSel {
-					item.Radio(true)
-				} else {
-					item.Radio(false)
-				}
-				item.OnClick(func() {
-					a.selectLevel(i)
-					tickSound(1)
-				})
-			}
+	comp.LevelsMenu(menu, a.levelGroups(), a.levelSel,
+		func(i int) string { return a.index.Levels[i] },
+		func(i int) {
+			a.selectLevel(i)
+			tickSound(1)
 		})
-	}
 }
 
 // reset restores the current level's starter code and canvas, or free code.
@@ -264,19 +249,9 @@ func (a *App) runCode() {
 		a.ws.MakeError(lineErr.Number, lineErr.Msg)
 		return
 	}
-	a.ws.ClearError()
-	a.prog = p
-	if a.guide != nil {
-		p.SetGhost(a.guide)
-	}
-	a.steps = 0
-	a.finished = false
-	a.animStart = time.Time{}
-	a.stepTimer = time.Time{}
+	a.startRun(p)
 	if p.Done() {
 		a.finish()
-	} else {
-		a.ws.Bump()
 	}
 }
 
@@ -288,15 +263,23 @@ func (a *App) runFree(code string) {
 		a.ws.MakeError(err.Number, err.Msg)
 		return
 	}
-	a.ws.ClearError()
-	a.prog = prog
+	a.startRun(prog)
 	a.resultSVGData = nil
-	a.steps = 0
-	a.animStart = time.Time{}
-	a.stepTimer = time.Time{}
 	if prog.Done() {
 		a.resultSVGData = prog.SVG()
-	} else {
+	}
+}
+
+// startRun clears errors and playback state for p.
+func (a *App) startRun(p *turtlelib.Program) {
+	a.ws.ClearError()
+	a.prog = p
+	if a.guide != nil {
+		p.SetGhost(a.guide)
+	}
+	a.steps, a.finished = 0, false
+	a.animStart, a.stepTimer = time.Time{}, time.Time{}
+	if !p.Done() {
 		a.ws.Bump()
 	}
 }

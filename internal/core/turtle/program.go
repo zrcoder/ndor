@@ -76,7 +76,7 @@ type Program struct {
 func New() *Program {
 	var s state
 	s.clear()
-	return &Program{state: s, defaultColor: [4]uint8{20, 20, 20, 255}}
+	return &Program{state: s, homeAngle: 90, defaultColor: [4]uint8{20, 20, 20, 255}}
 }
 
 // NewLevel returns an idle program placed at the level's start.
@@ -171,24 +171,7 @@ func (p *Program) simulate() {
 	hit := make([]bool, len(p.level.Stars))
 	ops := make([]op, 0, len(p.ops))
 	for _, o := range p.ops {
-		switch o.kind {
-		case "step":
-			sim.step(o.val)
-		case "turn":
-			sim.turn(o.val)
-		case "penUp":
-			sim.penUp()
-		case "penDown":
-			sim.penDown()
-		case "setColor":
-			sim.setColor(o.color)
-		case "setWidth":
-			sim.setWidth(o.val)
-		case "clear":
-			sim.clearTo(p.homePt, p.homeAngle, p.defaultColor)
-		case "home":
-			sim.homeTo(p.homePt, p.homeAngle)
-		}
+		p.apply(&sim, o)
 		ops = append(ops, o)
 		q := pt{sim.x, sim.y}
 		for i, s := range p.level.Stars {
@@ -222,6 +205,28 @@ func (p *Program) blocked(q pt) bool {
 // Done reports whether all queued operations have been applied.
 func (p *Program) Done() bool { return p.idx >= len(p.ops) }
 
+// apply runs one drawing op on t, using the program's home and pen defaults.
+func (p *Program) apply(t *state, o op) {
+	switch o.kind {
+	case "step":
+		t.step(o.val)
+	case "turn":
+		t.turn(o.val)
+	case "penUp":
+		t.penUp()
+	case "penDown":
+		t.penDown()
+	case "setColor":
+		t.setColor(o.color)
+	case "setWidth":
+		t.setWidth(o.val)
+	case "clear":
+		t.clearTo(p.homePt, p.homeAngle, p.defaultColor)
+	case "home":
+		t.homeTo(p.homePt, p.homeAngle)
+	}
+}
+
 // Advance applies the next queued operation.
 func (p *Program) Advance() {
 	if p.Done() {
@@ -231,30 +236,6 @@ func (p *Program) Advance() {
 	p.idx++
 
 	switch o.kind {
-	case "step":
-		p.state.step(o.val)
-	case "turn":
-		p.state.turn(o.val)
-	case "penUp":
-		p.state.penUp()
-	case "penDown":
-		p.state.penDown()
-	case "setColor":
-		p.state.setColor(o.color)
-	case "setWidth":
-		p.state.setWidth(o.val)
-	case "clear":
-		if p.level != nil {
-			p.state.clearTo(p.homePt, p.homeAngle, p.defaultColor)
-		} else {
-			p.state.clear()
-		}
-	case "home":
-		if p.level != nil {
-			p.state.homeTo(p.homePt, p.homeAngle)
-		} else {
-			p.state.home()
-		}
 	case "collect":
 		i := int(o.val)
 		if i >= 0 && i < len(p.collected) {
@@ -262,6 +243,8 @@ func (p *Program) Advance() {
 		}
 	case "stop":
 		p.stopped = true
+	default:
+		p.apply(&p.state, o)
 	}
 }
 

@@ -68,6 +68,12 @@ func NewWorkspace(cfg WorkspaceConfig) *Workspace {
 // Docs opens the help document modal.
 func (w *Workspace) Docs() { w.help.Open() }
 
+func (w *Workspace) run() {
+	if w.cfg.OnRun != nil {
+		w.cfg.OnRun()
+	}
+}
+
 // openHelp runs the help button action: the app's own when it has one.
 func (w *Workspace) openHelp() {
 	if w.cfg.OnHelp != nil {
@@ -153,11 +159,7 @@ func errorBlock(line int, msg string) editor.Block {
 func (w *Workspace) View() {
 	w.Live(func() {
 		ui.Shortcut(ui.Ctrl, ui.KeyH, func() { w.openHelp() })
-		ui.Shortcut(ui.Ctrl, ui.KeyR, func() {
-			if w.cfg.OnRun != nil {
-				w.cfg.OnRun()
-			}
-		})
+		ui.Shortcut(ui.Ctrl, ui.KeyR, w.run)
 
 		w.help.View()
 		w.markError(ui.Current().Theme())
@@ -194,10 +196,6 @@ func (w *Workspace) View() {
 			})
 		})
 
-		FloatButtons(w.helpImg, w.runImg, w.openHelp, func() {
-			if w.cfg.OnRun != nil {
-				w.cfg.OnRun()
-			}
-		}, OpenSettings)
+		FloatButtons(w.helpImg, w.runImg, w.openHelp, w.run, OpenSettings)
 	})
 }

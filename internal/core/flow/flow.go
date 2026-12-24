@@ -86,22 +86,17 @@ type Edge struct {
 	async      bool
 }
 
-// Shape sets the node's shape and returns the node, for chaining.
 func (n *Node) Shape(shape string) *Node { n.shape = shape; return n }
 
 // Type sets the sequence participant type (boundary, control, entity, queue, database, collections).
 func (n *Node) Type(kind string) *Node { n.kind = kind; return n }
 
-// Create marks this participant as created at runtime (sequence diagrams).
 func (n *Node) Create() *Node { n.created = true; return n }
 
-// Destroy marks this participant as destroyed at runtime (sequence diagrams).
 func (n *Node) Destroy() *Node { n.destroyed = true; return n }
 
-// Icon sets the node's icon and returns the node, for chaining.
 func (n *Node) Icon(icon string) *Node { n.icon = icon; return n }
 
-// Style applies a reusable style to the node and returns the node.
 func (n *Node) Style(s *Style) *Node {
 	if s != nil {
 		mergeNodeStyle(&n.style, s)
@@ -126,7 +121,6 @@ func (n *Node) Body(fn func()) *Node {
 	return n
 }
 
-// Style applies a reusable style to the edge and returns the edge.
 func (e *Edge) Style(s *Style) *Edge {
 	if s != nil {
 		mergeEdgeStyle(&e.style, s)
@@ -138,13 +132,10 @@ func (e *Edge) Stroke(v string) *Edge       { e.style.stroke = v; return e }
 func (e *Edge) StrokeWidth(v float32) *Edge { e.style.strokeWidth = &v; return e }
 func (e *Edge) Opacity(v float32) *Edge     { e.style.opacity = &v; return e }
 
-// Thick makes the edge thick.
 func (e *Edge) Thick(v ...bool) *Edge { e.style.ArrowThick(v...); return e }
 
-// Dotted makes the edge dotted.
 func (e *Edge) Dotted(v ...bool) *Edge { e.style.ArrowDotted(v...); return e }
 
-// Bi makes the edge bidirectional.
 func (e *Edge) Bi(v ...bool) *Edge { e.style.ArrowBi(v...); return e }
 
 // NoArrow removes markers from both ends.
@@ -181,41 +172,31 @@ func (e *Edge) Head(v string) *Edge { e.style.ArrowHead(v); return e }
 func (e *Edge) Tail(v string) *Edge { e.style.ArrowTail(v); return e }
 
 func mergeNodeStyle(dst, src *Style) {
-	if src.fill != "" {
-		dst.fill = src.fill
-	}
-	if src.stroke != "" {
-		dst.stroke = src.stroke
-	}
-	if src.color != "" {
-		dst.color = src.color
-	}
-	if src.strokeWidth != nil {
-		v := *src.strokeWidth
-		dst.strokeWidth = &v
-	}
+	mergeStr(&dst.fill, src.fill)
+	mergeStr(&dst.stroke, src.stroke)
+	mergeStr(&dst.color, src.color)
+	mergePtr(&dst.strokeWidth, src.strokeWidth)
 }
 
 func mergeEdgeStyle(dst, src *Style) {
-	if src.stroke != "" {
-		dst.stroke = src.stroke
+	mergeStr(&dst.stroke, src.stroke)
+	mergePtr(&dst.strokeWidth, src.strokeWidth)
+	mergePtr(&dst.opacity, src.opacity)
+	mergeStr(&dst.arrowKind, src.arrowKind)
+	mergeStr(&dst.arrowHead, src.arrowHead)
+	mergeStr(&dst.arrowTail, src.arrowTail)
+}
+
+func mergeStr(dst *string, src string) {
+	if src != "" {
+		*dst = src
 	}
-	if src.strokeWidth != nil {
-		v := *src.strokeWidth
-		dst.strokeWidth = &v
-	}
-	if src.opacity != nil {
-		v := *src.opacity
-		dst.opacity = &v
-	}
-	if src.arrowKind != "" {
-		dst.arrowKind = src.arrowKind
-	}
-	if src.arrowHead != "" {
-		dst.arrowHead = src.arrowHead
-	}
-	if src.arrowTail != "" {
-		dst.arrowTail = src.arrowTail
+}
+
+func mergePtr[T any](dst **T, src *T) {
+	if src != nil {
+		v := *src
+		*dst = &v
 	}
 }
 
@@ -424,28 +405,10 @@ func sequenceMermaid(c *Context) string {
 	if c.autonumber {
 		b.WriteString("    autonumber\n")
 	}
-	id := map[*Node]string{}
-	var all []*Node
-	var walk func([]*Node)
-	walk = func(ns []*Node) {
-		for _, n := range ns {
-			all = append(all, n)
-			id[n] = fmt.Sprintf("n%d", len(all))
-			walk(n.children)
-		}
-	}
-	walk(c.nodes)
+	id, all := nodeIDs(c.nodes)
 
 	emitParticipant := func(n *Node) {
-		kind := "participant"
-		if strings.EqualFold(strings.TrimSpace(n.shape), "actor") {
-			kind = "actor"
-		}
-		if n.kind != "" {
-			fmt.Fprintf(&b, "    %s %s@{ \"type\": %q } as %s\n", kind, id[n], n.kind, esc(n.Label))
-		} else {
-			fmt.Fprintf(&b, "    %s %s as %s\n", kind, id[n], esc(n.Label))
-		}
+		fmt.Fprintf(&b, "    %s\n", participantLine(n, id[n]))
 	}
 
 	// emit participants, grouping by box; skip created participants (declared at create time)
@@ -511,15 +474,7 @@ func sequenceMermaid(c *Context) string {
 			}
 		case "create":
 			if n := it.node; n != nil {
-				kind := "participant"
-				if strings.EqualFold(strings.TrimSpace(n.shape), "actor") {
-					kind = "actor"
-				}
-				if n.kind != "" {
-					fmt.Fprintf(&b, "    create %s %s@{ \"type\": %q } as %s\n", kind, id[n], n.kind, esc(n.Label))
-				} else {
-					fmt.Fprintf(&b, "    create %s %s as %s\n", kind, id[n], esc(n.Label))
-				}
+				fmt.Fprintf(&b, "    create %s\n", participantLine(n, id[n]))
 			}
 		case "note":
 			who := ""
@@ -539,6 +494,32 @@ func sequenceMermaid(c *Context) string {
 		}
 	}
 	return b.String()
+}
+
+func nodeIDs(nodes []*Node) (map[*Node]string, []*Node) {
+	ids := map[*Node]string{}
+	var all []*Node
+	var walk func([]*Node)
+	walk = func(ns []*Node) {
+		for _, n := range ns {
+			all = append(all, n)
+			ids[n] = fmt.Sprintf("n%d", len(all))
+			walk(n.children)
+		}
+	}
+	walk(nodes)
+	return ids, all
+}
+
+func participantLine(n *Node, id string) string {
+	kind := "participant"
+	if strings.EqualFold(strings.TrimSpace(n.shape), "actor") {
+		kind = "actor"
+	}
+	if n.kind != "" {
+		return fmt.Sprintf("%s %s@{ \"type\": %q } as %s", kind, id, n.kind, esc(n.Label))
+	}
+	return fmt.Sprintf("%s %s as %s", kind, id, esc(n.Label))
 }
 
 func seqArrow(e *Edge) string {
@@ -573,17 +554,7 @@ func seqArrow(e *Edge) string {
 func flowchartMermaid(c *Context) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "flowchart %s\n", dirName(c.dir))
-	id := map[*Node]string{}
-	var all []*Node
-	var walk func([]*Node)
-	walk = func(ns []*Node) {
-		for _, n := range ns {
-			all = append(all, n)
-			id[n] = fmt.Sprintf("n%d", len(all))
-			walk(n.children)
-		}
-	}
-	walk(c.nodes)
+	id, all := nodeIDs(c.nodes)
 
 	var emit func(n *Node, indent string)
 	emit = func(n *Node, indent string) {
@@ -673,33 +644,33 @@ func edgeStyleParts(s Style) []string {
 }
 
 func nodeShape(n *Node) string {
-	label := esc(n.Label)
+	label := quote(esc(n.Label))
+	open, close := "[", "]"
 	switch strings.ToLower(strings.TrimSpace(n.shape)) {
 	case "diamond":
-		return "{" + quote(label) + "}"
+		open, close = "{", "}"
 	case "circle":
-		return "((" + quote(label) + "))"
+		open, close = "((", "))"
 	case "oval", "stadium":
-		return "([" + quote(label) + "])"
+		open, close = "([", "])"
 	case "hexagon":
-		return "{{" + quote(label) + "}}"
+		open, close = "{{", "}}"
 	case "subroutine":
-		return "[[" + quote(label) + "]]"
+		open, close = "[[", "]]"
 	case "cylinder", "db":
-		return "[(" + quote(label) + ")]"
+		open, close = "[(", ")]"
 	case "parallelogram":
-		return "[/" + quote(label) + "/]"
+		open, close = "[/", "/]"
 	case "inv_parallelogram", "parallelogram_alt":
-		return "[\\" + quote(label) + "\\]"
+		open, close = `[\`, `\]`
 	case "trapezoid":
-		return "[/" + quote(label) + "\\]"
+		open, close = "[/", `\]`
 	case "inv_trapezoid", "trapezoid_alt":
-		return "[\\" + quote(label) + "/]"
+		open, close = `[\`, "/]"
 	case "asymmetric", "flag":
-		return ">" + quote(label) + "]"
-	default:
-		return "[" + quote(label) + "]"
+		open, close = ">", "]"
 	}
+	return open + label + close
 }
 
 func edgeArrow(e *Edge) string {

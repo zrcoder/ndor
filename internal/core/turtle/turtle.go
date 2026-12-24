@@ -50,8 +50,6 @@ func (t *state) penUp() {
 	t.flushCur()
 }
 
-func (t *state) home() { t.homeTo(pt{}, 90) }
-
 func (t *state) homeTo(at pt, angle float32) {
 	t.x, t.y, t.angle = at.X, at.Y, angle
 	t.flushCur()

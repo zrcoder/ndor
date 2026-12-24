@@ -147,28 +147,12 @@ func (a *App) reset() {
 
 // buildLevelMenu offers chapters as submenus.
 func (a *App) buildLevelMenu(menu *ui.Menu) {
-	m := locales.In(ui.Current().Locale())
-	for ch, items := range a.levels.levelGroups() {
-		if len(items) == 0 {
-			continue
-		}
-		menu.Submenu(m.Chapter(ch+1), func(sub *ui.Menu) {
-			for _, i := range items {
-				name := a.levels.Items[i].Name.String(ui.Current().Locale())
-				// OnClick replacement for .Chosen()
-				item := sub.Item(name)
-				if i == a.levelSel {
-					item.Radio(true)
-				} else {
-					item.Radio(false)
-				}
-				item.OnClick(func() {
-					a.selectLevel(i)
-					sound.Play(sound.Select)
-				})
-			}
+	comp.LevelsMenu(menu, a.levels.levelGroups(), a.levelSel,
+		func(i int) string { return a.levels.Items[i].Name.String(ui.Current().Locale()) },
+		func(i int) {
+			a.selectLevel(i)
+			sound.Play(sound.Select)
 		})
-	}
 }
 
 // selectLevel loads a level's starter code and reference drawing; -1 is free.
