@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Payment branch",
+    "zh-Hans": "支付分支"
+  },
+  "hint": {
+    "en": "Use `alt/else_/end` for branches, `opt/end` for optional, and `deactivate pay` for explicit deactivation.",
+    "zh-Hans": "用 `alt/else_/end` 表示分支，`opt/end` 表示可选，`deactivate pay` 显式取消激活。"
+  },
+  "cursor": {
+    "line": 13,
+    "col": 999
+  }
+}

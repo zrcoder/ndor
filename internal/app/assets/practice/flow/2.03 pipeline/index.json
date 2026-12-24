@@ -6,5 +6,9 @@
   "hint": {
     "en": "Link the nodes to show how data flows through the pipeline.",
     "zh-Hans": "把节点连起来，表达数据在管道中的流向。"
+  },
+  "cursor": {
+    "line": 7,
+    "col": 1
   }
 }

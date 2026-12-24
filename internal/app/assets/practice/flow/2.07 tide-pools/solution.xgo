@@ -1,5 +1,3 @@
-direction down
-
 pools := node("Tide pools").body(func() {
     direction right
     temp := node("Temperature")

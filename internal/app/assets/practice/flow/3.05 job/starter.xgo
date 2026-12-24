@@ -1,0 +1,11 @@
+sequence
+
+editor := node("Editor").shape(actor)
+api := node("Upload API").type(boundary)
+jobs := node("Job queue").type(queue)
+worker := node("Thumbnailer").type(control)
+store := node("S3 bucket").type(database)
+
+link editor, api, "POST /photos"
+link api, store, "Put the original"
+// enqueue, respond, and finish the async job flow

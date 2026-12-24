@@ -1,4 +1,0 @@
-{
-  "name": {"en": "Support ticket", "zh-Hans": "工单处理"},
-  "hint": {"en": "Use shapes and strokeWidth to highlight important nodes.", "zh-Hans": "用形状和 `strokeWidth()` 突出重要节点。"}
-}

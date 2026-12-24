@@ -1,5 +1,3 @@
-direction down
-
 req := node("Page request")
 cache := node("In Redis?").shape(diamond)
 reply := node("Return the page")
@@ -14,7 +12,4 @@ link(cache, reply, "Hit").thick()
 link cache, db, "Miss"
 link db, render
 link render, reply
-link(render, cache, "write back").dotted()
-link(cache, peer, "replicate").dotted().bi()
-link(reply, metrics).head(circle)
-link(db, stale).head(cross)
+// add the remaining edges

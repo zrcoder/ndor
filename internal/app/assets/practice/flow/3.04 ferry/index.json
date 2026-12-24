@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Ferry booking",
+    "zh-Hans": "渡轮预订"
+  },
+  "hint": {
+    "en": "Use `box/end` to group participants and `note` for notes.",
+    "zh-Hans": "用 `box/end` 分组参与者，用 `note` 添加备注。"
+  },
+  "cursor": {
+    "line": 15,
+    "col": 1
+  }
+}

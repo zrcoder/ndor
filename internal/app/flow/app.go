@@ -151,6 +151,7 @@ func (a *App) selectLevel(i int) {
 
 	a.level = &a.levels.Items[i]
 	a.ws.Editor.Buffer.Set(a.level.Starter)
+	a.ws.Editor.GoTo(a.level.Cursor.pos())
 	a.ws.FocusEditor()
 }
 

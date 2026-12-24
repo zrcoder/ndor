@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Ephemeral runner",
+    "zh-Hans": "临时执行器"
+  },
+  "hint": {
+    "en": "Use `create/destroy` and `critical/option/end`.",
+    "zh-Hans": "用 `create/destroy` 和 `critical/option/end`。"
+  },
+  "cursor": {
+    "line": 11,
+    "col": 1
+  }
+}

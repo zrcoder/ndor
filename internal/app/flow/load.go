@@ -6,11 +6,15 @@ import (
 	"io/fs"
 	"strings"
 
+	"github.com/egoist/mygo/ui/editor"
 	"github.com/zrcoder/ndor/internal/app/assets"
 	"github.com/zrcoder/ndor/internal/app/comp"
 )
 
-const assetDir = "practice/flow/"
+const (
+	assetDir  = "practice/flow/"
+	endOfLine = 999 // a column past the line end clamps to the end
+)
 
 // LevelText is a level string in English and, optionally, Simplified Chinese.
 type LevelText struct {
@@ -26,11 +30,24 @@ func (t LevelText) String(locale string) string {
 	return t.En
 }
 
+// Cursor is the 1-based line and column where the editor caret starts.
+// An omitted col means the end of the line; an explicit 0 is kept.
+type Cursor struct {
+	Line int `json:"line"`
+	Col  int `json:"col"`
+}
+
+// pos converts to the editor's 0-based position.
+func (c Cursor) pos() editor.Pos {
+	return editor.Pos{Line: c.Line - 1, Col: c.Col - 1}
+}
+
 // Level is one tutorial level: a prompt, starter code and a reference solution.
 type Level struct {
 	ID       string    `json:"-"`
 	Name     LevelText `json:"name"`
 	Hint     LevelText `json:"hint"`
+	Cursor   Cursor    `json:"cursor"`
 	Starter  string    `json:"-"`
 	Solution string    `json:"-"`
 }
@@ -63,7 +80,7 @@ func LoadLevels() (LevelsIndex, error) {
 
 func loadLevel(id string) (Level, error) {
 	dir := assetDir + id + "/"
-	var lv Level
+	lv := Level{Cursor: Cursor{Col: endOfLine}}
 	if err := decode(dir+"index.json", &lv); err != nil {
 		return lv, err
 	}

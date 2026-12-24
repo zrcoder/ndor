@@ -6,5 +6,9 @@
   "hint": {
     "en": "A decision uses `shape = \"diamond\"`. Shapes are case-insensitive; try `circle` or `hexagon` too.",
     "zh-Hans": "判断节点用 `shape = \"diamond\"`。形状不区分大小写，也可以试试 `circle` 或 `hexagon`。"
+  },
+  "cursor": {
+    "line": 1,
+    "col": 25
   }
 }

@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Thumbnail job",
+    "zh-Hans": "缩略图任务"
+  },
+  "hint": {
+    "en": "Use `.type()`, `.async()`, `create/destroy`, and `critical/option/end`.",
+    "zh-Hans": "用 `.type()`、`.async()`、`create/destroy`、`critical/option/end`。"
+  },
+  "cursor": {
+    "line": 12,
+    "col": 1
+  }
+}

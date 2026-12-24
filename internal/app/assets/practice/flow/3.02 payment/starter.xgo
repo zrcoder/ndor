@@ -1,0 +1,15 @@
+sequence
+
+shop := node("Checkout service")
+pay := node("Payment provider")
+db := node("Orders database")
+
+link(shop, pay, "Authorize $84.20").activate()
+alt "Card approved"
+	link(pay, shop, "Authorization ID").dotted()
+	link shop, db, "Mark the order as paid"
+	link shop, pay, "Capture the payment"
+else_ "Card declined" // handle declined branch
+	
+end
+deactivate pay

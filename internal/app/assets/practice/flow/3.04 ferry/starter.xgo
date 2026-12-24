@@ -1,0 +1,14 @@
+sequence
+
+rider := node("Rider").shape(actor)
+box "Ferry company"
+site := node("Booking site")
+sched := node("Schedule service")
+end
+box "Partner"
+port := node("Harbor authority")
+end
+
+link rider, site, "Find Saturday crossings"
+link site, sched, "List sailings"
+// add note and remaining messages

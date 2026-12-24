@@ -6,5 +6,9 @@
   "hint": {
     "en": "Use `.fill()`, `.stroke()`, `.color()` etc. to style a node.",
     "zh-Hans": "用 `.fill()`、`.stroke()`、`.color()` 等给节点设置样式。"
+  },
+  "cursor": {
+    "line": 3,
+    "col": 7
   }
 }

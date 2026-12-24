@@ -1,0 +1,6 @@
+source := node("日志采集")
+buffer := node("Kafka")
+clean := node("清洗")
+sink := node("数据仓库").shape(cylinder)
+
+// link the pipeline in order

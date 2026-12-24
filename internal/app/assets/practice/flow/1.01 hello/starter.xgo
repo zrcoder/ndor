@@ -1,0 +1,3 @@
+a := node("开始")
+b := node("结束")
+// link a to b

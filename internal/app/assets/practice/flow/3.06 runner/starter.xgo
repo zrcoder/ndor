@@ -1,0 +1,10 @@
+sequence
+
+sched := node("Scheduler")
+pool := node("Runner pool")
+
+link sched, pool, "Request a runner for build 2817"
+runner := node("Ephemeral runner")
+create runner
+link pool, runner, "Start a fresh VM"
+// finish the runner lifecycle

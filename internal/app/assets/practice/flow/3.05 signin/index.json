@@ -1,4 +1,0 @@
-{
-  "name": {"en": "Sign in", "zh-Hans": "登录时序"},
-  "hint": {"en": "Use `sequence` + `autonumber`, then `link` messages; `.dotted()` / `.activate()` / `.deactivate()` style the message.", "zh-Hans": "用 `sequence` + `autonumber`，再用 `link` 画消息；`.dotted()` / `.activate()` / `.deactivate()` 修饰消息。"}
-}

@@ -1,4 +1,3 @@
-direction down
 start := node("顾客打开购物车").shape(stadium)
 stock := node("商品都有库存吗？").shape(diamond)
 addr := node("确认收货地址")
