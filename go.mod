@@ -8,7 +8,7 @@ tool (
 )
 
 require (
-	github.com/egoist/mygo v1.0.0-beta.15
+	github.com/egoist/mygo v1.0.0-beta.16
 	github.com/firede/limu v0.6.0
 	github.com/firede/limu/limumygo v0.6.0
 	github.com/goplus/gogen v1.26.7

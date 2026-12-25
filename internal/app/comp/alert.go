@@ -57,7 +57,7 @@ func (a *Alert) View(tone Tone, title, body string, content func(close func())) 
 			}
 			ui.Row().Style(s.Gap(16), s.Align(s.Center)).Children(func() {
 				if body != "" {
-					ui.Text(body).Style(s.TextColor(s.Palette.TextMuted), s.Grow(1))
+					ui.Text(body).Style(s.TextColor(s.Palette.TextMuted), s.Grow(1)).Selectable()
 				}
 				if content != nil {
 					content(a.close)
