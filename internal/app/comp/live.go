@@ -30,3 +30,12 @@ func (r *Rev) Live(fn func()) {
 		fn()
 	})
 }
+
+// Effect runs fn now and on every Bump, adding no elements.
+func (r *Rev) Effect(fn func()) {
+	r.init()
+	ui.Effect(func() {
+		r.sig.Get()
+		fn()
+	})
+}

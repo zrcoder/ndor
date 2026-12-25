@@ -30,9 +30,9 @@ type Workspace struct {
 	runImg      *ui.Bitmap
 	errLine     int
 	errMsg      string
-	errVer      uint64
 	focusEditor bool
 	practice    bool
+	editorEl    ui.Element
 }
 
 // NewWorkspace creates a workspace.
@@ -51,6 +51,11 @@ func NewWorkspace(cfg WorkspaceConfig) *Workspace {
 		BracketColors: true,
 	}
 	w.Editor.Buffer.SetLanguage(editor.LanguageNamed("go"))
+	w.Editor.Buffer.OnEdit(func(editor.Snapshot, editor.Snapshot, []editor.Change) {
+		if w.errLine != 0 || w.errMsg != "" {
+			w.ClearError()
+		}
+	})
 	if len(cfg.Completions) > 0 {
 		items := cfg.Completions
 		w.Editor.OnCompletion = func(r editor.CompletionRequest) {
@@ -83,12 +88,15 @@ func (w *Workspace) openHelp() {
 	w.help.Open()
 }
 
-// FocusEditor focuses the code editor in the next frame.
-func (w *Workspace) FocusEditor() { w.focusEditor = true }
+// FocusEditor focuses the code editor.
+func (w *Workspace) FocusEditor() {
+	w.focusEditor = true
+	w.Bump()
+}
 
 // MakeError marks line, from 1, and shows msg under it.
 func (w *Workspace) MakeError(line int, msg string) {
-	w.errLine, w.errMsg, w.errVer = line, msg, w.Editor.Buffer.Version()
+	w.errLine, w.errMsg = line, msg
 	w.Bump()
 }
 
@@ -98,13 +106,12 @@ func (w *Workspace) ClearError() {
 	w.Bump()
 }
 
-// clearError removes the marks without asking for a frame, for the render
-// that sees the code change.
+// clearError removes the marks without asking for a frame.
 func (w *Workspace) clearError() {
 	w.errLine, w.errMsg = 0, ""
 	w.Editor.LineBackgrounds, w.Editor.GutterMarks = nil, nil
-	w.Editor.SetDiagnostics(w.Editor.Buffer.Version(), nil)
 	w.Editor.SetBlocks(nil)
+	w.Editor.Refresh()
 }
 
 // errorLine returns the error's line from 0, or -1.
@@ -116,33 +123,29 @@ func (w *Workspace) errorLine() int {
 	return line
 }
 
-// markError highlights the error line, dropping it once the code changes.
+// markError highlights the error line. It uses no diagnostics: their
+// squiggle and hover card would repeat the error block below the line.
 func (w *Workspace) markError(t *ui.Theme) {
-	buf, v := w.Editor.Buffer, w.Editor.Buffer.Version()
-	if w.errLine != 0 && v != w.errVer {
-		w.clearError()
-		return
-	}
 	if line := w.errorLine(); line >= 0 {
-		start := buf.Offset(editor.Pos{Line: line})
 		w.Editor.LineBackgrounds = []editor.LineBackground{{First: line, Last: line, Color: t.Danger.Alpha(0.12)}}
-		w.Editor.GutterMarks = []editor.GutterMark{{Line: line, Color: t.Danger}}
-		w.Editor.SetDiagnostics(v, []editor.Diagnostic{{
-			Start: start, End: start + len(buf.Line(line)), Severity: editor.SeverityError, Message: w.errMsg,
-		}})
+		w.Editor.GutterMarks = []editor.GutterMark{{
+			Line: line, Color: t.Danger, Icon: editor.GutterError, Tooltip: w.errMsg,
+		}}
 		w.Editor.SetBlocks([]editor.Block{errorBlock(line, w.errMsg)})
 	} else if w.errMsg != "" {
 		w.Editor.LineBackgrounds, w.Editor.GutterMarks = nil, nil
-		w.Editor.SetDiagnostics(v, nil)
 		w.Editor.SetBlocks([]editor.Block{errorBlock(0, w.errMsg)})
 	} else {
 		w.Editor.SetBlocks(nil)
 	}
+	w.Editor.Refresh()
 }
 
 // errorBlock shows the message under its line, moving with the text.
 func errorBlock(line int, msg string) editor.Block {
-	return editor.Block{Line: line, Height: 24, Label: msg,
+	// Keyed by the message so markError's repeated SetBlocks reuses the
+	// element while the error is unchanged, and rebuilds it for a new one.
+	return editor.Block{Line: line, Height: 24, Label: msg, Key: msg,
 		Content: func(e ui.Element, _ editor.Block) {
 			e.Style(s.Padding(2, 0)).Children(func() {
 				ui.Row().Style(s.Gap(4), s.Padding(2, 6), s.Radius(3),
@@ -157,15 +160,31 @@ func errorBlock(line int, msg string) editor.Block {
 
 // View renders the workspace.
 func (w *Workspace) View() {
-	w.Live(func() {
-		ui.Shortcut(ui.Ctrl, ui.KeyH, func() { w.openHelp() })
-		ui.Shortcut(ui.Ctrl, ui.KeyR, w.run)
+	ui.Shortcut(ui.Ctrl, ui.KeyH, func() { w.openHelp() })
+	ui.Shortcut(ui.Ctrl, ui.KeyR, w.run)
 
-		w.help.View()
+	w.help.View()
+
+	ui.Row().Key("main").Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
+		w.Live(func() { w.cfg.Canvas() })
+		ui.Column().Style(s.Grow(1), s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
+			ui.Row().Style(s.Width(s.Fill), s.Height(36)).Children(func() {
+				ui.Spacer()
+				CopyButton("Copy", false, w.copy, func() string { return w.Editor.Buffer.String() })
+			})
+			// Kept mounted: remaking the editor detaches it and stops its
+			// caret blink, which freezes the caret hidden in the off phase.
+			ui.Box().Key("code").Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
+				w.editorEl = editor.View(w.Editor).Style(s.Width(s.Fill), s.Height(s.Fill))
+			})
+		})
+	})
+
+	w.Live(func() { FloatButtons(w.helpImg, w.runImg, w.openHelp, w.run, OpenSettings) })
+
+	w.Effect(func() {
 		w.markError(ui.Current().Theme())
 
-		// shortcut: an edit alone does not run the view again, so the error
-		// block goes on the next run; upgrade with a buffer edit hook.
 		if on := practice.Get(); on != w.practice {
 			w.practice = on
 			level := -1
@@ -179,23 +198,9 @@ func (w *Workspace) View() {
 			})
 		}
 
-		ui.Row().Key("main").Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
-			w.cfg.Canvas()
-			ui.Column().Style(s.Grow(1), s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
-				ui.Row().Style(s.Width(s.Fill), s.Height(36)).Children(func() {
-					ui.Spacer()
-					CopyButton("Copy", false, w.copy, func() string { return w.Editor.Buffer.String() })
-				})
-				ui.Box().Key("code").Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
-					elem := editor.View(w.Editor).Style(s.Width(s.Fill), s.Height(s.Fill))
-					if w.focusEditor {
-						elem.Focus()
-						w.focusEditor = false
-					}
-				})
-			})
-		})
-
-		FloatButtons(w.helpImg, w.runImg, w.openHelp, w.run, OpenSettings)
+		if w.focusEditor {
+			w.focusEditor = false
+			w.editorEl.Focus()
+		}
 	})
 }
