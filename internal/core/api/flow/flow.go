@@ -1,94 +1,77 @@
 package flow
 
-import (
-	flowlib "github.com/zrcoder/ndor/internal/core/flow"
-	"github.com/zrcoder/ndor/internal/core/prelude"
-	"github.com/zrcoder/ndor/internal/core/xgoerr"
-)
+import model "github.com/zrcoder/ndor/internal/core/flow/model"
 
-const XGoPackage = true
+type Node = model.Node
+type Style = model.Style
 
-type Node = flowlib.Node
-type Style = flowlib.Style
+func (a *App) Node(label string) *Node { return a.context().NewNode(label) }
 
-type App struct {
-	xgoerr.App
-	prelude.Base
-	prelude.FlowBase
-	Ctx *flowlib.Context
-}
-
-func XGot_App_Main(a xgoerr.Runner) { a.MainEntry() }
-
-func (a *App) SetContext(c *flowlib.Context) { a.Ctx = c }
-
-func (a *App) Node(label string) *Node { return a.Ctx.NewNode(label) }
-
-func (a *App) Style() *Style { return flowlib.NewStyle() }
+func (a *App) Style() *Style { return model.NewStyle() }
 
 // Direction sets the overall layout direction: down (default), up, left or
 // right.
-func (a *App) Direction(name string) { a.Ctx.Direction(name) }
+func (a *App) Direction(name string) { a.context().Direction(name) }
 
 // Sequence switches the diagram to a sequence diagram.
-func (a *App) Sequence() { a.Ctx.Sequence() }
+func (a *App) Sequence() { a.context().Sequence() }
 
 // Autonumber enables message numbering in sequence diagrams.
-func (a *App) Autonumber() { a.Ctx.Autonumber() }
+func (a *App) Autonumber() { a.context().Autonumber() }
 
 // Alt starts an alt block.
-func (a *App) Alt(label string) { a.Ctx.Alt(label) }
+func (a *App) Alt(label string) { a.context().Alt(label) }
 
-func (a *App) Else_(label string) { a.Ctx.Else(label) }
+func (a *App) Else_(label string) { a.context().Else(label) }
 
 // Opt starts an opt block.
-func (a *App) Opt(label string) { a.Ctx.Opt(label) }
+func (a *App) Opt(label string) { a.context().Opt(label) }
 
 // Loop starts a loop block.
-func (a *App) Loop(label string) { a.Ctx.Loop(label) }
+func (a *App) Loop(label string) { a.context().Loop(label) }
 
 // Par starts a par block.
-func (a *App) Par(label string) { a.Ctx.Par(label) }
+func (a *App) Par(label string) { a.context().Par(label) }
 
 // And starts an and section in a par block.
-func (a *App) And(label string) { a.Ctx.And(label) }
+func (a *App) And(label string) { a.context().And(label) }
 
-func (a *App) Break_(label string) { a.Ctx.Break(label) }
+func (a *App) Break_(label string) { a.context().Break(label) }
 
 // Critical starts a critical block.
-func (a *App) Critical(label string) { a.Ctx.Critical(label) }
+func (a *App) Critical(label string) { a.context().Critical(label) }
 
 // Option starts an option section in a critical block.
-func (a *App) Option(label string) { a.Ctx.Option(label) }
+func (a *App) Option(label string) { a.context().Option(label) }
 
 // Box starts a participant box.
-func (a *App) Box(label string) { a.Ctx.Box(label) }
+func (a *App) Box(label string) { a.context().Box(label) }
 
 // End closes a sequence block.
-func (a *App) End() { a.Ctx.End() }
+func (a *App) End() { a.context().End() }
 
 // Activate activates a participant (sequence diagrams).
-func (a *App) Activate(n *Node) { a.Ctx.Activate(n) }
+func (a *App) Activate(n *Node) { a.context().Activate(n) }
 
 // Deactivate deactivates a participant (sequence diagrams).
-func (a *App) Deactivate(n *Node) { a.Ctx.Deactivate(n) }
+func (a *App) Deactivate(n *Node) { a.context().Deactivate(n) }
 
 // Create creates a participant at runtime (sequence diagrams).
-func (a *App) Create(n *Node) { a.Ctx.Create(n) }
+func (a *App) Create(n *Node) { a.context().Create(n) }
 
 // Destroy destroys a participant (sequence diagrams).
-func (a *App) Destroy(n *Node) { a.Ctx.Destroy(n) }
+func (a *App) Destroy(n *Node) { a.context().Destroy(n) }
 
 // Note adds a note. pos is "left", "right", or "over"; args are nodes and/or text.
-func (a *App) Note(pos string, args ...any) { a.Ctx.Note(pos, args...) }
+func (a *App) Note(pos string, args ...any) { a.context().Note(pos, args...) }
 
 // Link adds an edge from a to b. label may be omitted.
-func (a *App) Link(x, y *Node, label ...string) *flowlib.Edge {
+func (a *App) Link(x, y *Node, label ...string) *model.Edge {
 	s := ""
 	if len(label) > 0 {
 		s = label[0]
 	}
-	return a.Ctx.Link(x, y, s)
+	return a.context().Link(x, y, s)
 }
 
 func (*App) Rectangle() string         { return "rectangle" }

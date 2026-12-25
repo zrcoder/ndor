@@ -1,4 +1,4 @@
-package xgoerr
+package xgo
 
 import (
 	"errors"

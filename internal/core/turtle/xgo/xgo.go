@@ -3,7 +3,8 @@ package xgo
 
 import (
 	api "github.com/zrcoder/ndor/internal/core/api/turtle"
-	"github.com/zrcoder/ndor/internal/core/xgoerr"
+	"github.com/zrcoder/ndor/internal/core/classfile"
+	corexgo "github.com/zrcoder/ndor/internal/core/xgo"
 
 	_ "github.com/goplus/ixgo/pkg/math"
 	_ "github.com/goplus/ixgo/pkg/math/rand"
@@ -15,15 +16,15 @@ const (
 	appPath = "github.com/zrcoder/ndor/internal/core/api/turtle"
 )
 
-func init() { xgoerr.RegisterClass(ext, "turtle", appPath) }
+func init() { corexgo.RegisterClass(ext, "turtle", appPath) }
 
-func Run(code string) ([]api.Cmd, *xgoerr.LineError) {
+func Run(code string) ([]api.Cmd, *corexgo.LineError) {
 	var cmds []api.Cmd
-	err := xgoerr.Run(ext, appPath, code, func(a xgoerr.Runner) {
-		a.(interface{ SetCmds(*[]api.Cmd) }).SetCmds(&cmds)
+	err := corexgo.Run(ext, appPath, code, func(a corexgo.Runner) {
+		classfile.Bind(a, &cmds)
 	})
 	if err != nil && err.Flag != "" {
-		err.Number = xgoerr.FindLine(code, err.Flag)
+		err.Number = corexgo.FindLine(code, err.Flag)
 	}
 	return cmds, err
 }

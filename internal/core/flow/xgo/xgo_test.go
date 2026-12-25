@@ -9,7 +9,7 @@ import (
 
 	flowlib "github.com/zrcoder/ndor/internal/core/flow"
 	"github.com/zrcoder/ndor/internal/core/prelude"
-	"github.com/zrcoder/ndor/internal/core/xgoerr"
+	corexgo "github.com/zrcoder/ndor/internal/core/xgo"
 )
 
 func buildSVG(t *testing.T, code string) string {
@@ -77,10 +77,10 @@ func TestRunConcurrent(t *testing.T) {
 }
 
 func TestRunTimeoutAbortsLoop(t *testing.T) {
-	xgoerr.SetRunTimeout(80 * time.Millisecond)
-	defer xgoerr.SetRunTimeout(0)
+	corexgo.SetRunTimeout(80 * time.Millisecond)
+	defer corexgo.SetRunTimeout(0)
 	_, err := Run("for {}")
-	if !xgoerr.IsTimeout(err) {
+	if !corexgo.IsTimeout(err) {
 		t.Fatalf("got %v, want execution timeout", err)
 	}
 	if svg := buildSVG(t, `node("after")`); !strings.Contains(svg, "after") {
@@ -99,7 +99,7 @@ func TestAllIconConstantsCompile(t *testing.T) {
 
 func TestRunRuntimePanicDoesNotLeakSlot(t *testing.T) {
 	_, err := Run("arr := [1]\nprintln arr[9]")
-	if err == nil || xgoerr.IsTimeout(err) {
+	if err == nil || corexgo.IsTimeout(err) {
 		t.Fatalf("got %v, want a non-timeout runtime error", err)
 	}
 	if svg := buildSVG(t, `node("after")`); !strings.Contains(svg, "after") {
@@ -108,6 +108,6 @@ func TestRunRuntimePanicDoesNotLeakSlot(t *testing.T) {
 }
 
 func TestRegisterClassIdempotent(t *testing.T) {
-	xgoerr.RegisterClass(ext, "flow", appPath)
+	corexgo.RegisterClass(ext, "flow", appPath)
 	buildSVG(t, `node("ok")`)
 }

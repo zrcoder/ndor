@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"github.com/zrcoder/ndor/internal/core/turtle/xgo"
-	"github.com/zrcoder/ndor/internal/core/xgoerr"
+	corexgo "github.com/zrcoder/ndor/internal/core/xgo"
 )
 
 const (
@@ -115,12 +115,12 @@ func levelBounds(level Level) (pt, pt) {
 }
 
 // Compile runs xgo code and queues its drawing operations.
-func Compile(code string) (*Program, *xgoerr.LineError) {
+func Compile(code string) (*Program, *corexgo.LineError) {
 	return compile(code, New())
 }
 
 // CompileLevel compiles code with level start, stars and obstacles.
-func CompileLevel(code string, level Level) (*Program, *xgoerr.LineError) {
+func CompileLevel(code string, level Level) (*Program, *corexgo.LineError) {
 	p, err := compile(code, NewLevel(level))
 	if err != nil {
 		return p, err
@@ -129,7 +129,7 @@ func CompileLevel(code string, level Level) (*Program, *xgoerr.LineError) {
 	return p, nil
 }
 
-func compile(code string, p *Program) (*Program, *xgoerr.LineError) {
+func compile(code string, p *Program) (*Program, *corexgo.LineError) {
 	cmds, err := xgo.Run(code)
 	if err != nil {
 		return p, err

@@ -6,13 +6,13 @@ import (
 
 	flowlib "github.com/zrcoder/ndor/internal/core/flow"
 	"github.com/zrcoder/ndor/internal/core/flow/xgo"
-	"github.com/zrcoder/ndor/internal/core/xgoerr"
+	corexgo "github.com/zrcoder/ndor/internal/core/xgo"
 )
 
 // Compile runs code and lays out its diagram.
-func Compile(code string) (*flowlib.Diagram, *xgoerr.LineError) {
+func Compile(code string) (*flowlib.Diagram, *corexgo.LineError) {
 	if strings.TrimSpace(code) == "" {
-		return nil, &xgoerr.LineError{Number: -1, Msg: "code is empty"}
+		return nil, &corexgo.LineError{Number: -1, Msg: "code is empty"}
 	}
 	c, err := xgo.Run(code)
 	if err != nil {
@@ -20,7 +20,7 @@ func Compile(code string) (*flowlib.Diagram, *xgoerr.LineError) {
 	}
 	d, berr := flowlib.Build(c)
 	if berr != nil {
-		return nil, &xgoerr.LineError{Number: -1, Msg: berr.Error()}
+		return nil, &corexgo.LineError{Number: -1, Msg: berr.Error()}
 	}
 	return d, nil
 }

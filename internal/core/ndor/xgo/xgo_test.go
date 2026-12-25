@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/zrcoder/ndor/internal/core/xgoerr"
+	corexgo "github.com/zrcoder/ndor/internal/core/xgo"
 )
 
 func TestRun(t *testing.T) {
@@ -47,22 +47,22 @@ func TestRunErrors(t *testing.T) {
 	tests := []struct {
 		name string
 		code string
-		want *xgoerr.LineError
+		want *corexgo.LineError
 	}{
 		{
 			name: "undefined identifier",
 			code: "color \"black\"\ncc",
-			want: &xgoerr.LineError{Number: 2, Msg: "undefined: cc"},
+			want: &corexgo.LineError{Number: 2, Msg: "undefined: cc"},
 		},
 		{
 			name: "syntax error",
 			code: "color \"black\"\ncolor (",
-			want: &xgoerr.LineError{Number: 2, Msg: "expected operand, found 'EOF'"},
+			want: &corexgo.LineError{Number: 2, Msg: "expected operand, found 'EOF'"},
 		},
 		{
 			name: "too many arguments",
 			code: "color \"black\"\ncircle 1, 2, 3, 4",
-			want: &xgoerr.LineError{Number: 2, Msg: "too many arguments in call to this.Circle"},
+			want: &corexgo.LineError{Number: 2, Msg: "too many arguments in call to this.Circle"},
 		},
 	}
 	for _, tt := range tests {

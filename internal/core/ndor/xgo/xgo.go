@@ -2,8 +2,9 @@
 package xgo
 
 import (
+	"github.com/zrcoder/ndor/internal/core/classfile"
 	"github.com/zrcoder/ndor/internal/core/ndor"
-	"github.com/zrcoder/ndor/internal/core/xgoerr"
+	corexgo "github.com/zrcoder/ndor/internal/core/xgo"
 
 	_ "github.com/goplus/ixgo/pkg/math"
 	_ "github.com/goplus/ixgo/pkg/math/rand"
@@ -16,15 +17,15 @@ const (
 )
 
 // "preserve" enables `fill preserve`; Preserve keeps the capitalized spelling.
-func init() { xgoerr.RegisterClass(ext, "ndor", appPath, "preserve") }
+func init() { corexgo.RegisterClass(ext, "ndor", appPath, "preserve") }
 
-func Run(code string) (*ndor.Context, *xgoerr.LineError) {
+func Run(code string) (*ndor.Context, *corexgo.LineError) {
 	c := ndor.NewContext()
-	err := xgoerr.Run(ext, appPath, code, func(a xgoerr.Runner) {
-		a.(interface{ SetContext(*ndor.Context) }).SetContext(c)
+	err := corexgo.Run(ext, appPath, code, func(a corexgo.Runner) {
+		classfile.Bind(a, c)
 	})
 	if err != nil && err.Flag != "" {
-		err.Number = xgoerr.FindLine(code, err.Flag)
+		err.Number = corexgo.FindLine(code, err.Flag)
 	}
 	return c, err
 }

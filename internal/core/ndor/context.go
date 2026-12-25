@@ -9,12 +9,8 @@ import (
 
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
+	"github.com/zrcoder/ndor/internal/core/draw"
 )
-
-// Radians converts degrees to radians.
-func Radians(angle float64) float64 {
-	return angle * math.Pi / 180
-}
 
 // matrix is a 2D affine transform laid out like gg's Matrix.
 type matrix struct {
@@ -560,13 +556,13 @@ func (c *Context) DrawRoundedRectangle(x, y, w, h, r float64) {
 	c.newSubPath()
 	c.MoveTo(x1, y0)
 	c.LineTo(x2, y0)
-	c.DrawArc(x2, y1, r, Radians(270), Radians(360))
+	c.DrawArc(x2, y1, r, draw.Radians(270), draw.Radians(360))
 	c.LineTo(x3, y2)
-	c.DrawArc(x2, y2, r, Radians(0), Radians(90))
+	c.DrawArc(x2, y2, r, draw.Radians(0), draw.Radians(90))
 	c.LineTo(x1, y3)
-	c.DrawArc(x1, y2, r, Radians(90), Radians(180))
+	c.DrawArc(x1, y2, r, draw.Radians(90), draw.Radians(180))
 	c.LineTo(x0, y1)
-	c.DrawArc(x1, y1, r, Radians(180), Radians(270))
+	c.DrawArc(x1, y1, r, draw.Radians(180), draw.Radians(270))
 	c.closePath()
 }
 

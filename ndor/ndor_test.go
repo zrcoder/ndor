@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zrcoder/ndor/internal/core/xgoerr"
+	"github.com/zrcoder/ndor/internal/core/xgo"
 )
 
 func TestCompile(t *testing.T) {
@@ -14,11 +14,11 @@ func TestCompile(t *testing.T) {
 	tests := []struct {
 		name string
 		args args
-		want *xgoerr.LineError
+		want *xgo.LineError
 	}{
 		{
 			args: args{code: `color "unkown"`},
-			want: &xgoerr.LineError{Number: 1, Msg: "invalid parameters"},
+			want: &xgo.LineError{Number: 1, Msg: "invalid parameters"},
 		},
 	}
 	for _, tt := range tests {

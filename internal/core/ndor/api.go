@@ -1,14 +1,8 @@
 package ndor
 
-import "github.com/zrcoder/ndor/internal/core/xgoerr"
+import "github.com/zrcoder/ndor/internal/core/classfile"
 
-const (
-	invalidPars = "invalid parameters"
-
-	colorFlag = "color"
-)
-
-var ErrEmptyInput = &xgoerr.LineError{
+var ErrEmptyInput = &classfile.LineError{
 	Number: -1,
 	Msg:    "empty input",
 }

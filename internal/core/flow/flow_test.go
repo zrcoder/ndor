@@ -3,10 +3,12 @@ package flow
 import (
 	"strings"
 	"testing"
+
+	model "github.com/zrcoder/ndor/internal/core/flow/model"
 )
 
 func TestMermaidEdgeKinds(t *testing.T) {
-	c := &Context{}
+	c := &model.Context{}
 	a := c.NewNode("A")
 	b := c.NewNode("B")
 	c.Link(a, b, "x").Thick()
@@ -16,7 +18,7 @@ func TestMermaidEdgeKinds(t *testing.T) {
 	c.Link(a, b, "").NoArrow()
 	c.Link(a, b, "hi").NoArrow()
 
-	s := mermaid(c)
+	s := c.Mermaid()
 	for _, want := range []string{"==>|x|", "-.->", "<-->", "--x", "n1 --- n2", "n1 ---|hi| n2"} {
 		if !strings.Contains(s, want) {
 			t.Fatalf("missing %q in:\n%s", want, s)
@@ -25,7 +27,7 @@ func TestMermaidEdgeKinds(t *testing.T) {
 }
 
 func TestNoArrowBuilds(t *testing.T) {
-	c := &Context{}
+	c := &model.Context{}
 	a := c.NewNode("a")
 	b := c.NewNode("b")
 	c.Link(a, b, "").NoArrow()
@@ -36,13 +38,13 @@ func TestNoArrowBuilds(t *testing.T) {
 }
 
 func TestSequenceMermaid(t *testing.T) {
-	c := &Context{}
+	c := &model.Context{}
 	c.Sequence()
 	a := c.NewNode("Alice")
 	b := c.NewNode("Bob")
 	c.Link(a, b, "Hello")
 	c.Link(b, a, "Hi").Dotted()
-	s := mermaid(c)
+	s := c.Mermaid()
 	for _, want := range []string{"sequenceDiagram", "participant n1 as Alice", "n1->>n2: Hello", "n2-->>n1: Hi"} {
 		if !strings.Contains(s, want) {
 			t.Fatalf("missing %q in:\n%s", want, s)
@@ -54,12 +56,12 @@ func TestSequenceMermaid(t *testing.T) {
 }
 
 func TestSequenceActor(t *testing.T) {
-	c := &Context{}
+	c := &model.Context{}
 	c.Sequence()
 	a := c.NewNode("User").Shape("actor")
 	b := c.NewNode("API")
 	c.Link(a, b, "call")
-	s := mermaid(c)
+	s := c.Mermaid()
 	if !strings.Contains(s, "actor n1 as User") {
 		t.Fatalf("missing actor in:\n%s", s)
 	}
@@ -69,7 +71,7 @@ func TestSequenceActor(t *testing.T) {
 }
 
 func TestSequenceSVGLabelsNoExtraQuotes(t *testing.T) {
-	c := &Context{}
+	c := &model.Context{}
 	c.Sequence()
 	c.Box("External")
 	a := c.NewNode("Alice").Shape("actor").Type("actor")
@@ -77,7 +79,7 @@ func TestSequenceSVGLabelsNoExtraQuotes(t *testing.T) {
 	b := c.NewNode("Web app")
 	c.Link(a, b, `Click "Sign in"`)
 	c.Create(c.NewNode("Worker").Type("database"))
-	src := mermaid(c)
+	src := c.Mermaid()
 	if strings.Contains(src, `as "`) {
 		t.Fatalf("unexpected quotes in sequence mermaid:\n%s", src)
 	}
@@ -99,14 +101,14 @@ func TestSequenceSVGLabelsNoExtraQuotes(t *testing.T) {
 }
 
 func TestSequenceAutonumberActivate(t *testing.T) {
-	c := &Context{}
+	c := &model.Context{}
 	c.Sequence()
 	c.Autonumber()
 	a := c.NewNode("A")
 	b := c.NewNode("B")
 	c.Link(a, b, "hi").Activate()
 	c.Link(b, a, "ok").Dotted().Deactivate()
-	s := mermaid(c)
+	s := c.Mermaid()
 	for _, want := range []string{"autonumber", "n1->>+n2: hi", "n2-->>-n1: ok"} {
 		if !strings.Contains(s, want) {
 			t.Fatalf("missing %q in:\n%s", want, s)
@@ -118,7 +120,7 @@ func TestSequenceAutonumberActivate(t *testing.T) {
 }
 
 func TestSequenceBlocks(t *testing.T) {
-	c := &Context{}
+	c := &model.Context{}
 	c.Sequence()
 	a := c.NewNode("A")
 	b := c.NewNode("B")
@@ -132,7 +134,7 @@ func TestSequenceBlocks(t *testing.T) {
 	c.Opt("maybe")
 	c.Link(a, b, "ping")
 	c.End()
-	s := mermaid(c)
+	s := c.Mermaid()
 	for _, want := range []string{"alt yes", "else no", "end", "deactivate n2", "opt maybe"} {
 		if !strings.Contains(s, want) {
 			t.Fatalf("missing %q in:\n%s", want, s)
@@ -144,25 +146,25 @@ func TestSequenceBlocks(t *testing.T) {
 }
 
 func TestMermaidLinkStyleIndexSkipsInvalidEdge(t *testing.T) {
-	c := &Context{}
+	c := &model.Context{}
 	a := c.NewNode("A")
 	b := c.NewNode("B")
-	ghost := &Node{Label: "ghost"} // not in context
+	ghost := &model.Node{Label: "ghost"} // not in context
 	c.Link(a, ghost, "bad").Stroke("red")
 	c.Link(a, b, "ok").Stroke("blue")
 
-	s := mermaid(c)
+	s := c.Mermaid()
 	if strings.Contains(s, "linkStyle 1") || !strings.Contains(s, "linkStyle 0 stroke:blue") {
 		t.Fatalf("unexpected linkStyle index:\n%s", s)
 	}
 }
 
 func TestMermaidNodeIcon(t *testing.T) {
-	c := &Context{}
+	c := &model.Context{}
 	c.NewNode("DB").Icon("fa:fa-database").Shape("cylinder")
 	c.NewNode("User").Icon("fa:fa-user").Shape("circle")
 	c.NewNode("Plain")
-	s := mermaid(c)
+	s := c.Mermaid()
 	if !strings.Contains(s, `n1@{ label: "DB", icon: "fa:fa-database" }`) {
 		t.Fatalf("missing icon node:\n%s", s)
 	}

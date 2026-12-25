@@ -1,84 +1,71 @@
 package ndor
 
 import (
-	ndorlib "github.com/zrcoder/ndor/internal/core/ndor"
-	"github.com/zrcoder/ndor/internal/core/prelude"
-	"github.com/zrcoder/ndor/internal/core/xgoerr"
+	"github.com/zrcoder/ndor/internal/core/classfile"
+	"github.com/zrcoder/ndor/internal/core/draw"
 )
-
-const XGoPackage = true
 
 const Preserve = "preserve"
 
-type App struct {
-	xgoerr.App
-	prelude.Base
-	Ctx *ndorlib.Context
-}
-
-func XGot_App_Main(a xgoerr.Runner) { a.MainEntry() }
-
-func (a *App) SetContext(c *ndorlib.Context) { a.Ctx = c }
-
 func (a *App) Color(args ...any) {
-	rgba, err := ndorlib.ParseColor(args...)
+	rgba, err := draw.ParseColor(args...)
 	if err != nil {
-		a.SetErr(err)
+		classfile.SetErr(a, err)
 		return
 	}
-	a.Ctx.SetRGBA255(int(rgba.R), int(rgba.G), int(rgba.B), int(rgba.A))
+	a.context().SetRGBA255(int(rgba.R), int(rgba.G), int(rgba.B), int(rgba.A))
 }
 
 func (a *App) Rectangle(x, y, w, h float64, r ...float64) {
 	if len(r) == 0 {
-		a.Ctx.DrawRectangle(x, y, w, h)
+		a.context().DrawRectangle(x, y, w, h)
 	} else {
-		a.Ctx.DrawRoundedRectangle(x, y, w, h, r[0])
+		a.context().DrawRoundedRectangle(x, y, w, h, r[0])
 	}
 }
 
 func (a *App) Circle(x, y, r float64) {
-	a.Ctx.DrawCircle(x, y, r)
+	a.context().DrawCircle(x, y, r)
 }
 
 func (a *App) Clip() {
-	a.Ctx.Clip()
+	a.context().Clip()
 }
 
 func (a *App) Ellipse(x, y, rx, ry float64) {
-	a.Ctx.DrawEllipse(x, y, rx, ry)
+	a.context().DrawEllipse(x, y, rx, ry)
 }
 
 func (a *App) From(x, y float64) {
-	a.Ctx.MoveTo(x, y)
+	a.context().MoveTo(x, y)
 }
 
 func (a *App) To(x, y float64) {
-	a.Ctx.LineTo(x, y)
+	a.context().LineTo(x, y)
 }
 
 func (a *App) Dash(args ...float64) {
-	a.Ctx.SetDash(args...)
+	a.context().SetDash(args...)
 }
 
 func (a *App) LineWidth(width float64) {
-	a.Ctx.SetLineWidth(width)
+	a.context().SetLineWidth(width)
 }
 
 func (a *App) Text(s string, x, y float64, textSize ...float64) {
-	a.Ctx.DrawString(s, x, y, textSize...)
+	a.context().DrawString(s, x, y, textSize...)
 }
 
 func (a *App) Arc(x, y, r, angle1, angle2 float64) {
-	angle1 = ndorlib.Radians(angle1)
-	angle2 = ndorlib.Radians(angle2)
-	a.Ctx.DrawArc(x, y, r, angle1, angle2)
+	angle1 = draw.Radians(angle1)
+	angle2 = draw.Radians(angle2)
+	a.context().DrawArc(x, y, r, angle1, angle2)
 }
 
 func (a *App) EllipseArc(x, y, rx, ry, angle1, angle2 float64) {
-	angle1 = ndorlib.Radians(angle1)
-	angle2 = ndorlib.Radians(angle2)
-	a.Ctx.DrawEllipticalArc(x, y, rx, ry, angle1, angle2)
+	angle1 = draw.Radians(angle1)
+	angle2 = draw.Radians(angle2)
+	a.context().DrawEllipticalArc(x, y, rx, ry, angle1, angle2)
 }
 
 func (a *App) Polygon(n int, x, y, r float64, degree ...float64) {
@@ -86,53 +73,53 @@ func (a *App) Polygon(n int, x, y, r float64, degree ...float64) {
 	if len(degree) > 0 {
 		deg = degree[0]
 	}
-	a.Ctx.DrawRegularPolygon(n, x, y, r, ndorlib.Radians(deg))
+	a.context().DrawRegularPolygon(n, x, y, r, draw.Radians(deg))
 }
 
 func (a *App) Translate(x, y float64) {
-	a.Ctx.Translate(x, y)
+	a.context().Translate(x, y)
 }
 
 func (a *App) Scale(x, y float64) {
-	a.Ctx.Scale(x, y)
+	a.context().Scale(x, y)
 }
 
 func (a *App) Rotate(x, y, angle float64) {
-	a.Ctx.RotateAbout(ndorlib.Radians(angle), x, y)
+	a.context().RotateAbout(draw.Radians(angle), x, y)
 }
 
 func (a *App) Bezier(x1, y1, x2, y2 float64, p ...float64) {
 	if len(p) == 2 {
-		a.Ctx.CubicTo(x1, y1, x2, y2, p[0], p[1])
+		a.context().CubicTo(x1, y1, x2, y2, p[0], p[1])
 	} else {
-		a.Ctx.QuadraticTo(x1, y1, x2, y2)
+		a.context().QuadraticTo(x1, y1, x2, y2)
 	}
 }
 
 func (a *App) Fill(mode ...string) {
 	if len(mode) == 1 && mode[0] == Preserve {
-		a.Ctx.FillPreserve()
+		a.context().FillPreserve()
 	} else {
-		a.Ctx.Fill()
+		a.context().Fill()
 	}
 }
 
 func (a *App) Stroke(mode ...string) {
 	if len(mode) == 1 && mode[0] == Preserve {
-		a.Ctx.StrokePreserve()
+		a.context().StrokePreserve()
 	} else {
-		a.Ctx.Stroke()
+		a.context().Stroke()
 	}
 }
 
 func (a *App) Clear() {
-	a.Ctx.Clear()
+	a.context().Clear()
 }
 
 func (a *App) Push() {
-	a.Ctx.Push()
+	a.context().Push()
 }
 
 func (a *App) Pop() {
-	a.Ctx.Pop()
+	a.context().Pop()
 }
