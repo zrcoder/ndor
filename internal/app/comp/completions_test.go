@@ -17,7 +17,7 @@ import (
 )
 
 func TestCompletionsMatchAvailableConstants(t *testing.T) {
-	available := map[string]bool{strings.ToLower(ndorapi.Preserve): true} // injected by RegisterClass
+	available := map[string]bool{}
 	for _, typ := range []reflect.Type{
 		reflect.TypeFor[prelude.Base](), reflect.TypeFor[prelude.FlowBase](),
 		reflect.TypeFor[*flowapi.App](), reflect.TypeFor[*ndorapi.App](), reflect.TypeFor[*turtleapi.App](),

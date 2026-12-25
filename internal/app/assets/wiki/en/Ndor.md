@@ -43,8 +43,8 @@ fill
 | dash | Set dash pattern | variable | No args = solid line; otherwise alternating on/off lengths, e.g. `dash 8, 4` |
 | text | Text | 3 or 4 | text content, then x, y of the start (left end of the baseline); optional fourth arg is the font size (default 13), which applies only to this call |
 | color | Set current color | 1 or 3 or 4 | Color name ("red") or hex (#f00, #ff00ff) or rgba values 0-255, alpha defaults to 255 |
-| fill | Fill current path with current color | 0 or 1 | Clears the path afterwards; "Preserve" keeps it |
-| stroke | Stroke current path with current color | 0 or 1 | Clears the path afterwards; "Preserve" keeps it |
+| fill | Fill current path with current color | 0 or 1 | Clears the path afterwards; `preserve` keeps it |
+| stroke | Stroke current path with current color | 0 or 1 | Clears the path afterwards; `preserve` keeps it |
 | clip | Clip later drawing to current path | 0 | Clears the path; multiple clips intersect |
 | clear | Drop what was drawn, use the current color as the picture background | 0 | |
 | lineWidth | Set line width | 1 | Line width |

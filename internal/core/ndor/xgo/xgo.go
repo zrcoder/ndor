@@ -16,8 +16,7 @@ const (
 	appPath = "github.com/zrcoder/ndor/internal/core/api/ndor"
 )
 
-// "preserve" enables `fill preserve`; Preserve keeps the capitalized spelling.
-func init() { corexgo.RegisterClass(ext, "ndor", appPath, "preserve") }
+func init() { corexgo.RegisterClass(ext, "ndor", appPath) }
 
 func Run(code string) (*ndor.Context, *corexgo.LineError) {
 	c := ndor.NewContext()

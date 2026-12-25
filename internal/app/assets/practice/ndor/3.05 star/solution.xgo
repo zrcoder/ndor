@@ -26,7 +26,7 @@ for i in n + 1 {
 	}
 }
 color 0, 127, 0
-fill Preserve
+fill preserve
 color 0, 127, 0, 130
 lineWidth 16
 stroke

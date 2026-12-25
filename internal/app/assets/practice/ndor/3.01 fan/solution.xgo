@@ -3,7 +3,7 @@ from -10, 0
 bezier -8, -8, 8, 8, 10, 0
 color orange
 lineWidth 8
-fill Preserve
+fill preserve
 dash 1, 10
 color lightblue
 stroke

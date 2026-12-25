@@ -5,7 +5,10 @@ import (
 	"github.com/zrcoder/ndor/internal/core/draw"
 )
 
-const Preserve = "preserve"
+const preserve = "preserve"
+
+// Preserve lets XGo code pass the unquoted constant `preserve`.
+func (*App) Preserve() string { return preserve }
 
 func (a *App) Color(args ...any) {
 	rgba, err := draw.ParseColor(args...)
@@ -97,7 +100,7 @@ func (a *App) Bezier(x1, y1, x2, y2 float64, p ...float64) {
 }
 
 func (a *App) Fill(mode ...string) {
-	if len(mode) == 1 && mode[0] == Preserve {
+	if len(mode) == 1 && mode[0] == preserve {
 		a.context().FillPreserve()
 	} else {
 		a.context().Fill()
@@ -105,7 +108,7 @@ func (a *App) Fill(mode ...string) {
 }
 
 func (a *App) Stroke(mode ...string) {
-	if len(mode) == 1 && mode[0] == Preserve {
+	if len(mode) == 1 && mode[0] == preserve {
 		a.context().StrokePreserve()
 	} else {
 		a.context().Stroke()
