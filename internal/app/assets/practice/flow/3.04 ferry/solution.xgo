@@ -11,6 +11,7 @@ end
 
 link rider, site, "Find Saturday crossings"
 link site, sched, "List sailings"
+// add note and remaining messages
 note right, sched, "Times shift with the tide"
 link sched, port, "Check berth availability"
 link(port, sched, "Berths 2 and 4 open").dotted()

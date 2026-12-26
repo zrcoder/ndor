@@ -1,14 +1,14 @@
-start := node("顾客打开购物车").shape(stadium)
-stock := node("商品都有库存吗？").shape(diamond)
-addr := node("确认收货地址")
-wait := node("提供到货通知，或移除缺货商品")
-pay := node("选择支付方式：微信支付、支付宝或银行卡")
-ok := node("支付成功？").shape(diamond)
-order := node("生成订单").shape(cylinder)
-retry := node("提示失败原因，请顾客重试")
-notify := node("发送短信和邮件通知")
+start := node("Customer opens cart").shape(stadium)
+stock := node("All items in stock?").shape(diamond)
+addr := node("Confirm shipping address")
+wait := node("Notify on arrival or remove out-of-stock item")
+pay := node("Choose payment: WeChat Pay, Alipay, or card")
+ok := node("Payment succeeded?").shape(diamond)
+order := node("Create order").shape(cylinder)
+retry := node("Show error and ask customer to retry")
+notify := node("Send SMS and email")
 
 link start, stock
-link stock, addr, "有"
-link stock, wait, "缺货"
+link stock, addr, "Yes"
+link stock, wait, "Out of stock"
 // finish the rest of the flow

@@ -9,8 +9,8 @@ Flow 用 XGo 代码描述流程图和时序图：节点、形状、样式和连�
 ## Hello Flow
 
 ```go
-a := node("开始").shape(diamond)
-b := node("处理").fill(red)
+a := node("Start").shape(diamond)
+b := node("Process").fill(red)
 link link
 ```
 
@@ -21,8 +21,8 @@ link link
 返回值也可以直接链式设置，效果和逐行赋值相同：
 
 ```go
-node("开始").shape(circle)
-node("判断").shape(diamond).fill("#fef3c7").stroke("#f59e0b")
+node("Start").shape(circle)
+node("Check").shape(diamond).fill("#fef3c7").stroke("#f59e0b")
 a := node("A")
 b := node("B")
 link link
@@ -35,7 +35,7 @@ link link
 `node` 的参数是节点文字。文字里可以用 `\n` 换行：
 
 ```go
-start := node("第一步\n准备数据").shape(oval)
+start := node("Prepare\ndata").shape(oval)
 ```
 
 `shape` 支持以下值（不区分大小写），默认是矩形：
@@ -57,9 +57,9 @@ start := node("第一步\n准备数据").shape(oval)
 | `cloud` | 云 |
 
 ```go
-node("通过？").shape(diamond)
-node("数据库").shape(hexagon)
-node("结束").shape(circle)
+node("Passed?").shape(diamond)
+node("Database").shape(hexagon)
+node("Done").shape(circle)
 ```
 
 用 `icon(name)` 给节点加图标。有 icon 时 `label` 可以为空（只显示图标）。
@@ -69,7 +69,7 @@ node("结束").shape(circle)
 除 `package` 是 Go 关键字需写成 `"package"` 外，其余名字都可以直接作无引号常量使用，如 `.icon(user)`。
 
 ```go
-node("用户").icon(user)
+node("User").icon(user)
 node("").icon(server)
 node("DB").icon(database)
 ```
@@ -79,7 +79,7 @@ node("DB").icon(database)
 可以直接在节点/连线上设置样式：
 
 ```go
-node("成功").fill("#dcfce7").stroke(green).color("#14532d").strokeWidth(2)
+node("Success").fill("#dcfce7").stroke(green).color("#14532d").strokeWidth(2)
 ```
 
 需要复用时，用 `style()` 创建样式对象再 `.style(s)` 应用；`copy()` 可复制后修改。节点和连线样式独立，各取自己认识的属性。
@@ -133,8 +133,8 @@ Flow 根据连线自动做分层布局：
 
 ```go
 direction direction
-a := node("请求")
-b := node("处理")
+a := node("Request")
+b := node("Handler")
 link link
 ```
 
@@ -230,7 +230,7 @@ end
 | `arrowTail(v)` | 边 | 起点：`arrow`/`circle`/`cross`/`none` |
 
 ```go
-n := node("节点").fill("#dbeafe").stroke("#3b82f6").strokeWidth(2).color("#1e3a8a")
+n := node("Node").fill("#dbeafe").stroke("#3b82f6").strokeWidth(2).color("#1e3a8a")
 link(n, node("B")).stroke(transparent)
 ```
 

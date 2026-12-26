@@ -1,3 +1,4 @@
+// Draw a horizontal line in steelblue with line width 8
 color steelblue
 lineWidth 8
 from -250, 0

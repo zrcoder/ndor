@@ -5,7 +5,7 @@
   },
   "hint": {
     "en": "One decision can have several outgoing edges. Add a rejected node and its branch.",
-    "zh-Hans": "一个判断节点可以连出多条线，加一个「驳回」节点，把「拒绝」分支也连上。"
+    "zh-Hans": "一个判断节点可以连出多条线，加一个 Rejected 节点，把 Reject 分支也连上。"
   },
   "cursor": {
     "line": 9,

@@ -5,6 +5,6 @@
   },
   "hint": {
     "en": "`arc x, y, r, start, end` uses degrees; positive is counter-clockwise.",
-    "zh-Hans": "`arc x, y, r, 起始角, 终止角` 用度，逆时针为正。"
+    "zh-Hans": "`arc x, y, r, start angle, end angle` 用度，逆时针为正。"
   }
 }

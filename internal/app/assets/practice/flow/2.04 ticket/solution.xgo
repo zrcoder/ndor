@@ -9,5 +9,6 @@ link ticket, blocked
 link blocked, urgent, "Yes"
 link blocked, queue, "No"
 link urgent, engineer
+// link queue and engineer to reply
 link queue, reply
 link engineer, reply

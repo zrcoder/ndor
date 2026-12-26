@@ -5,6 +5,7 @@ colors := [
     "red", "orange", "yellow", "green", "blue", "violet", "indigo", "white",
 ]
 
+// for c <- colors { arc 0,0,r,0,180; fill; r -= 50 }
 r := 400.0
 
 for c <- colors {

@@ -1,5 +1,6 @@
 scale 40, 40
 from -10, 0
+// bezier ... fill preserve ... dash 1,10 ... stroke
 bezier -8, -8, 8, 8, 10, 0
 color orange
 lineWidth 8

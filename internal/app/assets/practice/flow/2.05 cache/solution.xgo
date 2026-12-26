@@ -12,6 +12,7 @@ link(cache, reply, "Hit").thick()
 link cache, db, "Miss"
 link db, render
 link render, reply
+// add the remaining edges
 link(render, cache, "write back").dotted()
 link(cache, peer, "replicate").dotted().bi()
 link(reply, metrics).head(circle)

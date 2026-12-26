@@ -1,3 +1,4 @@
-a := node("开始")
-b := node("结束")
+a := node("Start")
+b := node("End")
+// link a to b
 link a, b

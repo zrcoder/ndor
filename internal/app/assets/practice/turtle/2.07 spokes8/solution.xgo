@@ -1,3 +1,4 @@
+// Draw the shape with as few lines as you can.
 for i := range 8 {
 	right float64(i)*45
 	step 10

@@ -5,6 +5,6 @@
   },
   "hint": {
     "en": "`ellipseArc x, y, rx, ry, start, end` carves a segment from an ellipse.",
-    "zh-Hans": "`ellipseArc x, y, rx, ry, 起始角, 终止角` 在椭圆上截取一段。"
+    "zh-Hans": "`ellipseArc x, y, rx, ry, start angle, end angle` 在椭圆上截取一段。"
   }
 }

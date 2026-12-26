@@ -1,2 +1,3 @@
+// Draw a 90x40 rectangle with corner radius 10
 rectangle 0, 0, 90, 40, 10
 stroke

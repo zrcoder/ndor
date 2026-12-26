@@ -1,4 +1,4 @@
-node("成功").
+node("Success").
 	shape(circle).
 	fill("#dcfce7").
 	stroke(green).

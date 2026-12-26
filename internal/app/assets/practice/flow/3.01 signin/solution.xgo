@@ -8,6 +8,7 @@ api := node("Profile API")
 
 link user, app, `Click "Sign in"`
 link app, auth, "Redirect with client ID"
+// complete the sign-in sequence
 link auth, user, "Show the sign-in page"
 link user, auth, "Enter credentials"
 link(auth, app, "Redirect with a code").dotted()

@@ -1,4 +1,5 @@
 func polygon(n int, side float64) {
+	// TODO: repeat n times — step side, then turn 360/n degrees
 	for range n {
 		step side
 		right 360.0 / float64(n)

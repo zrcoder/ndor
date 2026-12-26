@@ -1,8 +1,8 @@
-start := node("提交申请").shape(oval)
-check := node("主管审批").shape(diamond)
-pass := node("通过")
-reject := node("驳回")
+start := node("Submit request").shape(oval)
+check := node("Manager review").shape(diamond)
+pass := node("Approved")
+reject := node("Rejected")
 
-link start, check, "提交"
-link check, pass, "同意"
+link start, check, "Submit"
+link check, pass, "Approve"
 // add the reject branch

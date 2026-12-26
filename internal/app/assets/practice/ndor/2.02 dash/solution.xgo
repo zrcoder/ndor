@@ -1,3 +1,4 @@
+// Stroke a 400x300 rectangle with dashes
 dash 8, 4
 rectangle -200, -120, 400, 240
 stroke

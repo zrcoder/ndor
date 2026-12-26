@@ -8,6 +8,7 @@ mon := node("Monitoring")
 loop "For each batch of 10 servers"
 	link cd, lb, "Drain the batch"
 	link cd, web, "Install release 4.12"
+	// add parallel health checks and finish the loop
 	par "Health checks"
 		link cd, web, "GET /healthz"
 	and "Error budget"

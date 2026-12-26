@@ -1,3 +1,4 @@
+// Define genPoints to build 5 vertices, then connect every other one
 type point struct {
 	x, y float64
 }

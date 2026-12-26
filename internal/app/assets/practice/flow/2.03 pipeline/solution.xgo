@@ -1,8 +1,9 @@
-source := node("日志采集")
+source := node("Log collector")
 buffer := node("Kafka")
-clean := node("清洗")
-sink := node("数据仓库").shape(cylinder)
+clean := node("Clean")
+sink := node("Data warehouse").shape(cylinder)
 
-link source, buffer, "写入"
-link buffer, clean, "消费"
-link clean, sink, "入库"
+// link the pipeline in order
+link source, buffer, "Write"
+link buffer, clean, "Consume"
+link clean, sink, "Load"

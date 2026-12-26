@@ -7,6 +7,7 @@ link sched, pool, "Request a runner for build 2817"
 runner := node("Ephemeral runner")
 create runner
 link pool, runner, "Start a fresh VM"
+// finish the runner lifecycle
 link(runner, sched, "Ready").dotted()
 link sched, runner, "Run the build"
 critical "Upload artifacts"

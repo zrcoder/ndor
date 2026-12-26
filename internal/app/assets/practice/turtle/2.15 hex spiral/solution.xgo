@@ -1,3 +1,4 @@
+// Draw the shape with as few lines as you can.
 d := 5
 for range 5 {
 	step d

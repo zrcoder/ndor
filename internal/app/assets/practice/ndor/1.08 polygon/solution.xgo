@@ -1,3 +1,4 @@
+// Draw a regular pentagon, then a version rotated by 20 degrees
 polygon 5, 0, 0, 40
 stroke
 polygon 5, 0, 0, 40, 20

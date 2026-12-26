@@ -10,4 +10,5 @@ b := node("B").body(func() {
 })
 
 link x, b, "xb"
+// link y to z
 link y, z, "yz"

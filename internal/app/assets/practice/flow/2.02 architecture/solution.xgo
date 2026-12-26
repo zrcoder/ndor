@@ -1,10 +1,11 @@
-user := node("用户").icon(user)
+user := node("User").icon(user)
 lb := node("").icon(server)
-app := node("应用服务").fill("#eef2ff").stroke("#4f46e5").icon("api")
+app := node("App service").fill("#eef2ff").stroke("#4f46e5").icon("api")
 cache := node("").shape(cylinder).fill("#fff7ed").stroke("#ea580c").icon(database)
 db := node("PostgreSQL").shape(cylinder).fill("#f0fdf4").stroke("#16a34a").icon(database)
 
 link user, lb, "HTTPS"
-link lb, app, "转发"
-link app, cache, "缓存"
-link app, db, "读写"
+link lb, app, "Forward"
+// link app to cache and db
+link app, cache, "Cache"
+link app, db, "Read/write"

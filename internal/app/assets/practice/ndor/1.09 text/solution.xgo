@@ -1,3 +1,4 @@
 color orange
+// Write Hello! at (0, 0) and Hi ndor at (0, 40) with font size 36
 text "Hello!", 0, 0
 text "Hi ndor", 0, 40, 36

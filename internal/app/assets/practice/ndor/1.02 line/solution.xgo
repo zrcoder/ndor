@@ -1,3 +1,5 @@
+// Draw a line from (-20, -15) to (35, 50)
 from -20, -15
 to 35, 50
+// Don't forget to stroke
 stroke

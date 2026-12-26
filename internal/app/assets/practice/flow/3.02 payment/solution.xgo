@@ -9,7 +9,7 @@ alt "Card approved"
 	link(pay, shop, "Authorization ID").dotted()
 	link shop, db, "Mark the order as paid"
 	link shop, pay, "Capture the payment"
-else_ "Card declined"
+else_ "Card declined" // handle declined branch
 	link(pay, shop, "Declined, insufficient funds").dotted()
 	link shop, db, "Mark the order as failed"
 else_ "No answer in 10 seconds"

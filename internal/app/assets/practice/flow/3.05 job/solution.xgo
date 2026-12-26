@@ -8,6 +8,7 @@ store := node("S3 bucket").type(database)
 
 link editor, api, "POST /photos"
 link api, store, "Put the original"
+// enqueue, respond, and finish the async job flow
 link(api, jobs, "Enqueue a resize job").async()
 link(api, editor, "202 Accepted").dotted()
 link(jobs, worker, "Deliver the job").async()

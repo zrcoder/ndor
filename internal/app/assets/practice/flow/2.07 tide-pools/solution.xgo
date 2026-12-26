@@ -3,6 +3,7 @@ pools := node("Tide pools").body(func() {
     temp := node("Temperature")
     salt := node("Salinity")
     light := node("Light")
+	// add invisible links inside this container
     link(temp, salt).stroke(transparent)
     link(salt, light).stroke(transparent)
 })
