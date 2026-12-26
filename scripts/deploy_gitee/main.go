@@ -137,7 +137,7 @@ func ensureRelease(token, tag string) string {
 			return id
 		}
 	}
-	body, _ := json.Marshal(map[string]string{"access_token": token, "tag_name": tag, "name": tag, "body": "Ndor " + tag, "target_commitish": "master"})
+	body, _ := json.Marshal(map[string]string{"access_token": token, "tag_name": tag, "name": tag, "body": "Ndor " + tag, "target_commitish": "main"})
 	b, _ = req("POST", repo+"/releases", "application/json", bytes.NewReader(body))
 	id := idOf(b)
 	if id == "" {
