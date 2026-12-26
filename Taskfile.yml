@@ -12,12 +12,12 @@ tasks:
     cmds:
       - go tool mygo vet .
       - go vet ./...
-      - goimports -w .
   fix:
     cmds:
       - go tool mygo install-skills
       - go tool mygo migrate-ui -write .
       - go fix ./...
+      - goimports -w .
   dev:
     cmd: go tool mygo dev
   build:
