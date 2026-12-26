@@ -70,10 +70,3 @@ func SetEnabled(on bool) {
 	enabled = on
 	mu.Unlock()
 }
-
-// Enabled reports whether cues play.
-func Enabled() bool {
-	mu.Lock()
-	defer mu.Unlock()
-	return enabled
-}
