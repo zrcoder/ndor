@@ -52,6 +52,10 @@ jobs:
             echo "GOOS=$goos"
             GOOS=$goos go vet ./...
           done
+      - name: Check function order
+        run: go run github.com/tho/callorder/cmd/callorder@v0.1.3 -function ./...
+      - name: Check type order
+        run: go run github.com/manuelarte/funcorder@v0.6.1 -constructor -struct-method=false ./...
       - name: Check formatting
         run: test -z "$(gofmt -l .)"
 

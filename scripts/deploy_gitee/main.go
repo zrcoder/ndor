@@ -72,6 +72,17 @@ func main() {
 	fmt.Println("==> https://gitee.com/rdor/ndor/releases/tag/" + tag)
 }
 
+func humanSize(n int64) string {
+	switch {
+	case n >= 1024*1024:
+		return fmt.Sprintf("%.1f MB", float64(n)/1024/1024)
+	case n >= 1024:
+		return fmt.Sprintf("%.1f KB", float64(n)/1024)
+	default:
+		return fmt.Sprintf("%d B", n)
+	}
+}
+
 func promptHidden(prompt string) string {
 	fmt.Print(prompt)
 	var s string
@@ -95,34 +106,6 @@ func promptHidden(prompt string) string {
 		die("token required")
 	}
 	return s
-}
-
-func req(method, url, ct string, body io.Reader) ([]byte, int) {
-	r, err := http.NewRequest(method, url, body)
-	checkErr(err)
-	if ct != "" {
-		r.Header.Set("Content-Type", ct)
-	}
-	resp, err := http.DefaultClient.Do(r)
-	checkErr(err)
-	defer resp.Body.Close()
-	b, _ := io.ReadAll(resp.Body)
-	return b, resp.StatusCode
-}
-
-func idStr(v any) string {
-	switch n := v.(type) {
-	case float64:
-		return strconv.FormatFloat(n, 'f', 0, 64)
-	case string:
-		return n
-	default:
-		s := fmt.Sprint(v)
-		if s == "<nil>" {
-			return ""
-		}
-		return s
-	}
 }
 
 func ensureRelease(token, tag string) string {
@@ -174,15 +157,17 @@ func upload(token, rid, file string) {
 	}
 }
 
-func humanSize(n int64) string {
-	switch {
-	case n >= 1024*1024:
-		return fmt.Sprintf("%.1f MB", float64(n)/1024/1024)
-	case n >= 1024:
-		return fmt.Sprintf("%.1f KB", float64(n)/1024)
-	default:
-		return fmt.Sprintf("%d B", n)
+func req(method, url, ct string, body io.Reader) ([]byte, int) {
+	r, err := http.NewRequest(method, url, body)
+	checkErr(err)
+	if ct != "" {
+		r.Header.Set("Content-Type", ct)
 	}
+	resp, err := http.DefaultClient.Do(r)
+	checkErr(err)
+	defer resp.Body.Close()
+	b, _ := io.ReadAll(resp.Body)
+	return b, resp.StatusCode
 }
 
 func checkErr(err error) {
@@ -190,4 +175,20 @@ func checkErr(err error) {
 		die(err)
 	}
 }
+
 func die(v any) { fmt.Fprintln(os.Stderr, v); os.Exit(1) }
+
+func idStr(v any) string {
+	switch n := v.(type) {
+	case float64:
+		return strconv.FormatFloat(n, 'f', 0, 64)
+	case string:
+		return n
+	default:
+		s := fmt.Sprint(v)
+		if s == "<nil>" {
+			return ""
+		}
+		return s
+	}
+}

@@ -23,3 +23,7 @@
 安装包可从 [Gitee Releases](https://gitee.com/rdor/ndor/releases) 下载。
 
 更多平台/架构的安装包见 [GitHub Releases](https://github.com/zrcoder/ndor/releases)。
+
+## 参与贡献
+
+开发流程与代码规范见 [CONTRIBUTING.md](CONTRIBUTING.md)。

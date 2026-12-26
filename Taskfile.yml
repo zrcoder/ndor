@@ -12,12 +12,18 @@ tasks:
     cmds:
       - go tool mygo vet .
       - go vet ./...
+      # Function and method order (callorder owns these; `task fix` rewrites them).
+      - go run github.com/tho/callorder/cmd/callorder@v0.1.3 -function ./...
+      # Constructor after its type declaration (callorder never moves types).
+      - go run github.com/manuelarte/funcorder@v0.6.1 -constructor -struct-method=false ./...
   fix:
     cmds:
       - go tool mygo install-skills
       - go tool mygo migrate-ui -write .
       - go fix ./...
       - goimports -w .
+      # Reorder top-level functions by call graph (callorder).
+      - go run github.com/tho/callorder/cmd/callorder@v0.1.3 -function -fix ./...
   dev:
     cmd: go tool mygo dev
   build:

@@ -4,3 +4,5 @@
 !.github/**
 /app
 /build
+/screenshot
+/deploy_gitee
