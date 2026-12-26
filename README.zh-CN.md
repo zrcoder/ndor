@@ -18,6 +18,10 @@
 
 每个模块都有教程模式，包含关卡、提示和参考解答。
 
+## XGo 用法
+
+Ndor 是一个 [XGo](https://github.com/goplus/xgo) classfile 框架：在 `.gox` 文件中绘图（`*_ndor.gox` 画布、`*_flow.gox` 流程图），即可得到 SVG。示例见 [examples](examples/)。
+
 ## 下载
 
 安装包可从 [Gitee Releases](https://gitee.com/rdor/ndor/releases) 下载。

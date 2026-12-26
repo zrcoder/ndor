@@ -1,0 +1,24 @@
+package main
+
+import (
+	"fmt"
+	"os"
+)
+
+func main() {
+	flower, err := new(flower).svg() // work type is named after the .gox file stem
+	if err != nil {
+		panic(err)
+	}
+	payment, err := new(payment).svg()
+	if err != nil {
+		panic(err)
+	}
+	if err := os.WriteFile("flower-preview.svg", flower, 0644); err != nil {
+		panic(err)
+	}
+	if err := os.WriteFile("payment-preview.svg", payment, 0644); err != nil {
+		panic(err)
+	}
+	fmt.Println("wrote flower-preview.svg and payment-preview.svg")
+}
