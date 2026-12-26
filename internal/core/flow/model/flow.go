@@ -83,7 +83,7 @@ type Edge struct {
 
 func (n *Node) Shape(shape string) *Node { n.shape = shape; return n }
 
-// Type sets the sequence participant type (boundary, control, entity, queue, database, collections).
+// Type sets the sequence participant type.
 func (n *Node) Type(kind string) *Node { n.kind = kind; return n }
 
 func (n *Node) Create() *Node { n.created = true; return n }

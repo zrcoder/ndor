@@ -121,8 +121,7 @@ func TestErrorKeepsCaretBlinking(t *testing.T) {
 	if !tt.HasText("boom") || !tt.Focused("Code") {
 		t.Fatal("error block or editor focus missing after run")
 	}
-	// Remaking the editor on Bump stops its blink with the caret frozen in
-	// its current phase, which is invisible half the time.
+	// Remaking the editor freezes its caret blink in a hidden phase.
 	prev := append([]byte(nil), tt.Image().Pix...)
 	toggles := 0
 	for range 24 {

@@ -12,8 +12,7 @@ import (
 	"github.com/goplus/mod/modfile"
 	"github.com/zrcoder/ndor/internal/core/classfile"
 
-	// Adds 1024 reflectx icall slots on top of the default 512 so the
-	// ndor, turtle and flow App method tables can coexist (about 564 slots).
+	// Adds 1024 icall slots for the ndor, turtle and flow App tables.
 	_ "github.com/goplus/reflectx/icall/icall1024"
 )
 

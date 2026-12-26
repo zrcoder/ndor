@@ -88,7 +88,6 @@ func (w *Workspace) openHelp() {
 	w.help.Open()
 }
 
-// FocusEditor focuses the code editor.
 func (w *Workspace) FocusEditor() {
 	w.focusEditor = true
 	w.Bump()
@@ -123,8 +122,7 @@ func (w *Workspace) errorLine() int {
 	return line
 }
 
-// markError highlights the error line. It uses no diagnostics: their
-// squiggle and hover card would repeat the error block below the line.
+// No diagnostics: their squiggle and hover repeat the error block below.
 func (w *Workspace) markError(t *ui.Theme) {
 	if line := w.errorLine(); line >= 0 {
 		w.Editor.LineBackgrounds = []editor.LineBackground{{First: line, Last: line, Color: t.Danger.Alpha(0.12)}}
@@ -143,8 +141,7 @@ func (w *Workspace) markError(t *ui.Theme) {
 
 // errorBlock shows the message under its line, moving with the text.
 func errorBlock(line int, msg string) editor.Block {
-	// Keyed by the message so markError's repeated SetBlocks reuses the
-	// element while the error is unchanged, and rebuilds it for a new one.
+	// Keyed by message so SetBlocks reuses the element while unchanged.
 	return editor.Block{Line: line, Height: 24, Label: msg, Key: msg,
 		Content: func(e ui.Element, _ editor.Block) {
 			e.Style(s.Padding(2, 0)).Children(func() {
@@ -172,8 +169,7 @@ func (w *Workspace) View() {
 				ui.Spacer()
 				CopyButton("Copy", false, w.copy, func() string { return w.Editor.Buffer.String() })
 			})
-			// Kept mounted: remaking the editor detaches it and stops its
-			// caret blink, which freezes the caret hidden in the off phase.
+			// Kept mounted: remaking the editor freezes its caret blink.
 			ui.Box().Key("code").Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
 				w.editorEl = editor.View(w.Editor).Style(s.Width(s.Fill), s.Height(s.Fill))
 			})

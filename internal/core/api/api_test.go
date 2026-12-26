@@ -8,9 +8,7 @@ import (
 	"testing"
 )
 
-// TestClassfileIsWiringOnly guards the split between host wiring (classfile.go)
-// and the module's XGo API (<module>.go). Public API methods and extra
-// declarations belong in <module>.go.
+// Guards classfile.go as wiring only; public API belongs in <module>.go.
 func TestClassfileIsWiringOnly(t *testing.T) {
 	for _, mod := range []string{"ndor", "turtle", "flow"} {
 		path := filepath.Join(mod, "classfile.go")

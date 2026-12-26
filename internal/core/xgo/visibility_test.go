@@ -9,10 +9,7 @@ import (
 	turtlexgo "github.com/zrcoder/ndor/internal/core/turtle/xgo"
 )
 
-// TestHostHelpersHidden keeps the Go-side App wiring out of the XGo language.
-// Host state and errors are injected through unexported methods on classfile.App;
-// if any of them become exported, they show up as user-callable functions and
-// in completions (setContext(nil) even crashes the current run).
+// Keeps classfile.App host helpers unexported and invisible to XGo.
 func TestHostHelpersHidden(t *testing.T) {
 	runs := map[string]func(string) error{
 		"ndor": func(code string) error {

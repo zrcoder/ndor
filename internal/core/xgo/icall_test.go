@@ -9,11 +9,7 @@ import (
 	turtlexgo "github.com/zrcoder/ndor/internal/core/turtle/xgo"
 )
 
-// TestIcallCapacity guards the reflectx icall pool shared by the three
-// classfile Apps. Each classfile's first compile binds its whole App method
-// table, and the slots add up; if the shared pool runs out ixgo calls
-// log.Fatalf and the app exits. Keep 2x headroom over current usage and bump
-// the icall import in classfile.go (e.g. icall1024 -> icall2048) when this fails.
+// Guards the shared icall pool; bump icall1024 if headroom runs low.
 func TestIcallCapacity(t *testing.T) {
 	if _, err := ndorxgo.Run(""); err != nil {
 		t.Fatalf("ndor: %v", err)

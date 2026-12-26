@@ -8,7 +8,6 @@ import (
 // Tone is a message's kind.
 type Tone uint8
 
-// The four tones.
 const (
 	ToneInfo Tone = iota
 	ToneSuccess

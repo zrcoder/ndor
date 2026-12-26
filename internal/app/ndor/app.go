@@ -134,7 +134,6 @@ func (a *App) Bump() { a.ws.Bump() }
 
 // reset restores the current level or free code.
 func (a *App) reset() {
-	// Use Bump instead of c.Invalidate
 	a.Bump()
 	if a.level != nil {
 		a.selectLevel(a.levelSel)

@@ -64,7 +64,7 @@ func FloatButtons(helpImg, runImg *ui.Bitmap, onHelp, onRun, onSettings func()) 
 			})
 	})
 	ui.Column().Key("run-float").Style(s.Bottom(0), s.Right(10), s.Position(s.Absolute)).Children(func() {
-		// Keep the caret in the editor: the error marks shown after a run must not hide it.
+		// Keep the caret: error marks must not hide it.
 		ImageButton(runImg, runLabel, onRun).KeepFocus()
 	})
 }

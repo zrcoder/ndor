@@ -5,4 +5,4 @@ reject := node("驳回")
 
 link start, check, "提交"
 link check, pass, "同意"
-// add the "拒绝" branch
+// add the reject branch

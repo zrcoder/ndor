@@ -28,7 +28,6 @@ func (a *App) resultView() {
 		a.result.View(a.result.tone, a.result.title, "", func(close func()) {
 			r := &a.result
 			m := locales.In(c.Locale())
-			// UI Row with gap
 			ui.Row().Style(s.Gap(2)).Children(func() {
 				for i := range 3 {
 					star, color := assets.Icon("star"), s.Palette.TextMuted

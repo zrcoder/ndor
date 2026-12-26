@@ -200,7 +200,6 @@ func (a *App) loadSolution() {
 
 // canvas draws the turtle graphics.
 func (a *App) canvas() {
-	// Use Live/Bump pattern
 	m := locales.In(ui.Current().Locale())
 	ui.Themed(ui.LightTheme()).Style(s.Width(s.Percent(50)), s.Height(s.Fill)).Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Height(40)).Children(func() {
