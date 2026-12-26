@@ -1,8 +1,8 @@
 package assets
 
 import (
+	"bytes"
 	"io/fs"
-	"strings"
 	"sync"
 
 	"github.com/egoist/mygo/ui"
@@ -13,6 +13,20 @@ var (
 	iconCache = map[string]*ui.SVG{}
 	fillCache = map[string]*ui.SVG{}
 )
+
+// Icon returns the icon named name.
+func Icon(name string) *ui.SVG {
+	iconMu.Lock()
+	defer iconMu.Unlock()
+	return parseIcon(name, false)
+}
+
+// FilledIcon returns a filled Lucide icon by name.
+func FilledIcon(name string) *ui.SVG {
+	iconMu.Lock()
+	defer iconMu.Unlock()
+	return parseIcon(name, true)
+}
 
 func parseIcon(name string, filled bool) *ui.SVG {
 	cache := iconCache
@@ -27,23 +41,9 @@ func parseIcon(name string, filled bool) *ui.SVG {
 		panic("icon: " + name)
 	}
 	if filled {
-		data = []byte(strings.Replace(string(data), `fill="none"`, `fill="currentColor"`, 1))
+		data = bytes.Replace(data, []byte(`fill="none"`), []byte(`fill="currentColor"`), 1)
 	}
 	s := ui.MustParseSVG(data)
 	cache[name] = s
 	return s
-}
-
-// Icon returns the icon named name.
-func Icon(name string) *ui.SVG {
-	iconMu.Lock()
-	defer iconMu.Unlock()
-	return parseIcon(name, false)
-}
-
-// FilledIcon returns a filled Lucide icon by name.
-func FilledIcon(name string) *ui.SVG {
-	iconMu.Lock()
-	defer iconMu.Unlock()
-	return parseIcon(name, true)
 }

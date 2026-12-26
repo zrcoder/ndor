@@ -11,11 +11,6 @@ type Cmd struct {
 	Color [4]uint8
 }
 
-func (a *App) push(kind string, val float64) {
-	cmds := a.commandList()
-	*cmds = append(*cmds, Cmd{Kind: kind, Val: val})
-}
-
 // Step moves the turtle d steps (user units, 1 = 1 grid cell);
 // a negative d moves it backward. d may be an int or a float.
 func (a *App) Step(d any) {
@@ -63,4 +58,9 @@ func (a *App) Pen(args ...string) {
 		return
 	}
 	a.push("penDown", 0)
+}
+
+func (a *App) push(kind string, val float64) {
+	cmds := a.commandList()
+	*cmds = append(*cmds, Cmd{Kind: kind, Val: val})
 }

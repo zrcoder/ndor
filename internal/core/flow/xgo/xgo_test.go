@@ -12,19 +12,6 @@ import (
 	corexgo "github.com/zrcoder/ndor/internal/core/xgo"
 )
 
-func buildSVG(t *testing.T, code string) string {
-	t.Helper()
-	c, lerr := Run(code)
-	if lerr != nil {
-		t.Fatalf("Run: %v", lerr)
-	}
-	d, err := flowlib.Build(c)
-	if err != nil {
-		t.Fatalf("Build: %v", err)
-	}
-	return string(d.SVG())
-}
-
 func TestRunContextIsolation(t *testing.T) {
 	first := buildSVG(t, `node("first-only")`)
 	second := buildSVG(t, `node("second-only")`)
@@ -110,4 +97,17 @@ func TestRunRuntimePanicDoesNotLeakSlot(t *testing.T) {
 func TestRegisterClassIdempotent(t *testing.T) {
 	corexgo.RegisterClass(ext, "flow", appPath)
 	buildSVG(t, `node("ok")`)
+}
+
+func buildSVG(t *testing.T, code string) string {
+	t.Helper()
+	c, lerr := Run(code)
+	if lerr != nil {
+		t.Fatalf("Run: %v", lerr)
+	}
+	d, err := flowlib.Build(c)
+	if err != nil {
+		t.Fatalf("Build: %v", err)
+	}
+	return string(d.SVG())
 }

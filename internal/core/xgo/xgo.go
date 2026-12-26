@@ -41,6 +41,29 @@ func New(err error) *LineError {
 	return &LineError{Number: line, Msg: msg}
 }
 
+// FindLine returns the line of the first statement whose leading word is
+// flag, or -1 when none does.
+func FindLine(code, flag string) int {
+	j := 0
+	for line := range strings.SplitSeq(code, "\n") {
+		j++
+		fields := strings.Fields(line)
+		if len(fields) == 0 {
+			continue
+		}
+		word, _, _ := strings.Cut(fields[0], "(")
+		if strings.EqualFold(word, flag) {
+			return j
+		}
+	}
+	return -1
+}
+
+func firstLine(s string) string {
+	s, _, _ = strings.Cut(s, "\n")
+	return s
+}
+
 // parseLine extracts a 1-based line from "main<ext>:N:" messages.
 func parseLine(msg string) (int, string) {
 	_, after, ok := strings.Cut(msg, "main")
@@ -74,27 +97,4 @@ func parseLine(msg string) (int, string) {
 	}
 	s = strings.TrimLeft(s, " \t")
 	return n, strings.TrimSpace(s)
-}
-
-// FindLine returns the line of the first statement whose leading word is
-// flag, or -1 when none does.
-func FindLine(code, flag string) int {
-	j := 0
-	for line := range strings.SplitSeq(code, "\n") {
-		j++
-		fields := strings.Fields(line)
-		if len(fields) == 0 {
-			continue
-		}
-		word, _, _ := strings.Cut(fields[0], "(")
-		if strings.EqualFold(word, flag) {
-			return j
-		}
-	}
-	return -1
-}
-
-func firstLine(s string) string {
-	s, _, _ = strings.Cut(s, "\n")
-	return s
 }

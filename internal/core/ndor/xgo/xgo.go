@@ -16,8 +16,6 @@ const (
 	appPath = "github.com/zrcoder/ndor/internal/core/api/ndor"
 )
 
-func init() { corexgo.RegisterClass(ext, "ndor", appPath) }
-
 func Run(code string) (*ndor.Context, *corexgo.LineError) {
 	c := ndor.NewContext()
 	err := corexgo.Run(ext, appPath, code, func(a corexgo.Runner) {
@@ -28,3 +26,5 @@ func Run(code string) (*ndor.Context, *corexgo.LineError) {
 	}
 	return c, err
 }
+
+func init() { corexgo.RegisterClass(ext, "ndor", appPath) }

@@ -17,14 +17,6 @@ import (
 //go:embed *.png svg wiki practice
 var FS embed.FS
 
-func read(name string) []byte {
-	data, err := fs.ReadFile(FS, name)
-	if err != nil {
-		panic(err)
-	}
-	return data
-}
-
 // ReadFile returns an embedded file as a string.
 func ReadFile(name string) (string, error) {
 	data, err := fs.ReadFile(FS, name)
@@ -85,4 +77,12 @@ func DocLoader(module string) func(locale string) string {
 		data, _ := fs.ReadFile(FS, path)
 		return string(data)
 	}
+}
+
+func read(name string) []byte {
+	data, err := fs.ReadFile(FS, name)
+	if err != nil {
+		panic(err)
+	}
+	return data
 }

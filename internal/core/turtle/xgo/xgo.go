@@ -16,8 +16,6 @@ const (
 	appPath = "github.com/zrcoder/ndor/internal/core/api/turtle"
 )
 
-func init() { corexgo.RegisterClass(ext, "turtle", appPath) }
-
 func Run(code string) ([]api.Cmd, *corexgo.LineError) {
 	var cmds []api.Cmd
 	err := corexgo.Run(ext, appPath, code, func(a corexgo.Runner) {
@@ -28,3 +26,5 @@ func Run(code string) ([]api.Cmd, *corexgo.LineError) {
 	}
 	return cmds, err
 }
+
+func init() { corexgo.RegisterClass(ext, "turtle", appPath) }

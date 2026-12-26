@@ -43,14 +43,19 @@ func Color(args ...any) (icolor.RGBA, bool) {
 	return icolor.RGBA{}, false
 }
 
-func clampByte(v float64) uint8 {
-	if v <= 0 {
-		return 0
+// Float converts an xgo numeric argument to float64.
+func Float(param any) (float64, bool) {
+	switch v := param.(type) {
+	case int:
+		return float64(v), true
+	case uint:
+		return float64(v), true
+	case float32:
+		return float64(v), true
+	case float64:
+		return v, true
 	}
-	if v >= 255 {
-		return 255
-	}
-	return uint8(v)
+	return 0, false
 }
 
 func hexColor(s string) (icolor.RGBA, bool) {
@@ -74,17 +79,12 @@ func hexColor(s string) (icolor.RGBA, bool) {
 	return icolor.RGBA{}, false
 }
 
-// Float converts an xgo numeric argument to float64.
-func Float(param any) (float64, bool) {
-	switch v := param.(type) {
-	case int:
-		return float64(v), true
-	case uint:
-		return float64(v), true
-	case float32:
-		return float64(v), true
-	case float64:
-		return v, true
+func clampByte(v float64) uint8 {
+	if v <= 0 {
+		return 0
 	}
-	return 0, false
+	if v >= 255 {
+		return 255
+	}
+	return uint8(v)
 }

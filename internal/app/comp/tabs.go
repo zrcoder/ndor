@@ -75,20 +75,6 @@ func newTabIndicator(list ui.Element, items []ui.Element, activeTab *ui.Signal[i
 	return ti
 }
 
-func (ti *tabIndicator) itemBox(idx int) (ui.Rect, bool) {
-	if idx < 0 || idx >= len(ti.items) || !ti.items[idx].Valid() {
-		return ui.Rect{}, false
-	}
-	b := ti.items[idx].LayoutBounds()
-	cb := ti.list.LayoutBounds()
-	if b.W <= 0 || b.H <= 0 || cb.W <= 0 || cb.H <= 0 {
-		return ui.Rect{}, false
-	}
-	return ui.Rect{X: b.X - cb.X, Y: b.Y - cb.Y, W: b.W, H: b.H}, true
-}
-
-func (ti *tabIndicator) jump(r ui.Rect) { ti.x.Jump(r.X); ti.w.Jump(r.W) }
-
 func (ti *tabIndicator) rect(listRect ui.Rect) (ui.Rect, bool) {
 	sel := ti.selected()
 	box, ok := ti.itemBox(sel)
@@ -113,3 +99,17 @@ func (ti *tabIndicator) rect(listRect ui.Rect) (ui.Rect, bool) {
 	}
 	return rect, true
 }
+
+func (ti *tabIndicator) itemBox(idx int) (ui.Rect, bool) {
+	if idx < 0 || idx >= len(ti.items) || !ti.items[idx].Valid() {
+		return ui.Rect{}, false
+	}
+	b := ti.items[idx].LayoutBounds()
+	cb := ti.list.LayoutBounds()
+	if b.W <= 0 || b.H <= 0 || cb.W <= 0 || cb.H <= 0 {
+		return ui.Rect{}, false
+	}
+	return ui.Rect{X: b.X - cb.X, Y: b.Y - cb.Y, W: b.W, H: b.H}, true
+}
+
+func (ti *tabIndicator) jump(r ui.Rect) { ti.x.Jump(r.X); ti.w.Jump(r.W) }

@@ -72,11 +72,19 @@ type Program struct {
 	ghost        []seg
 }
 
-// New returns an empty program with a cleared turtle.
-func New() *Program {
-	var s state
-	s.clear()
-	return &Program{state: s, homeAngle: 90, defaultColor: [4]uint8{20, 20, 20, 255}}
+// Compile runs xgo code and queues its drawing operations.
+func Compile(code string) (*Program, *corexgo.LineError) {
+	return compile(code, New())
+}
+
+// CompileLevel compiles code with level start, stars and obstacles.
+func CompileLevel(code string, level Level) (*Program, *corexgo.LineError) {
+	p, err := compile(code, NewLevel(level))
+	if err != nil {
+		return p, err
+	}
+	p.simulate()
+	return p, nil
 }
 
 // NewLevel returns an idle program placed at the level's start.
@@ -96,37 +104,11 @@ func NewLevel(level Level) *Program {
 	return p
 }
 
-// levelBounds returns the pixel rectangle covering the level's content.
-func levelBounds(level Level) (pt, pt) {
-	minX, minY := level.Start.X, level.Start.Y
-	maxX, maxY := minX, minY
-	include := func(x, y float32) {
-		minX, maxX = min(minX, x), max(maxX, x)
-		minY, maxY = min(minY, y), max(maxY, y)
-	}
-	for _, s := range level.Stars {
-		include(s.X, s.Y)
-	}
-	for _, o := range level.Obstacles {
-		include(o.X, o.Y)
-		include(o.X+obstacleW, o.Y+obstacleH)
-	}
-	return pt{minX * cell, minY * cell}, pt{maxX * cell, maxY * cell}
-}
-
-// Compile runs xgo code and queues its drawing operations.
-func Compile(code string) (*Program, *corexgo.LineError) {
-	return compile(code, New())
-}
-
-// CompileLevel compiles code with level start, stars and obstacles.
-func CompileLevel(code string, level Level) (*Program, *corexgo.LineError) {
-	p, err := compile(code, NewLevel(level))
-	if err != nil {
-		return p, err
-	}
-	p.simulate()
-	return p, nil
+// New returns an empty program with a cleared turtle.
+func New() *Program {
+	var s state
+	s.clear()
+	return &Program{state: s, homeAngle: 90, defaultColor: [4]uint8{20, 20, 20, 255}}
 }
 
 func compile(code string, p *Program) (*Program, *corexgo.LineError) {
@@ -163,6 +145,75 @@ func compile(code string, p *Program) (*Program, *corexgo.LineError) {
 	}
 	return p, nil
 }
+
+// levelBounds returns the pixel rectangle covering the level's content.
+func levelBounds(level Level) (pt, pt) {
+	minX, minY := level.Start.X, level.Start.Y
+	maxX, maxY := minX, minY
+	include := func(x, y float32) {
+		minX, maxX = min(minX, x), max(maxX, x)
+		minY, maxY = min(minY, y), max(maxY, y)
+	}
+	for _, s := range level.Stars {
+		include(s.X, s.Y)
+	}
+	for _, o := range level.Obstacles {
+		include(o.X, o.Y)
+		include(o.X+obstacleW, o.Y+obstacleH)
+	}
+	return pt{minX * cell, minY * cell}, pt{maxX * cell, maxY * cell}
+}
+
+// Advance applies the next queued operation.
+func (p *Program) Advance() {
+	if p.Done() {
+		return
+	}
+	o := p.ops[p.idx]
+	p.idx++
+
+	switch o.kind {
+	case "collect":
+		i := int(o.val)
+		if i >= 0 && i < len(p.collected) {
+			p.collected[i] = true
+		}
+	case "stop":
+		p.stopped = true
+	default:
+		p.apply(&p.state, o)
+	}
+}
+
+// Done reports whether all queued operations have been applied.
+func (p *Program) Done() bool { return p.idx >= len(p.ops) }
+
+// Collected reports which stars the path has reached.
+func (p *Program) Collected() []bool { return p.collected }
+
+// SetGhost keeps another program's trail to draw as a light dashed guide.
+func (p *Program) SetGhost(q *Program) {
+	q.state.flushCur()
+	p.ghost = q.state.segments
+}
+
+// AllCollected reports whether every star was reached.
+func (p *Program) AllCollected() bool {
+	if p.level == nil || len(p.collected) == 0 {
+		return false
+	}
+	for _, ok := range p.collected {
+		if !ok {
+			return false
+		}
+	}
+	return true
+}
+func (p *Program) Stopped() bool { return p.stopped }
+
+func (p *Program) Steps() int { return p.steps }
+
+func (p *Program) Lines() int { return p.lines }
 
 // simulate walks the replay ops once, inserting collect and stop events.
 func (p *Program) simulate() {
@@ -202,9 +253,6 @@ func (p *Program) blocked(q pt) bool {
 	return false
 }
 
-// Done reports whether all queued operations have been applied.
-func (p *Program) Done() bool { return p.idx >= len(p.ops) }
-
 // apply runs one drawing op on t, using the program's home and pen defaults.
 func (p *Program) apply(t *state, o op) {
 	switch o.kind {
@@ -226,50 +274,3 @@ func (p *Program) apply(t *state, o op) {
 		t.homeTo(p.homePt, p.homeAngle)
 	}
 }
-
-// Advance applies the next queued operation.
-func (p *Program) Advance() {
-	if p.Done() {
-		return
-	}
-	o := p.ops[p.idx]
-	p.idx++
-
-	switch o.kind {
-	case "collect":
-		i := int(o.val)
-		if i >= 0 && i < len(p.collected) {
-			p.collected[i] = true
-		}
-	case "stop":
-		p.stopped = true
-	default:
-		p.apply(&p.state, o)
-	}
-}
-
-// Collected reports which stars the path has reached.
-func (p *Program) Collected() []bool { return p.collected }
-
-// SetGhost keeps another program's trail to draw as a light dashed guide.
-func (p *Program) SetGhost(q *Program) {
-	q.state.flushCur()
-	p.ghost = q.state.segments
-}
-
-// AllCollected reports whether every star was reached.
-func (p *Program) AllCollected() bool {
-	if p.level == nil || len(p.collected) == 0 {
-		return false
-	}
-	for _, ok := range p.collected {
-		if !ok {
-			return false
-		}
-	}
-	return true
-}
-
-func (p *Program) Stopped() bool { return p.stopped }
-func (p *Program) Steps() int    { return p.steps }
-func (p *Program) Lines() int    { return p.lines }

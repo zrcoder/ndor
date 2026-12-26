@@ -5,27 +5,6 @@ import (
 	"github.com/zrcoder/ndor/internal/core/prelude"
 )
 
-func funcCompletion(label, detail string) editor.Completion {
-	return editor.Completion{Label: label, Kind: editor.CompletionFunction, Detail: detail}
-}
-
-func methodCompletion(label, detail string) editor.Completion {
-	return editor.Completion{Label: label, Kind: editor.CompletionMethod, Detail: detail}
-}
-
-func varCompletion(label, detail string) editor.Completion {
-	return editor.Completion{Label: label, Kind: editor.CompletionVariable, Detail: detail}
-}
-
-func colorCompletions() []editor.Completion {
-	out := make([]editor.Completion, 0, len(prelude.ColorNames)+1)
-	out = append(out, varCompletion("transparent", "color"))
-	for _, n := range prelude.ColorNames {
-		out = append(out, varCompletion(n, "color"))
-	}
-	return out
-}
-
 func FlowCompletions() []editor.Completion {
 	base := []editor.Completion{
 		funcCompletion("node", "create node"),
@@ -125,4 +104,25 @@ func TurtleCompletions() []editor.Completion {
 		varCompletion("down", "pen down"),
 	}
 	return append(base, colorCompletions()...)
+}
+
+func methodCompletion(label, detail string) editor.Completion {
+	return editor.Completion{Label: label, Kind: editor.CompletionMethod, Detail: detail}
+}
+
+func funcCompletion(label, detail string) editor.Completion {
+	return editor.Completion{Label: label, Kind: editor.CompletionFunction, Detail: detail}
+}
+
+func colorCompletions() []editor.Completion {
+	out := make([]editor.Completion, 0, len(prelude.ColorNames)+1)
+	out = append(out, varCompletion("transparent", "color"))
+	for _, n := range prelude.ColorNames {
+		out = append(out, varCompletion(n, "color"))
+	}
+	return out
+}
+
+func varCompletion(label, detail string) editor.Completion {
+	return editor.Completion{Label: label, Kind: editor.CompletionVariable, Detail: detail}
 }

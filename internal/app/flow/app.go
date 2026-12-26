@@ -1,11 +1,10 @@
-// Package flow describes the flow workspace UI.
 package flow
 
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-
 	flowlib "github.com/zrcoder/ndor/flow"
+
 	"github.com/zrcoder/ndor/internal/app/assets"
 	"github.com/zrcoder/ndor/internal/app/comp"
 	"github.com/zrcoder/ndor/internal/app/locales"
@@ -34,17 +33,6 @@ type App struct {
 	level    *Level
 	freeBuf  string // editor text kept while tutorial mode is on
 	hint     comp.Alert
-}
-
-func (a *App) compile() {
-	diagram, lineErr := flowlib.Compile(a.ws.Editor.Buffer.String())
-	if lineErr != nil {
-		a.diagram = nil
-		a.ws.MakeError(lineErr.Number, lineErr.Msg)
-		return
-	}
-	a.ws.ClearError()
-	a.diagram = diagram
 }
 
 // New creates a flow app.
@@ -78,6 +66,33 @@ func (a *App) View() {
 	a.notice.View()
 }
 
+// hintView shows the current level's hint with a key button that fills in the
+// reference solution.
+func (a *App) hintView() {
+	a.hint.WatchClose()
+	ui.Show(a.hint.IsOpen, func() {
+		if a.level == nil {
+			return
+		}
+		m, lv := locales.In(ui.Current().Locale()), a.level
+		a.hint.View(comp.ToneInfo, m.Hint(), lv.Hint.String(ui.Current().Locale()), func(close func()) {
+			comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("key-round"), Label: m.Solution(), OnClick: func() {
+				a.useSolution()
+				close()
+			}})
+		})
+	})
+}
+
+// useSolution fills the editor with the level's reference solution.
+func (a *App) useSolution() {
+	if a.level == nil {
+		return
+	}
+	a.ws.Editor.Buffer.Set(a.level.Solution)
+	a.ws.Bump()
+}
+
 func (a *App) canvas() {
 	m := locales.In(ui.Current().Locale())
 	ui.Themed(ui.LightTheme()).Style(s.Width(s.Percent(50)), s.Height(s.Fill)).Children(func() {
@@ -106,6 +121,8 @@ func (a *App) canvas() {
 	})
 }
 
+// selectLevel loads a level's starter code; -1 switches to free drawing.
+
 // buildLevelMenu offers chapters as submenus, marking the current choice.
 func (a *App) buildLevelMenu(menu *ui.Menu) {
 	comp.LevelsMenu(menu, a.levels.levelGroups(), a.levelSel,
@@ -116,7 +133,17 @@ func (a *App) buildLevelMenu(menu *ui.Menu) {
 		})
 }
 
-// selectLevel loads a level's starter code; -1 switches to free drawing.
+// reset restores the current level's starter code, or the free sample.
+func (a *App) reset() {
+	if a.level != nil {
+		a.selectLevel(a.levelSel)
+		return
+	}
+	a.ws.ClearError()
+	a.diagram = nil
+	a.ws.Bump()
+	a.ws.Editor.Buffer.Set(freeCode)
+}
 
 func (a *App) selectLevel(i int) {
 	if i < -1 || i >= len(a.levels.Items) {
@@ -145,18 +172,6 @@ func (a *App) selectLevel(i int) {
 	a.ws.FocusEditor()
 }
 
-// reset restores the current level's starter code, or the free sample.
-func (a *App) reset() {
-	if a.level != nil {
-		a.selectLevel(a.levelSel)
-		return
-	}
-	a.ws.ClearError()
-	a.diagram = nil
-	a.ws.Bump()
-	a.ws.Editor.Buffer.Set(freeCode)
-}
-
 func (a *App) saveImage() {
 	comp.SaveSVG("flow.svg", a.diagram.SVG(), &a.notice)
 }
@@ -164,4 +179,15 @@ func (a *App) saveImage() {
 func (a *App) runCode() {
 	a.compile()
 	a.ws.Bump()
+}
+
+func (a *App) compile() {
+	diagram, lineErr := flowlib.Compile(a.ws.Editor.Buffer.String())
+	if lineErr != nil {
+		a.diagram = nil
+		a.ws.MakeError(lineErr.Number, lineErr.Msg)
+		return
+	}
+	a.ws.ClearError()
+	a.diagram = diagram
 }

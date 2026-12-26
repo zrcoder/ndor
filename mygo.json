@@ -3,7 +3,7 @@
   "identifier": "edu.zrcoder.ndor",
   "version": "0.4.0",
   "out": "build",
-  "icon": "internal/app/assets/icon.png",
+  "icon": "images/icon.png",
   "i18n": {
     "dir": "internal/app/locales",
     "source": "en"

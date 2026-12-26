@@ -25,26 +25,6 @@ const defaultWidth = 2
 
 func (t *state) turn(d float32) { t.angle += d }
 
-// startCur begins a new in-progress stroke at the current position when the pen is down.
-func (t *state) startCur() {
-	if t.down && t.cur == nil {
-		t.cur = []pt{{t.x, t.y}}
-	}
-}
-
-// flushCur archives the current stroke (if it has drawn points) using the current pen style.
-func (t *state) flushCur() {
-	if len(t.cur) > 1 {
-		t.segments = append(t.segments, seg{pts: t.cur, color: t.penColor, width: t.penWidth})
-	}
-	t.cur = nil
-}
-
-func (t *state) penDown() {
-	t.down = true
-	t.startCur()
-}
-
 func (t *state) penUp() {
 	t.down = false
 	t.flushCur()
@@ -65,6 +45,11 @@ func (t *state) clearTo(at pt, angle float32, color [4]uint8) {
 	t.penDown()
 }
 
+func (t *state) penDown() {
+	t.down = true
+	t.startCur()
+}
+
 // setColor archives the current stroke (old color) before switching to the new one.
 func (t *state) setColor(c [4]uint8) {
 	t.flushCur()
@@ -79,6 +64,14 @@ func (t *state) setWidth(w float32) {
 	t.startCur()
 }
 
+// flushCur archives the current stroke (if it has drawn points) using the current pen style.
+func (t *state) flushCur() {
+	if len(t.cur) > 1 {
+		t.segments = append(t.segments, seg{pts: t.cur, color: t.penColor, width: t.penWidth})
+	}
+	t.cur = nil
+}
+
 // step moves d (negative = backward), recording the point when the pen is down.
 func (t *state) step(d float32) {
 	rad := t.angle * math.Pi / 180
@@ -89,4 +82,11 @@ func (t *state) step(d float32) {
 		t.cur = append(t.cur, pt{nx, ny})
 	}
 	t.x, t.y = nx, ny
+}
+
+// startCur begins a new in-progress stroke at the current position when the pen is down.
+func (t *state) startCur() {
+	if t.down && t.cur == nil {
+		t.cur = []pt{{t.x, t.y}}
+	}
 }

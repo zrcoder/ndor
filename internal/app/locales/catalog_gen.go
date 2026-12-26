@@ -154,6 +154,18 @@ func (msgs Messages) Help() string {
 	return Catalog.Format(msgs.locale, "help", nil)
 }
 
+// Run says "Run"
+// in the language the app shows.
+func Run() string {
+	return Catalog.Say("run", nil)
+}
+
+// Run says "Run"
+// in the language of msgs.
+func (msgs Messages) Run() string {
+	return Catalog.Format(msgs.locale, "run", nil)
+}
+
 // Practice says "Practice"
 // in the language the app shows.
 func Practice() string {

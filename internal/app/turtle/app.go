@@ -1,17 +1,18 @@
 package turtle
 
 import (
+	"math/rand/v2"
 	"strings"
 	"time"
 
-	"github.com/zrcoder/ndor/internal/app/sound"
-
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
+	turtlelib "github.com/zrcoder/ndor/internal/core/turtle"
+
 	"github.com/zrcoder/ndor/internal/app/assets"
 	"github.com/zrcoder/ndor/internal/app/comp"
 	"github.com/zrcoder/ndor/internal/app/locales"
-	turtlelib "github.com/zrcoder/ndor/internal/core/turtle"
+	"github.com/zrcoder/ndor/internal/app/sound"
 )
 
 const freeCode = `func branch(size, ratio, angle float64, iterations int) {
@@ -96,6 +97,93 @@ func (a *App) View() {
 	a.notice.View()
 }
 
+// hintView shows the current level's hint with a key button that fills in the
+// reference solution.
+func (a *App) hintView() {
+	a.hint.WatchClose()
+	ui.Show(a.hint.IsOpen, func() {
+		if a.cfg == nil {
+			return
+		}
+		m := locales.In(ui.Current().Locale())
+		a.hint.View(comp.ToneInfo, m.Hint(), a.cfg.Hint.String(ui.Current().Locale()), func(close func()) {
+			alertIcon(m.Solution(), "key-round").OnClick(func() {
+				a.loadSolution()
+				close()
+			})
+		})
+	})
+}
+
+// loadSolution fills the editor with the level's solution.
+func (a *App) loadSolution() {
+	if a.solution == "" {
+		return
+	}
+	a.ws.Editor.Buffer.Set(a.solution)
+}
+
+// canvas draws the turtle graphics.
+func (a *App) canvas() {
+	m := locales.In(ui.Current().Locale())
+	ui.Themed(ui.LightTheme()).Style(s.Width(s.Percent(50)), s.Height(s.Fill)).Children(func() {
+		ui.Row().Style(s.Width(s.Fill), s.Height(40)).Children(func() {
+			if a.cfg != nil {
+				ui.MenuButton(a.index.Levels[a.levelSel], func(menu *ui.Menu) {
+					a.buildLevelMenu(menu)
+				}).Style(s.Margin(0, 2, 0, 10))
+				comp.HelpPopover(m.Hint(), a.cfg.Hint.String(ui.Current().Locale()))
+			}
+			ui.Spacer()
+			if a.prog.Done() && a.resultSVGData != nil {
+				comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("download"), OnClick: a.saveImage})
+			}
+			if a.cfg != nil {
+				comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("rotate-ccw"), OnClick: func() { a.reset() }})
+				if a.levelSel+1 < len(a.index.Levels) {
+					comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("arrow-right"), OnClick: func() { a.selectLevel(a.levelSel + 1) }})
+				}
+			}
+		})
+		ui.Box().Style(s.Grow(1), s.Width(s.Fill), s.Background(s.RGB(255, 255, 255))).DrawOver(func(p *ui.Painter, r ui.Rect) {
+			a.tickStep(p)
+			// Idle shows frame 0; playback cycles walk frames by time.
+			frame := 0
+			if !a.prog.Done() {
+				frame = playbackFrame(p.Now(), a.animStart, len(a.gopher))
+			}
+			a.prog.Draw(p, r, a.gopher[frame])
+		})
+	})
+}
+
+// buildLevelMenu offers chapters as submenus, marking the current choice.
+func (a *App) buildLevelMenu(menu *ui.Menu) {
+	comp.LevelsMenu(menu, a.levelGroups(), a.levelSel,
+		func(i int) string { return a.index.Levels[i] },
+		func(i int) {
+			a.selectLevel(i)
+			tickSound(1)
+		})
+}
+
+// levelGroups returns level indexes grouped by chapter, from each level id's
+// leading digit: 101 is chapter one, 201 is chapter two.
+func (a *App) levelGroups() [][]int {
+	return comp.LevelGroups(len(a.index.Levels), func(i int) string { return a.index.Levels[i] })
+}
+
+// reset restores the current level's starter code and canvas, or free code.
+func (a *App) reset() {
+	if a.cfg != nil {
+		a.selectLevel(a.levelSel)
+		return
+	}
+	a.ws.Editor.Buffer.Set(freeCode)
+	a.prog = turtlelib.New()
+	a.resultSVGData = nil
+}
+
 // selectLevel loads one level and its code; -1 switches to free drawing.
 func (a *App) selectLevel(i int) {
 	if i < -1 || i >= len(a.index.Levels) {
@@ -151,85 +239,51 @@ func (a *App) solutionGuide() *turtlelib.Program {
 	return g
 }
 
-// newProgram returns the level's turtle with its dashed solution guide.
-func (a *App) newProgram() *turtlelib.Program {
-	if a.cfg == nil {
-		return turtlelib.New()
-	}
-	p := turtlelib.NewLevel(a.cfg.Level)
-	if a.guide != nil {
-		p.SetGhost(a.guide)
-	}
-	return p
-}
-
-// levelGroups returns level indexes grouped by chapter, from each level id's
-// leading digit: 101 is chapter one, 201 is chapter two.
-func (a *App) levelGroups() [][]int {
-	return comp.LevelGroups(len(a.index.Levels), func(i int) string { return a.index.Levels[i] })
-}
-
-// buildLevelMenu offers chapters as submenus, marking the current choice.
-func (a *App) buildLevelMenu(menu *ui.Menu) {
-	comp.LevelsMenu(menu, a.levelGroups(), a.levelSel,
-		func(i int) string { return a.index.Levels[i] },
-		func(i int) {
-			a.selectLevel(i)
-			tickSound(1)
-		})
-}
-
-// reset restores the current level's starter code and canvas, or free code.
-func (a *App) reset() {
-	if a.cfg != nil {
-		a.selectLevel(a.levelSel)
+// tickStep applies one queued operation per frame.
+func (a *App) tickStep(p *ui.Painter) {
+	if a.prog.Done() || a.hint.IsOpen() {
 		return
 	}
-	a.ws.Editor.Buffer.Set(freeCode)
-	a.prog = turtlelib.New()
-	a.resultSVGData = nil
-}
-
-// loadSolution fills the editor with the level's solution.
-func (a *App) loadSolution() {
-	if a.solution == "" {
+	now := p.Now()
+	if a.animStart.IsZero() {
+		a.animStart = now
+		a.stepTimer = now.Add(-stepDelay)
+	}
+	if now.Sub(a.stepTimer) < stepDelay {
+		p.AnimationFrame()
 		return
 	}
-	a.ws.Editor.Buffer.Set(a.solution)
+
+	a.prog.Advance()
+	a.stepTimer = now
+
+	if a.prog.Done() {
+		if a.cfg == nil {
+			a.resultSVGData = a.prog.SVG()
+			sound.Play(sound.Success)
+		} else {
+			a.finish()
+		}
+		return
+	}
+	a.steps++
+	tickSound(a.steps)
+	p.AnimationFrame()
 }
 
-// canvas draws the turtle graphics.
-func (a *App) canvas() {
-	m := locales.In(ui.Current().Locale())
-	ui.Themed(ui.LightTheme()).Style(s.Width(s.Percent(50)), s.Height(s.Fill)).Children(func() {
-		ui.Row().Style(s.Width(s.Fill), s.Height(40)).Children(func() {
-			if a.cfg != nil {
-				ui.MenuButton(a.index.Levels[a.levelSel], func(menu *ui.Menu) {
-					a.buildLevelMenu(menu)
-				}).Style(s.Margin(0, 2, 0, 10))
-				comp.HelpPopover(m.Hint(), a.cfg.Hint.String(ui.Current().Locale()))
-			}
-			ui.Spacer()
-			if a.prog.Done() && a.resultSVGData != nil {
-				comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("download"), OnClick: a.saveImage})
-			}
-			if a.cfg != nil {
-				comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("rotate-ccw"), OnClick: func() { a.reset() }})
-				if a.levelSel+1 < len(a.index.Levels) {
-					comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("arrow-right"), OnClick: func() { a.selectLevel(a.levelSel + 1) }})
-				}
-			}
-		})
-		ui.Box().Style(s.Grow(1), s.Width(s.Fill), s.Background(s.RGB(255, 255, 255))).DrawOver(func(p *ui.Painter, r ui.Rect) {
-			a.tickStep(p)
-			// Idle shows frame 0; playback cycles walk frames by time.
-			frame := 0
-			if !a.prog.Done() {
-				frame = playbackFrame(p.Now(), a.animStart, len(a.gopher))
-			}
-			a.prog.Draw(p, r, a.gopher[frame])
-		})
-	})
+// tickSound plays a note every few steps so dense moves do not turn into a buzz.
+func tickSound(steps int) {
+	if steps > 0 && steps%stepSoundEvery == 0 {
+		sound.PlayNote(stepNotes[rand.IntN(len(stepNotes))])
+	}
+}
+
+// playbackFrame returns the sprite frame to draw, never a negative index.
+func playbackFrame(now, start time.Time, count int) int {
+	if count <= 0 {
+		return 0
+	}
+	return max(0, int(now.Sub(start)/gopherFrameDur)) % count
 }
 
 // saveImage writes the current drawing to a file.
@@ -283,36 +337,30 @@ func (a *App) startRun(p *turtlelib.Program) {
 	}
 }
 
-// tickStep applies one queued operation per frame.
-func (a *App) tickStep(p *ui.Painter) {
-	if a.prog.Done() || a.hint.IsOpen() {
-		return
-	}
-	now := p.Now()
-	if a.animStart.IsZero() {
-		a.animStart = now
-		a.stepTimer = now.Add(-stepDelay)
-	}
-	if now.Sub(a.stepTimer) < stepDelay {
-		p.AnimationFrame()
-		return
-	}
+const (
+	stepDelay      = 30 * time.Millisecond
+	gopherFrameDur = 65 * time.Millisecond
+	stepSoundEvery = 10
+)
 
-	a.prog.Advance()
-	a.stepTimer = now
+// stepNotes spans three octaves of the C major pentatonic, so random picks
+// still sound consonant.
+var stepNotes = [15]float64{
+	261.63, 293.66, 329.63, 392.00, 440.00,
+	523.25, 587.33, 659.25, 783.99, 880.00,
+	1046.50, 1174.66, 1318.51, 1567.98, 1760.00,
+}
 
-	if a.prog.Done() {
-		if a.cfg == nil {
-			a.resultSVGData = a.prog.SVG()
-			sound.Play(sound.Success)
-		} else {
-			a.finish()
-		}
-		return
+// newProgram returns the level's turtle with its dashed solution guide.
+func (a *App) newProgram() *turtlelib.Program {
+	if a.cfg == nil {
+		return turtlelib.New()
 	}
-	a.steps++
-	tickSound(a.steps)
-	p.AnimationFrame()
+	p := turtlelib.NewLevel(a.cfg.Level)
+	if a.guide != nil {
+		p.SetGhost(a.guide)
+	}
+	return p
 }
 
 // finish shows the level-end feedback.

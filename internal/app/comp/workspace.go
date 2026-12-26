@@ -70,23 +70,14 @@ func NewWorkspace(cfg WorkspaceConfig) *Workspace {
 	return w
 }
 
+// ClearError removes the marks.
+func (w *Workspace) ClearError() {
+	w.clearError()
+	w.Bump()
+}
+
 // Docs opens the help document modal.
 func (w *Workspace) Docs() { w.help.Open() }
-
-func (w *Workspace) run() {
-	if w.cfg.OnRun != nil {
-		w.cfg.OnRun()
-	}
-}
-
-// openHelp runs the help button action: the app's own when it has one.
-func (w *Workspace) openHelp() {
-	if w.cfg.OnHelp != nil {
-		w.cfg.OnHelp()
-		return
-	}
-	w.help.Open()
-}
 
 func (w *Workspace) FocusEditor() {
 	w.focusEditor = true
@@ -97,62 +88,6 @@ func (w *Workspace) FocusEditor() {
 func (w *Workspace) MakeError(line int, msg string) {
 	w.errLine, w.errMsg = line, msg
 	w.Bump()
-}
-
-// ClearError removes the marks.
-func (w *Workspace) ClearError() {
-	w.clearError()
-	w.Bump()
-}
-
-// clearError removes the marks without asking for a frame.
-func (w *Workspace) clearError() {
-	w.errLine, w.errMsg = 0, ""
-	w.Editor.LineBackgrounds, w.Editor.GutterMarks = nil, nil
-	w.Editor.SetBlocks(nil)
-	w.Editor.Refresh()
-}
-
-// errorLine returns the error's line from 0, or -1.
-func (w *Workspace) errorLine() int {
-	line := w.errLine - 1
-	if w.errMsg == "" || line < 0 || line >= w.Editor.Buffer.LineCount() {
-		return -1
-	}
-	return line
-}
-
-// No diagnostics: their squiggle and hover repeat the error block below.
-func (w *Workspace) markError(t *ui.Theme) {
-	if line := w.errorLine(); line >= 0 {
-		w.Editor.LineBackgrounds = []editor.LineBackground{{First: line, Last: line, Color: t.Danger.Alpha(0.12)}}
-		w.Editor.GutterMarks = []editor.GutterMark{{
-			Line: line, Color: t.Danger, Icon: editor.GutterError, Tooltip: w.errMsg,
-		}}
-		w.Editor.SetBlocks([]editor.Block{errorBlock(line, w.errMsg)})
-	} else if w.errMsg != "" {
-		w.Editor.LineBackgrounds, w.Editor.GutterMarks = nil, nil
-		w.Editor.SetBlocks([]editor.Block{errorBlock(0, w.errMsg)})
-	} else {
-		w.Editor.SetBlocks(nil)
-	}
-	w.Editor.Refresh()
-}
-
-// errorBlock shows the message under its line, moving with the text.
-func errorBlock(line int, msg string) editor.Block {
-	// Keyed by message so SetBlocks reuses the element while unchanged.
-	return editor.Block{Line: line, Height: 24, Label: msg, Key: msg,
-		Content: func(e ui.Element, _ editor.Block) {
-			e.Style(s.Padding(2, 0)).Children(func() {
-				ui.Row().Style(s.Gap(4), s.Padding(2, 6), s.Radius(3),
-					s.Background(s.Palette.Danger), s.Shadow(s.BoxShadow{Y: 2, Blur: 6, Color: s.RGBA(0, 0, 0, 0.2)})).Children(func() {
-					white := s.RGB(255, 255, 255)
-					ui.Icon(assets.Icon("circle-alert")).Style(s.Width(12), s.Height(12), s.TextColor(white))
-					ui.Text(msg).Style(s.FontSize(11), s.TextColor(white), s.SingleLine(true))
-				})
-			})
-		}}
 }
 
 // View renders the workspace.
@@ -199,4 +134,69 @@ func (w *Workspace) View() {
 			w.editorEl.Focus()
 		}
 	})
+}
+
+// clearError removes the marks without asking for a frame.
+func (w *Workspace) clearError() {
+	w.errLine, w.errMsg = 0, ""
+	w.Editor.LineBackgrounds, w.Editor.GutterMarks = nil, nil
+	w.Editor.SetBlocks(nil)
+	w.Editor.Refresh()
+}
+
+// openHelp runs the help button action: the app's own when it has one.
+func (w *Workspace) openHelp() {
+	if w.cfg.OnHelp != nil {
+		w.cfg.OnHelp()
+		return
+	}
+	w.help.Open()
+}
+
+// No diagnostics: their squiggle and hover repeat the error block below.
+func (w *Workspace) markError(t *ui.Theme) {
+	if line := w.errorLine(); line >= 0 {
+		w.Editor.LineBackgrounds = []editor.LineBackground{{First: line, Last: line, Color: t.Danger.Alpha(0.12)}}
+		w.Editor.GutterMarks = []editor.GutterMark{{
+			Line: line, Color: t.Danger, Icon: editor.GutterError, Tooltip: w.errMsg,
+		}}
+		w.Editor.SetBlocks([]editor.Block{errorBlock(line, w.errMsg)})
+	} else if w.errMsg != "" {
+		w.Editor.LineBackgrounds, w.Editor.GutterMarks = nil, nil
+		w.Editor.SetBlocks([]editor.Block{errorBlock(0, w.errMsg)})
+	} else {
+		w.Editor.SetBlocks(nil)
+	}
+	w.Editor.Refresh()
+}
+
+// errorLine returns the error's line from 0, or -1.
+func (w *Workspace) errorLine() int {
+	line := w.errLine - 1
+	if w.errMsg == "" || line < 0 || line >= w.Editor.Buffer.LineCount() {
+		return -1
+	}
+	return line
+}
+
+// errorBlock shows the message under its line, moving with the text.
+func errorBlock(line int, msg string) editor.Block {
+	// Keyed by message so SetBlocks reuses the element while unchanged.
+	return editor.Block{Line: line, Height: 24, Label: msg, Key: msg,
+		Content: func(e ui.Element, _ editor.Block) {
+			e.Style(s.Padding(2, 0)).Children(func() {
+				ui.Row().Style(s.Gap(4), s.Padding(2, 6), s.Radius(3),
+					s.Background(s.Palette.Danger), s.Shadow(s.BoxShadow{Y: 2, Blur: 6, Color: s.RGBA(0, 0, 0, 0.2)})).Children(func() {
+					white := s.RGB(255, 255, 255)
+					ui.Icon(assets.Icon("circle-alert")).Style(s.Width(12), s.Height(12), s.TextColor(white))
+					ui.Text(msg).Style(s.FontSize(11), s.TextColor(white), s.SingleLine(true))
+				})
+			})
+		}}
+}
+
+func (w *Workspace) run() {
+	if w.cfg.OnRun != nil {
+		w.cfg.OnRun()
+	}
 }

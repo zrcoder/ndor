@@ -33,10 +33,6 @@ func SetRunTimeout(d time.Duration) { runTimeout.Store(int64(d)) }
 
 func IsTimeout(err *LineError) bool { return err != nil && err.Timeout }
 
-func timeoutError() *LineError {
-	return &LineError{Number: -1, Msg: "execution timeout", Timeout: true}
-}
-
 // Re-register qexp under pkgPath so the classfile finds App; idempotent per ext.
 func RegisterClass(ext, shortPath, pkgPath string) {
 	classMu.Lock()
@@ -97,4 +93,8 @@ func Run(ext, pkgPath, code string, setup func(a Runner)) *LineError {
 		return New(err)
 	}
 	return appErr.Load()
+}
+
+func timeoutError() *LineError {
+	return &LineError{Number: -1, Msg: "execution timeout", Timeout: true}
 }

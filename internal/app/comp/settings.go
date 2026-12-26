@@ -37,44 +37,6 @@ func LoadPrefs() {
 	mygo.Theme.SetSource(mygo.ThemeSource(pref.Theme))
 }
 
-func readPrefs() {
-	dir, err := mygo.App.Path(mygo.PathUserData)
-	if err != nil {
-		return
-	}
-	if data, err := os.ReadFile(filepath.Join(dir, prefsName)); err == nil {
-		_ = json.Unmarshal(data, &pref)
-	}
-}
-
-func savePrefs() {
-	dir, err := mygo.App.Path(mygo.PathUserData)
-	if err != nil {
-		return
-	}
-	data, _ := json.Marshal(pref)
-	_ = os.MkdirAll(dir, 0o755)
-	_ = os.WriteFile(filepath.Join(dir, prefsName), data, 0o644)
-}
-
-var (
-	settingsSound    = ui.NewSignal(true)
-	settingsPractice = ui.NewSignal(false)
-	settingsTheme    = ui.NewSignal(0)
-	settingsLang     = ui.NewSignal(0)
-	practice         = ui.NewSignal(false)
-	syncing          bool
-)
-
-func syncSettings() {
-	// syncing keeps the theme/language watchers from playing a cue before any user pick.
-	syncing = true
-	settingsSound.Set(pref.Sound)
-	settingsTheme.Set(max(slices.Index(themeVals, pref.Theme), 0))
-	settingsLang.Set(max(slices.Index(langTags, mygo.App.ChosenLocale()), 0))
-	syncing = false
-}
-
 // WatchSettings follows settings signals and applies/saves changes.
 func WatchSettings() {
 	WatchChange(settingsSound.Get, func(on, _ bool) {
@@ -110,6 +72,82 @@ func WatchSettings() {
 	})
 }
 
+// OpenSettings opens the settings dialog.
+func OpenSettings() {
+	syncSettings()
+	settingsDialogOpen.Set(true)
+}
+
+var (
+	settingsSound    = ui.NewSignal(true)
+	settingsPractice = ui.NewSignal(false)
+	settingsTheme    = ui.NewSignal(0)
+	settingsLang     = ui.NewSignal(0)
+	practice         = ui.NewSignal(false)
+	syncing          bool
+)
+
+// SettingsDialog renders the settings dialog.
+func SettingsDialog() {
+	open := settingsDialogOpen
+	ui.Show(open.Get, func() {
+		m := locales.In(ui.Current().Locale())
+		ui.Dialog(open, func(panel ui.Element) {
+			panel.Label(m.Settings()).Style(s.Radius(6), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Padding(12), s.Gap(12))
+			panel.Children(func() {
+				ui.Row().Style(s.Width(s.Fill), s.Align(s.Center)).Children(func() {
+					ui.Text(m.Settings()).Style(s.FontSize(16))
+					ui.Spacer()
+					ui.ButtonBase().Label(m.Close()).Style(s.Padding(4), s.Radius(4), s.Hover(s.Background(s.Palette.SurfaceHover))).
+						OnClick(func() { open.Set(false) }).
+						Children(func() { ui.Icon(assets.Icon("x")).Style(s.Width(16), s.Height(16), s.TextColor(s.Palette.Text)) })
+				})
+				ui.Row().Style(s.Gap(16), s.Align(s.Start)).Children(func() {
+					ui.Column().Style(s.Gap(8)).Children(func() {
+						toggleSetting(m.Sound(), "volume-2", "volume-x", settingsSound)
+						segments(m.Theme(), settingsTheme, []string{"monitor", "sun", "moon"}, []string{m.System(), m.Light(), m.Dark()})
+					})
+					ui.Column().Style(s.Gap(8)).Children(func() {
+						toggleSetting(m.Practice(), "book-open", "book-open", settingsPractice)
+						segments(m.Language(), settingsLang, []string{"monitor", "", ""}, []string{m.System(), "En", "文"})
+					})
+				})
+			})
+		})
+	})
+}
+
+func readPrefs() {
+	dir, err := mygo.App.Path(mygo.PathUserData)
+	if err != nil {
+		return
+	}
+	if data, err := os.ReadFile(filepath.Join(dir, prefsName)); err == nil {
+		_ = json.Unmarshal(data, &pref)
+	}
+}
+
+func savePrefs() {
+	dir, err := mygo.App.Path(mygo.PathUserData)
+	if err != nil {
+		return
+	}
+	data, _ := json.Marshal(pref)
+	_ = os.MkdirAll(dir, 0o755)
+	_ = os.WriteFile(filepath.Join(dir, prefsName), data, 0o644)
+}
+
+func syncSettings() {
+	// syncing keeps the theme/language watchers from playing a cue before any user pick.
+	syncing = true
+	settingsSound.Set(pref.Sound)
+	settingsTheme.Set(max(slices.Index(themeVals, pref.Theme), 0))
+	settingsLang.Set(max(slices.Index(langTags, mygo.App.ChosenLocale()), 0))
+	syncing = false
+}
+
+var settingsDialogOpen = ui.NewSignal(false)
+
 func toggleSetting(label, iconOn, iconOff string, on *ui.Signal[bool]) {
 	ui.Column().Style(s.Gap(4)).Children(func() {
 		ui.Text(label)
@@ -143,44 +181,6 @@ func segments(label string, selected *ui.Signal[int], icons, labels []string) {
 					ui.Text(text).Style(s.SingleLine(true))
 				})
 			}
-		})
-	})
-}
-
-var settingsDialogOpen = ui.NewSignal(false)
-
-// OpenSettings opens the settings dialog.
-func OpenSettings() {
-	syncSettings()
-	settingsDialogOpen.Set(true)
-}
-
-// SettingsDialog renders the settings dialog.
-func SettingsDialog() {
-	open := settingsDialogOpen
-	ui.Show(open.Get, func() {
-		m := locales.In(ui.Current().Locale())
-		ui.Dialog(open, func(panel ui.Element) {
-			panel.Label(m.Settings()).Style(s.Radius(6), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Padding(12), s.Gap(12))
-			panel.Children(func() {
-				ui.Row().Style(s.Width(s.Fill), s.Align(s.Center)).Children(func() {
-					ui.Text(m.Settings()).Style(s.FontSize(16))
-					ui.Spacer()
-					ui.ButtonBase().Label(m.Close()).Style(s.Padding(4), s.Radius(4), s.Hover(s.Background(s.Palette.SurfaceHover))).
-						OnClick(func() { open.Set(false) }).
-						Children(func() { ui.Icon(assets.Icon("x")).Style(s.Width(16), s.Height(16), s.TextColor(s.Palette.Text)) })
-				})
-				ui.Row().Style(s.Gap(16), s.Align(s.Start)).Children(func() {
-					ui.Column().Style(s.Gap(8)).Children(func() {
-						toggleSetting(m.Sound(), "volume-2", "volume-x", settingsSound)
-						segments(m.Theme(), settingsTheme, []string{"monitor", "sun", "moon"}, []string{m.System(), m.Light(), m.Dark()})
-					})
-					ui.Column().Style(s.Gap(8)).Children(func() {
-						toggleSetting(m.Practice(), "book-open", "book-open", settingsPractice)
-						segments(m.Language(), settingsLang, []string{"monitor", "", ""}, []string{m.System(), "En", "文"})
-					})
-				})
-			})
 		})
 	})
 }

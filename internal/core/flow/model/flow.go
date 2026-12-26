@@ -99,9 +99,16 @@ func (n *Node) Style(s *Style) *Node {
 	return n
 }
 
-func (n *Node) Fill(v string) *Node         { n.style.fill = v; return n }
-func (n *Node) Stroke(v string) *Node       { n.style.stroke = v; return n }
-func (n *Node) Color(v string) *Node        { n.style.color = v; return n }
+func mergeNodeStyle(dst, src *Style) {
+	mergeStr(&dst.fill, src.fill)
+	mergeStr(&dst.stroke, src.stroke)
+	mergeStr(&dst.color, src.color)
+	mergePtr(&dst.strokeWidth, src.strokeWidth)
+}
+func (n *Node) Fill(v string) *Node   { n.style.fill = v; return n }
+func (n *Node) Stroke(v string) *Node { n.style.stroke = v; return n }
+func (n *Node) Color(v string) *Node  { n.style.color = v; return n }
+
 func (n *Node) StrokeWidth(v float32) *Node { n.style.strokeWidth = &v; return n }
 
 // Body makes the node a container and runs fn to build its children.
@@ -122,10 +129,32 @@ func (e *Edge) Style(s *Style) *Edge {
 	}
 	return e
 }
+func mergeEdgeStyle(dst, src *Style) {
+	mergeStr(&dst.stroke, src.stroke)
+	mergePtr(&dst.strokeWidth, src.strokeWidth)
+	mergePtr(&dst.opacity, src.opacity)
+	mergeStr(&dst.arrowKind, src.arrowKind)
+	mergeStr(&dst.arrowHead, src.arrowHead)
+	mergeStr(&dst.arrowTail, src.arrowTail)
+}
+func mergeStr(dst *string, src string) {
+	if src != "" {
+		*dst = src
+	}
+}
 
-func (e *Edge) Stroke(v string) *Edge       { e.style.stroke = v; return e }
+func mergePtr[T any](dst **T, src *T) {
+	if src != nil {
+		v := *src
+		*dst = &v
+	}
+}
+
+func (e *Edge) Stroke(v string) *Edge { e.style.stroke = v; return e }
+
 func (e *Edge) StrokeWidth(v float32) *Edge { e.style.strokeWidth = &v; return e }
-func (e *Edge) Opacity(v float32) *Edge     { e.style.opacity = &v; return e }
+
+func (e *Edge) Opacity(v float32) *Edge { e.style.opacity = &v; return e }
 
 func (e *Edge) Thick(v ...bool) *Edge { e.style.ArrowThick(v...); return e }
 
@@ -165,35 +194,6 @@ func (e *Edge) Head(v string) *Edge { e.style.ArrowHead(v); return e }
 
 // Tail sets the source end marker: arrow, circle, cross, none.
 func (e *Edge) Tail(v string) *Edge { e.style.ArrowTail(v); return e }
-
-func mergeNodeStyle(dst, src *Style) {
-	mergeStr(&dst.fill, src.fill)
-	mergeStr(&dst.stroke, src.stroke)
-	mergeStr(&dst.color, src.color)
-	mergePtr(&dst.strokeWidth, src.strokeWidth)
-}
-
-func mergeEdgeStyle(dst, src *Style) {
-	mergeStr(&dst.stroke, src.stroke)
-	mergePtr(&dst.strokeWidth, src.strokeWidth)
-	mergePtr(&dst.opacity, src.opacity)
-	mergeStr(&dst.arrowKind, src.arrowKind)
-	mergeStr(&dst.arrowHead, src.arrowHead)
-	mergeStr(&dst.arrowTail, src.arrowTail)
-}
-
-func mergeStr(dst *string, src string) {
-	if src != "" {
-		*dst = src
-	}
-}
-
-func mergePtr[T any](dst **T, src *T) {
-	if src != nil {
-		v := *src
-		*dst = &v
-	}
-}
 
 type direction uint8
 
@@ -257,11 +257,6 @@ func (c *Context) Sequence() { c.kind = kindSequence }
 
 // Autonumber enables message numbering in sequence diagrams.
 func (c *Context) Autonumber() { c.autonumber = true }
-
-func (c *Context) pushBlock(kind, label string) {
-	c.seq = append(c.seq, seqItem{kind: kind, label: label})
-	c.blockStack = append(c.blockStack, kind)
-}
 
 // Alt starts an alt block.
 func (c *Context) Alt(label string) { c.pushBlock("alt", label) }
@@ -381,6 +376,11 @@ func (c *Context) Mermaid() string {
 	return flowchartMermaid(c)
 }
 
+func (c *Context) pushBlock(kind, label string) {
+	c.seq = append(c.seq, seqItem{kind: kind, label: label})
+	c.blockStack = append(c.blockStack, kind)
+}
+
 func sequenceMermaid(c *Context) string {
 	var b strings.Builder
 	b.WriteString("sequenceDiagram\n")
@@ -476,21 +476,6 @@ func sequenceMermaid(c *Context) string {
 		}
 	}
 	return b.String()
-}
-
-func nodeIDs(nodes []*Node) (map[*Node]string, []*Node) {
-	ids := map[*Node]string{}
-	var all []*Node
-	var walk func([]*Node)
-	walk = func(ns []*Node) {
-		for _, n := range ns {
-			all = append(all, n)
-			ids[n] = fmt.Sprintf("n%d", len(all))
-			walk(n.children)
-		}
-	}
-	walk(nodes)
-	return ids, all
 }
 
 func participantLine(n *Node, id string) string {
@@ -592,37 +577,32 @@ func flowchartMermaid(c *Context) string {
 	return b.String()
 }
 
-func nodeStyleParts(s Style) []string {
-	var parts []string
-	fill := s.fill
-	if fill == "" {
-		fill = "transparent"
+func dirName(d direction) string {
+	switch d {
+	case dirUp:
+		return "BT"
+	case dirLeft:
+		return "RL"
+	case dirRight:
+		return "LR"
+	default:
+		return "TD"
 	}
-	parts = append(parts, "fill:"+fill)
-	if s.stroke != "" {
-		parts = append(parts, "stroke:"+s.stroke)
-	}
-	if s.strokeWidth != nil {
-		parts = append(parts, fmt.Sprintf("stroke-width:%v", *s.strokeWidth))
-	}
-	if s.color != "" {
-		parts = append(parts, "color:"+s.color)
-	}
-	return parts
 }
 
-func edgeStyleParts(s Style) []string {
-	var parts []string
-	if s.stroke != "" {
-		parts = append(parts, "stroke:"+s.stroke)
+func nodeIDs(nodes []*Node) (map[*Node]string, []*Node) {
+	ids := map[*Node]string{}
+	var all []*Node
+	var walk func([]*Node)
+	walk = func(ns []*Node) {
+		for _, n := range ns {
+			all = append(all, n)
+			ids[n] = fmt.Sprintf("n%d", len(all))
+			walk(n.children)
+		}
 	}
-	if s.strokeWidth != nil {
-		parts = append(parts, fmt.Sprintf("stroke-width:%v", *s.strokeWidth))
-	}
-	if s.opacity != nil {
-		parts = append(parts, fmt.Sprintf("opacity:%v", *s.opacity))
-	}
-	return parts
+	walk(nodes)
+	return ids, all
 }
 
 func nodeShape(n *Node) string {
@@ -654,6 +634,8 @@ func nodeShape(n *Node) string {
 	}
 	return open + label + close
 }
+
+func quote(s string) string { return "\"" + s + "\"" }
 
 func edgeArrow(e *Edge) string {
 	line := "--"
@@ -715,25 +697,43 @@ func edgeArrow(e *Edge) string {
 	return left + line + right + "|" + esc(e.Label) + "|"
 }
 
-func dirName(d direction) string {
-	switch d {
-	case dirUp:
-		return "BT"
-	case dirLeft:
-		return "RL"
-	case dirRight:
-		return "LR"
-	default:
-		return "TD"
-	}
-}
-
-func quote(s string) string { return "\"" + s + "\"" }
-
 func esc(s string) string {
 	s = strings.ReplaceAll(s, "\\", "\\\\")
 	s = strings.ReplaceAll(s, "\"", "#quot;")
 	s = strings.ReplaceAll(s, "|", "#124;")
 	s = strings.ReplaceAll(s, "\n", "<br/>")
 	return s
+}
+
+func edgeStyleParts(s Style) []string {
+	var parts []string
+	if s.stroke != "" {
+		parts = append(parts, "stroke:"+s.stroke)
+	}
+	if s.strokeWidth != nil {
+		parts = append(parts, fmt.Sprintf("stroke-width:%v", *s.strokeWidth))
+	}
+	if s.opacity != nil {
+		parts = append(parts, fmt.Sprintf("opacity:%v", *s.opacity))
+	}
+	return parts
+}
+
+func nodeStyleParts(s Style) []string {
+	var parts []string
+	fill := s.fill
+	if fill == "" {
+		fill = "transparent"
+	}
+	parts = append(parts, "fill:"+fill)
+	if s.stroke != "" {
+		parts = append(parts, "stroke:"+s.stroke)
+	}
+	if s.strokeWidth != nil {
+		parts = append(parts, fmt.Sprintf("stroke-width:%v", *s.strokeWidth))
+	}
+	if s.color != "" {
+		parts = append(parts, "color:"+s.color)
+	}
+	return parts
 }

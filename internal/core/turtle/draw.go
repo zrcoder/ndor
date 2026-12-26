@@ -111,6 +111,31 @@ func (p *Program) Draw(painter *ui.Painter, r ui.Rect, gopher *ui.Bitmap) {
 	drawGopher(painter, gopher, sx(pos), sy(pos), p.state.angle)
 }
 
+func parseCSSColor(v string) (s.Color, bool) {
+	c, err := s.ParseHex(v)
+	if err != nil {
+		return s.Color{}, false
+	}
+	return c, true
+}
+
+func isLight(c s.Color) bool {
+	return int(c.R)*299+int(c.G)*587+int(c.B)*114 > 150000
+}
+
+// drawObstacles draws every obstacle as a fixed-size tree; all of them block.
+func drawObstacles(p *ui.Painter, obstacles []Obstacle, cx, cy, scale float32) {
+	for _, o := range obstacles {
+		x, y := cx+o.X*cell*scale, cy-(o.Y+obstacleH)*cell*scale
+		w, h := obstacleW*cell*scale, obstacleH*cell*scale
+		p.Fill(ui.Rect{X: x + w*0.38, Y: y + h*0.5, W: w * 0.24, H: h * 0.5}, s.RGB(140, 100, 60), 2)
+		path := ui.Path{}
+		path.Circle(x+w/2, y+h*0.45, min(w, h)*0.42)
+		p.FillPath(&path, s.RGB(60, 160, 80))
+		p.StrokePath(&path, 1.5, s.RGB(35, 110, 55))
+	}
+}
+
 // drawStar fills and outlines stars; collected stars use brighter colors.
 func drawStar(p *ui.Painter, x, y float32, collected bool) {
 	const radius = gopherDrawSize * 0.6 // star tips stay visible around the gopher sprite
@@ -137,38 +162,6 @@ func drawStar(p *ui.Painter, x, y float32, collected bool) {
 	p.StrokePath(&path, 1.5, outline)
 }
 
-// drawObstacles draws every obstacle as a fixed-size tree; all of them block.
-func drawObstacles(p *ui.Painter, obstacles []Obstacle, cx, cy, scale float32) {
-	for _, o := range obstacles {
-		x, y := cx+o.X*cell*scale, cy-(o.Y+obstacleH)*cell*scale
-		w, h := obstacleW*cell*scale, obstacleH*cell*scale
-		p.Fill(ui.Rect{X: x + w*0.38, Y: y + h*0.5, W: w * 0.24, H: h * 0.5}, s.RGB(140, 100, 60), 2)
-		path := ui.Path{}
-		path.Circle(x+w/2, y+h*0.45, min(w, h)*0.42)
-		p.FillPath(&path, s.RGB(60, 160, 80))
-		p.StrokePath(&path, 1.5, s.RGB(35, 110, 55))
-	}
-}
-
-func parseCSSColor(v string) (s.Color, bool) {
-	c, err := s.ParseHex(v)
-	if err != nil {
-		return s.Color{}, false
-	}
-	return c, true
-}
-
-func isLight(c s.Color) bool {
-	return int(c.R)*299+int(c.G)*587+int(c.B)*114 > 150000
-}
-
-// levelPenColor is the default pen color: golden yellow.
-func levelPenColor() [4]uint8 {
-	return [4]uint8{224, 168, 0, 255}
-}
-
-const gopherDrawSize = 35
-
 // drawGopher draws the gopher sprite at (x, y) rotated by angle.
 func drawGopher(p *ui.Painter, sprite *ui.Bitmap, x, y, angle float32) {
 	// ui.Rotation is clockwise in screen space; turtle angle is math space (+Y up, 0 right).
@@ -179,4 +172,11 @@ func drawGopher(p *ui.Painter, sprite *ui.Bitmap, x, y, angle float32) {
 		dst := ui.Rect{X: x - gopherDrawSize/2, Y: y - gopherDrawSize/2, W: gopherDrawSize, H: gopherDrawSize}
 		p.ImageRegion(sprite, ui.Rect{}, dst, ui.ImageOptions{})
 	})
+}
+
+const gopherDrawSize = 35
+
+// levelPenColor is the default pen color: golden yellow.
+func levelPenColor() [4]uint8 {
+	return [4]uint8{224, 168, 0, 255}
 }

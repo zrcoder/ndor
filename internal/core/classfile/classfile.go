@@ -26,7 +26,20 @@ type App struct {
 	state any
 }
 
+// Bind injects host state into r, which must embed App.
+func Bind(r any, v any) { r.(interface{ bind(any) }).bind(v) }
+
+// Bound returns the state injected by Bind.
+func Bound[T any](r any) T { return r.(interface{ bound() any }).bound().(T) }
+
+// SetErr records the first runtime error of r.
+func SetErr(r any, err *LineError) { r.(interface{ setErr(*LineError) }).setErr(err) }
+
+// TakeErr returns and clears the runtime error of r.
+func TakeErr(r any) *LineError { return r.(interface{ takeErr() *LineError }).takeErr() }
+
 func (a *App) bind(v any) { a.state = v }
+
 func (a *App) bound() any { return a.state }
 
 func (a *App) setErr(err *LineError) {
@@ -40,18 +53,6 @@ func (a *App) takeErr() *LineError {
 	a.err = nil
 	return err
 }
-
-// Bind injects host state into r, which must embed App.
-func Bind(r any, v any) { r.(interface{ bind(any) }).bind(v) }
-
-// Bound returns the state injected by Bind.
-func Bound[T any](r any) T { return r.(interface{ bound() any }).bound().(T) }
-
-// SetErr records the first runtime error of r.
-func SetErr(r any, err *LineError) { r.(interface{ setErr(*LineError) }).setErr(err) }
-
-// TakeErr returns and clears the runtime error of r.
-func TakeErr(r any) *LineError { return r.(interface{ takeErr() *LineError }).takeErr() }
 
 type Runner interface {
 	MainEntry()

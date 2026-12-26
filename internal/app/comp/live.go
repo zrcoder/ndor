@@ -1,18 +1,14 @@
 package comp
 
-import "github.com/egoist/mygo/ui"
+import (
+	"github.com/egoist/mygo/ui"
+)
 
 // Rev is a revision signal for a view that keeps its state in plain fields:
 // Bump makes Live make its elements again, as a frame of the old immediate
 // mode ui did.
 type Rev struct {
 	sig *ui.Signal[int]
-}
-
-func (r *Rev) init() {
-	if r.sig == nil {
-		r.sig = ui.NewSignal(0)
-	}
 }
 
 // Bump makes what Live made run again. Call it from event handlers, never
@@ -37,5 +33,23 @@ func (r *Rev) Effect(fn func()) {
 	ui.Effect(func() {
 		r.sig.Get()
 		fn()
+	})
+}
+
+func (r *Rev) init() {
+	if r.sig == nil {
+		r.sig = ui.NewSignal(0)
+	}
+}
+
+// WatchChange skips the first apply (initial signal values).
+func WatchChange[T comparable](compute func() T, apply func(v, prev T)) {
+	first := true
+	ui.Watch(compute, func(v, prev T) {
+		if first {
+			first = false
+			return
+		}
+		apply(v, prev)
 	})
 }

@@ -5,12 +5,13 @@ import (
 
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
+	ndorlib "github.com/zrcoder/ndor/ndor"
+
 	"github.com/zrcoder/ndor/internal/app/assets"
 	"github.com/zrcoder/ndor/internal/app/comp"
 	"github.com/zrcoder/ndor/internal/app/locales"
 	"github.com/zrcoder/ndor/internal/app/sound"
 	"github.com/zrcoder/ndor/internal/core/ndor"
-	ndorlib "github.com/zrcoder/ndor/ndor"
 )
 
 const freeCode = `// spiral
@@ -97,6 +98,9 @@ func (a *App) View() {
 	a.notice.View()
 }
 
+// Bump triggers a view rebuild.
+func (a *App) Bump() { a.ws.Bump() }
+
 func (a *App) canvas() {
 	m := locales.In(ui.Current().Locale())
 	painting := comp.PaintingActive(a.paintUntil)
@@ -129,9 +133,6 @@ func (a *App) canvas() {
 	})
 }
 
-// Bump triggers a view rebuild.
-func (a *App) Bump() { a.ws.Bump() }
-
 // reset restores the current level or free code.
 func (a *App) reset() {
 	a.Bump()
@@ -142,6 +143,54 @@ func (a *App) reset() {
 	a.result = nil
 	a.resultSVGData = nil
 	a.ws.Editor.Buffer.Set(freeCode)
+}
+
+func (a *App) runCode() {
+	code := a.ws.Editor.Buffer.String()
+
+	d, lineErr := ndorlib.Compile(code)
+	if lineErr != nil {
+		a.result = nil
+		a.resultSVGData = nil
+		a.ws.MakeError(lineErr.Number, lineErr.Msg)
+		a.Bump()
+		return
+	}
+	a.ws.ClearError()
+
+	a.result = d
+	a.resultSVGData = d.SVG()
+	a.paintUntil = ui.Current().Now().Add(comp.PaintingDuration)
+	sound.Play(sound.Swipe)
+	a.Bump()
+	ui.Current().After(comp.PaintingDuration, a.Bump)
+}
+
+// hintView shows the current level's hint with a key button that fills in the
+// reference solution.
+func (a *App) hintView() {
+	a.hint.WatchClose()
+	ui.Show(a.hint.IsOpen, func() {
+		if a.level == nil {
+			return
+		}
+		m, lv := locales.In(ui.Current().Locale()), a.level
+		a.hint.View(comp.ToneInfo, m.Hint(), lv.Hint.String(ui.Current().Locale()), func(close func()) {
+			comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("key-round"), Label: m.Solution(), OnClick: func() {
+				a.useSolution()
+				close()
+			}})
+		})
+	})
+}
+
+// useSolution fills the editor with the level's reference solution.
+func (a *App) useSolution() {
+	if a.level == nil {
+		return
+	}
+	a.ws.Editor.Buffer.Set(a.level.Solution)
+	a.Bump()
 }
 
 // buildLevelMenu offers chapters as submenus.
@@ -184,24 +233,3 @@ func (a *App) selectLevel(i int) {
 
 // saveImage writes the current drawing to a file.
 func (a *App) saveImage() { comp.SaveSVG("ndor.svg", a.resultSVGData, &a.notice) }
-
-func (a *App) runCode() {
-	code := a.ws.Editor.Buffer.String()
-
-	d, lineErr := ndorlib.Compile(code)
-	if lineErr != nil {
-		a.result = nil
-		a.resultSVGData = nil
-		a.ws.MakeError(lineErr.Number, lineErr.Msg)
-		a.Bump()
-		return
-	}
-	a.ws.ClearError()
-
-	a.result = d
-	a.resultSVGData = d.SVG()
-	a.paintUntil = ui.Current().Now().Add(comp.PaintingDuration)
-	sound.Play(sound.Swipe)
-	a.Bump()
-	ui.Current().After(comp.PaintingDuration, a.Bump)
-}
