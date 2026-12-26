@@ -95,9 +95,13 @@ jobs:
           mkdir -p _dist
           find build -type f \( -name '*.dmg' -o -name '*.tar.gz' -o -name '*.deb' -o -name '*.rpm' -o -name '*-setup-*.exe' \) -exec cp {} _dist/ \;
           find build -name PKGBUILD -exec sh -c 'cp "$1" "_dist/PKGBUILD-$(basename "$(dirname "$1")")"' _ {} \;
-          find build/linux-* -maxdepth 1 -type f \( -name '*-256x256.png' -o -name '*-512x512.png' \) -exec cp {} _dist/ \;
           ls -la _dist/
           test -n "$(ls -A _dist)"
+      - name: Collect Linux icons
+        if: matrix.name == 'Linux'
+        shell: bash
+        run: |
+          find build/linux-* -maxdepth 1 -type f \( -name '*-256x256.png' -o -name '*-512x512.png' \) -exec cp {} _dist/ \;
       - uses: actions/upload-artifact@v7
         with:
           name: dist-${{ matrix.name }}
