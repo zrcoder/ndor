@@ -8,6 +8,9 @@ import (
 	"time"
 
 	"github.com/goplus/ixgo"
+	// Registers the stack compiler backend that ixgo.NewContext picks up.
+	_ "github.com/goplus/ixgo/backend/stack"
+	"github.com/goplus/ixgo/reg"
 	"github.com/goplus/ixgo/xgobuild"
 	"github.com/goplus/mod/modfile"
 	"github.com/zrcoder/ndor/internal/core/classfile"
@@ -40,13 +43,13 @@ func RegisterClass(ext, shortPath, pkgPath string) {
 	if registered[ext] {
 		return
 	}
-	p, ok := ixgo.LookupPackage(shortPath)
+	p, ok := reg.LookupPackage(shortPath)
 	if !ok {
 		panic("xgo: missing package " + shortPath)
 	}
 	cp := *p
 	cp.Path = pkgPath
-	ixgo.RegisterPackage(&cp)
+	reg.RegisterPackage(&cp)
 	proj := xgobuild.RegisterClassFileType(ext, "App", nil, pkgPath)
 	proj.Import = []*modfile.Import{{Path: "math"}, {Path: "math/rand"}}
 	registered[ext] = true

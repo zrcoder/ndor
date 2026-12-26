@@ -12,7 +12,7 @@ require (
 	github.com/firede/limu v0.6.0
 	github.com/firede/limu/limumygo v0.6.0
 	github.com/goplus/gogen v1.26.7
-	github.com/goplus/ixgo v1.2.12
+	github.com/goplus/ixgo v1.3.0
 	github.com/goplus/mod v0.22.1
 	github.com/goplus/reflectx v1.8.6
 	golang.org/x/image v0.49.0
@@ -28,7 +28,7 @@ require (
 	github.com/qiniu/x v1.19.3 // indirect
 	github.com/ulikunitz/xz v0.5.15 // indirect
 	github.com/visualfc/funcval v0.1.5 // indirect
-	github.com/visualfc/gid v0.3.6 // indirect
+	github.com/visualfc/gid v0.3.7 // indirect
 	github.com/visualfc/xtype v0.3.3 // indirect
 	go.digitalxero.dev/rpm v0.3.4 // indirect
 	golang.org/x/crypto v0.58.0 // indirect
