@@ -17,6 +17,7 @@ task test   # go test ./...
 ## Layout
 
 - `internal/app/{ndor,turtle,flow}` — UI; `internal/core/*` — logic; `internal/core/api/*` — XGo API.
+- `cmd/ndor/` — GUI entry (`mygo.json` main).
 - `ndor/`, `flow/` — public Go APIs; `internal/app/assets` — wiki, icons, practice levels.
 - `internal/app/locales` — i18n catalog; `scripts/` — dev tools.
 - `images/` — app icon (`icon.png`) and README screenshots.

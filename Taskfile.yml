@@ -10,7 +10,7 @@ tasks:
     cmd: go run ./scripts/screenshot
   vet:
     cmds:
-      - go tool mygo vet .
+      - go tool mygo vet ./cmd/ndor
       - go vet ./...
       # Function and method order (callorder owns these; `task fix` rewrites them).
       - go run github.com/tho/callorder/cmd/callorder@v0.1.3 -function ./...
