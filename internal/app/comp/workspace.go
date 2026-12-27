@@ -50,7 +50,7 @@ func NewWorkspace(cfg WorkspaceConfig) *Workspace {
 		SmoothCaret:   true,
 		BracketColors: true,
 	}
-	w.Editor.Buffer.SetLanguage(editor.LanguageNamed("go"))
+	w.Editor.Buffer.SetLanguage(xgoLanguage(cfg.Completions))
 	w.Editor.Buffer.OnEdit(func(editor.Snapshot, editor.Snapshot, []editor.Change) {
 		if w.errLine != 0 || w.errMsg != "" {
 			w.ClearError()
