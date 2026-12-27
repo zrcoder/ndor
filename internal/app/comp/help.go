@@ -51,7 +51,8 @@ func (h *Help) View() {
 		}
 	})
 	ui.Show(h.showDoc.Get, func() {
-		m := locales.In(ui.Current().Locale())
+		ctx := ui.Current()
+		m := locales.In(ctx.Locale())
 		ui.Dialog(h.showDoc, func(panel ui.Element) {
 			panel.Style(s.Radius(12), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Accent), s.Padding(8), s.MaxWidth(860))
 			panel.Children(func() {
@@ -69,6 +70,9 @@ func (h *Help) View() {
 								ui.Text(m.Practice()).Style(s.TextColor(s.Palette.Text))
 							})
 						})
+					ui.ButtonBase().Label("GitHub").Style(s.Padding(4), s.Radius(4), s.Hover(s.Background(s.Palette.SurfaceHover))).
+						OnClick(func() { ctx.OpenURL("https://github.com/zrcoder/ndor") }).
+						Children(func() { ui.Icon(assets.Icon("github")).Style(s.Width(16), s.Height(16), s.TextColor(s.Palette.Text)) })
 					ui.ButtonBase().Label(m.Close()).Style(s.Padding(4), s.Radius(4), s.Hover(s.Background(s.Palette.SurfaceHover))).
 						OnClick(func() { h.showDoc.Set(false) }).
 						Children(func() { ui.Icon(assets.Icon("x")).Style(s.Width(16), s.Height(16), s.TextColor(s.Palette.Text)) })

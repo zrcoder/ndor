@@ -20,4 +20,11 @@ func TestHelpOpensDoc(t *testing.T) {
 	if !tt.HasText("Ndor") {
 		t.Fatal("document does not show after Open")
 	}
+
+	if err := tt.Click("GitHub"); err != nil {
+		t.Fatal(err)
+	}
+	if got := tt.OpenedURLs(); len(got) != 1 || got[0] != "https://github.com/zrcoder/ndor" {
+		t.Fatalf("opened URLs = %v", got)
+	}
 }
