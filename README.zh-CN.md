@@ -22,12 +22,6 @@
 
 Ndor 是一个 [XGo](https://github.com/goplus/xgo) classfile 框架：在 `.gox` 文件中绘图（`*_ndor.gox` 画布、`*_flow.gox` 流程图），即可得到 SVG。示例见 [examples](examples/)。
 
-## 下载
-
-安装包可从 [Gitee Releases](https://gitee.com/rdor/ndor/releases) 下载。
-
-更多平台/架构的安装包见 [GitHub Releases](https://github.com/zrcoder/ndor/releases)。
-
 ## 参与贡献
 
 开发流程与代码规范见 [CONTRIBUTING.md](CONTRIBUTING.md)。

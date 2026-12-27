@@ -13,13 +13,17 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 )
 
 const repo = "https://gitee.com/api/v5/repos/rdor/ndor"
 
-var in = bufio.NewReader(os.Stdin)
+var (
+	in         = bufio.NewReader(os.Stdin)
+	targetDirs = []string{"darwin-amd64", "darwin-arm64", "darwin-universal", "windows-amd64", "windows-arm64", "linux-amd64", "linux-arm64"}
+)
 
 func main() {
 	b, err := os.ReadFile("mygo.json")
@@ -32,30 +36,27 @@ func main() {
 	}
 	tag := "v" + cfg.Version
 
-	fmt.Println("==> build")
-	cmd := exec.Command("go", "tool", "mygo", "build", "-platform", "darwin/arm64,windows/amd64")
+	// `task deploy` removes build first, so stale output is not removed here.
+	platforms := strings.Join(targetDirs, ",")
+	platforms = strings.ReplaceAll(platforms, "-", "/")
+	fmt.Println("==> build", platforms)
+	cmd := exec.Command("go", "tool", "mygo", "build", "-platform", platforms)
+	cmd.Env = append(os.Environ(), "CGO_ENABLED=0")
 	cmd.Stdout, cmd.Stderr, cmd.Stdin = os.Stdout, os.Stderr, os.Stdin
 	checkErr(cmd.Run())
 
-	files, _ := filepath.Glob("build/darwin-arm64/*.dmg")
-	w, _ := filepath.Glob("build/windows-amd64/*-setup-*.exe")
-	files = append(files, w...)
+	files := collectAssets("build")
 	if len(files) == 0 {
 		die("no release assets found")
 	}
-	var sums bytes.Buffer
-	for _, f := range files {
-		data, err := os.ReadFile(f)
-		checkErr(err)
-		fmt.Fprintf(&sums, "%x  %s\n", sha256.Sum256(data), filepath.Base(f))
-	}
-	checkErr(os.WriteFile("build/SHA256SUMS.txt", sums.Bytes(), 0o644))
-	files = append(files, "build/SHA256SUMS.txt")
+	sumsFile := filepath.Join("build", "SHA256SUMS.txt")
+	checkErr(writeSums(files, sumsFile))
+	files = append(files, sumsFile)
 	fmt.Println("Files to be uploaded:")
 	for _, f := range files {
 		st, err := os.Stat(f)
 		checkErr(err)
-		fmt.Printf("%-55s %s\n", f, humanSize(st.Size()))
+		fmt.Printf("%-55s %s\n", filepath.Base(f), humanSize(st.Size()))
 	}
 	fmt.Printf("Upload to Gitee release %s? [y/N] ", tag)
 	ans, _ := in.ReadString('\n')
@@ -70,6 +71,69 @@ func main() {
 		upload(token, rid, f)
 	}
 	fmt.Println("==> https://gitee.com/rdor/ndor/releases/tag/" + tag)
+}
+
+func collectAssets(buildDir string) []string {
+	dist := map[string]string{}
+	for _, dir := range targetDirs {
+		fullDir := filepath.Join(buildDir, dir)
+		entries, err := os.ReadDir(fullDir)
+		if os.IsNotExist(err) {
+			continue
+		}
+		checkErr(err)
+		for _, e := range entries {
+			if e.IsDir() {
+				continue
+			}
+			name := e.Name()
+			path := filepath.Join(fullDir, name)
+			switch {
+			case name == "PKGBUILD":
+				data, err := os.ReadFile(path)
+				checkErr(err)
+				dst := filepath.Join(buildDir, "PKGBUILD-"+dir)
+				checkErr(os.WriteFile(dst, data, 0o644))
+				dist["PKGBUILD-"+dir] = dst
+			case isPackage(name), strings.HasPrefix(dir, "linux-") && isIcon(name):
+				dist[name] = path
+			}
+		}
+	}
+	names := make([]string, 0, len(dist))
+	for name := range dist {
+		names = append(names, name)
+	}
+	slices.Sort(names)
+	files := make([]string, 0, len(names))
+	for _, name := range names {
+		files = append(files, dist[name])
+	}
+	return files
+}
+
+func isPackage(name string) bool {
+	return strings.HasSuffix(name, ".dmg") || strings.HasSuffix(name, ".tar.gz") ||
+		strings.HasSuffix(name, ".deb") || strings.HasSuffix(name, ".rpm") ||
+		(strings.Contains(name, "-setup-") && strings.HasSuffix(name, ".exe"))
+}
+
+func isIcon(name string) bool {
+	return strings.HasSuffix(name, "-256x256.png") || strings.HasSuffix(name, "-512x512.png")
+}
+
+func writeSums(files []string, dst string) error {
+	sorted := slices.Clone(files)
+	slices.SortFunc(sorted, func(a, b string) int { return strings.Compare(filepath.Base(a), filepath.Base(b)) })
+	var sums bytes.Buffer
+	for _, f := range sorted {
+		data, err := os.ReadFile(f)
+		if err != nil {
+			return err
+		}
+		fmt.Fprintf(&sums, "%x  %s\n", sha256.Sum256(data), filepath.Base(f))
+	}
+	return os.WriteFile(dst, sums.Bytes(), 0o644)
 }
 
 func humanSize(n int64) string {
@@ -157,8 +221,8 @@ func upload(token, rid, file string) {
 	}
 }
 
-func req(method, url, ct string, body io.Reader) ([]byte, int) {
-	r, err := http.NewRequest(method, url, body)
+func req(method, rawURL, ct string, body io.Reader) ([]byte, int) {
+	r, err := http.NewRequest(method, rawURL, body)
 	checkErr(err)
 	if ct != "" {
 		r.Header.Set("Content-Type", ct)

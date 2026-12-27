@@ -32,7 +32,8 @@ tasks:
     cmd: go tool mygo build -platform web
   deploy:
     cmds:
-      # Build mac arm64 + win amd64 installers and upload to Gitee Release (prompts for token).
+      # Build mac/Windows/Linux packages across architectures and upload to Gitee Release (prompts for token).
+      - rm -rf build
       - go run ./scripts/deploy_gitee
   clean:
     cmds:

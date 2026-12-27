@@ -22,12 +22,6 @@ Each module has a tutorial mode with levels, hints, and reference solutions.
 
 Ndor is an [XGo](https://github.com/goplus/xgo) classfile framework: draw in `.gox` files (`*_ndor.gox` for canvas, `*_flow.gox` for flow diagrams) and get SVG. See [examples](examples/).
 
-## Download
-
-Download installers from [Gitee Releases](https://gitee.com/rdor/ndor/releases).
-
-More packages (including more platforms/architectures) are available on [GitHub Releases](https://github.com/zrcoder/ndor/releases).
-
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow and code conventions.
