@@ -70,7 +70,7 @@ func TestRunSlotTimeout(t *testing.T) {
 		}
 	}()
 
-	err := Run(".fake", "fake", "", nil)
+	err := Run(".fake", "fake", "//", nil)
 	if !IsTimeout(err) || err.Msg != "execution timeout" {
 		t.Fatalf("got %+v, want execution timeout", err)
 	}

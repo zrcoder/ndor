@@ -12,13 +12,13 @@ import (
 
 // Guards the shared icall pool; bump icall1024 if headroom runs low.
 func TestIcallCapacity(t *testing.T) {
-	if _, err := ndorxgo.Run(""); err != nil {
+	if _, err := ndorxgo.Run("//"); err != nil {
 		t.Fatalf("ndor: %v", err)
 	}
-	if _, err := turtlexgo.Run(""); err != nil {
+	if _, err := turtlexgo.Run("//"); err != nil {
 		t.Fatalf("turtle: %v", err)
 	}
-	if _, err := flowxgo.Run(""); err != nil {
+	if _, err := flowxgo.Run("//"); err != nil {
 		t.Fatalf("flow: %v", err)
 	}
 

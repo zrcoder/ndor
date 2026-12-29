@@ -17,6 +17,9 @@ type (
 	Runner    = classfile.Runner
 )
 
+// ErrEmptyCode is returned when source code is empty.
+var ErrEmptyCode = &LineError{Number: -1, Msg: "no code to run"}
+
 // New returns err as a LineError, reading the line and message from the
 // ixgo error itself.
 func New(err error) *LineError {

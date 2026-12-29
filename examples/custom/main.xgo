@@ -6,19 +6,33 @@ import (
 )
 
 func main() {
-	flower, err := new(flower).svg() // work type is named after the .gox file stem
+	flowerSVG, err := new(flower).svg()
 	if err != nil {
 		panic(err)
 	}
-	payment, err := new(payment).svg()
+	paymentSVG, err := new(payment).svg()
 	if err != nil {
 		panic(err)
 	}
-	if err := os.WriteFile("flower-preview.svg", flower, 0644); err != nil {
+	turtleSVG, err := new(turtle).sketch().svg()
+	if err != nil {
 		panic(err)
 	}
-	if err := os.WriteFile("payment-preview.svg", payment, 0644); err != nil {
+	flowerSketchSVG, err := new(flower).sketch().svg()
+	if err != nil {
 		panic(err)
 	}
-	fmt.Println("wrote flower-preview.svg and payment-preview.svg")
+	if err := os.WriteFile("flower-preview.svg", flowerSVG, 0644); err != nil {
+		panic(err)
+	}
+	if err := os.WriteFile("payment-preview.svg", paymentSVG, 0644); err != nil {
+		panic(err)
+	}
+	if err := os.WriteFile("turtle-sketch.svg", turtleSVG, 0644); err != nil {
+		panic(err)
+	}
+	if err := os.WriteFile("flower-sketch.svg", flowerSketchSVG, 0644); err != nil {
+		panic(err)
+	}
+	fmt.Println("wrote flower-preview.svg, payment-preview.svg, turtle-sketch.svg and flower-sketch.svg")
 }

@@ -3,6 +3,7 @@ package xgo
 import (
 	"context"
 	"errors"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -57,6 +58,9 @@ func RegisterClass(ext, shortPath, pkgPath string) {
 
 // Run executes code in a fresh App; timeouts abort the interpreter.
 func Run(ext, pkgPath, code string, setup func(a Runner)) *LineError {
+	if strings.TrimSpace(code) == "" {
+		return ErrEmptyCode
+	}
 	d := time.Duration(runTimeout.Load())
 	if d == 0 {
 		d = defaultRunTimeout

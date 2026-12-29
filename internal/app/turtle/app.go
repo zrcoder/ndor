@@ -40,13 +40,13 @@ branch 12, 0.7, 30, 5
 `
 
 type App struct {
-	ws     *comp.Workspace
-	prog   *turtlelib.Program
-	gopher []*ui.Bitmap // walk frames; frame 0 is the idle pose
-	animStart     time.Time
-	stepTimer     time.Time
-	steps         int
-	notice        comp.Notice
+	ws        *comp.Workspace
+	prog      *turtlelib.Program
+	gopher    []*ui.Bitmap // walk frames; frame 0 is the idle pose
+	animStart time.Time
+	stepTimer time.Time
+	steps     int
+	notice    comp.Notice
 
 	index    Index
 	levelSel int // -1 is free drawing
@@ -315,7 +315,7 @@ func (a *App) runFree(code string) {
 	}
 	a.startRun(prog)
 	if prog.Done() {
-		a.finish()
+		sound.Play(sound.Success)
 		a.ws.Bump()
 	}
 }

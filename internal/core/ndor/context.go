@@ -10,7 +10,6 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
-	"github.com/zrcoder/ndor/internal/core/classfile"
 	"github.com/zrcoder/ndor/internal/core/draw"
 	"github.com/zrcoder/ndor/internal/font"
 	"github.com/zrcoder/ndor/internal/sketch"
@@ -812,9 +811,4 @@ func (c *Context) clearPath() {
 	c.path = path{}
 	c.pathBox = box{}
 	c.hasCurrent = false
-}
-
-var ErrEmptyInput = &classfile.LineError{
-	Number: -1,
-	Msg:    "empty input",
 }

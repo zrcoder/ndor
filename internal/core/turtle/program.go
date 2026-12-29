@@ -4,6 +4,7 @@ import (
 	"math"
 	"strings"
 
+	apiturtle "github.com/zrcoder/ndor/internal/core/api/turtle"
 	"github.com/zrcoder/ndor/internal/core/turtle/xgo"
 	corexgo "github.com/zrcoder/ndor/internal/core/xgo"
 )
@@ -101,6 +102,32 @@ func NewLevel(level Level) *Program {
 	p.state.penColor = p.defaultColor
 	p.state.flushCur()
 	p.state.startCur()
+	return p
+}
+
+// Build turns collected classfile commands into a runnable program.
+func Build(cmds []apiturtle.Cmd) *Program {
+	p := New()
+	for _, cmd := range cmds {
+		if cmd.Kind == "step" {
+			p.steps++
+		}
+		val, perFrame := float32(cmd.Val), float64(stepPixelsPerFrame)
+		switch cmd.Kind {
+		case "step":
+			val *= cell
+		case "turn":
+			perFrame = turnDegPerFrame
+		default:
+			p.ops = append(p.ops, op{kind: cmd.Kind, val: float32(cmd.Val), color: cmd.Color})
+			continue
+		}
+		n := max(int(math.Ceil(math.Abs(float64(val))/perFrame)), 1)
+		n = min(n, maxSubOps)
+		for range n {
+			p.ops = append(p.ops, op{kind: cmd.Kind, val: val / float32(n)})
+		}
+	}
 	return p
 }
 
