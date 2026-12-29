@@ -6,5 +6,9 @@
   "hint": {
     "en": "`arc x, y, r, start, end` uses degrees; positive is counter-clockwise.",
     "zh-Hans": "`arc x, y, r, start angle, end angle` 用度，逆时针为正。"
+  },
+  "cursor": {
+    "line": 2,
+    "col": 1
   }
 }

@@ -6,5 +6,8 @@
   "hint": {
     "en": "Wrap each `rotate` with `push`/`pop` so rotations do not pile up.",
     "zh-Hans": "每次 `rotate` 用 `push`/`pop` 包起来，避免旋转叠加。"
+  },
+  "cursor": {
+    "line": 5
   }
 }

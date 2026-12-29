@@ -6,5 +6,9 @@
   "hint": {
     "en": "`color` and `lineWidth` affect everything drawn afterwards.",
     "zh-Hans": "`color` 和 `lineWidth` 只影响之后绘制的内容。"
+  },
+  "cursor": {
+    "line": 2,
+    "col": 1
   }
 }

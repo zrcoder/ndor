@@ -5,15 +5,21 @@ import (
 	"github.com/zrcoder/ndor/internal/app/comp"
 )
 
+const endOfLine = 999 // a column past the line end clamps to the end
+
 const assetDir = "practice/ndor/"
 
-type LevelText = comp.LevelText
+type (
+	LevelText = comp.LevelText
+	Cursor    = comp.Cursor
+)
 
 // Level is one tutorial level: a prompt, starter code and a reference solution.
 type Level struct {
 	ID       string    `json:"-"`
 	Name     LevelText `json:"name"`
 	Hint     LevelText `json:"hint"`
+	Cursor   Cursor    `json:"cursor"`
 	Starter  string    `json:"-"`
 	Solution string    `json:"-"`
 }
@@ -46,7 +52,7 @@ func LoadLevels() (LevelsIndex, error) {
 
 func loadLevel(id string) (Level, error) {
 	dir := assetDir + id + "/"
-	var lv Level
+	lv := Level{Cursor: Cursor{Col: endOfLine}}
 	if err := assets.DecodeJSON(dir+"index.json", &lv); err != nil {
 		return lv, err
 	}

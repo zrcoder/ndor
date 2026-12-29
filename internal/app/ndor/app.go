@@ -205,6 +205,8 @@ func (a *App) selectLevel(i int) {
 	lv := &a.levels.Items[i]
 	a.level = lv
 	a.ws.Editor.Buffer.Set(lv.Starter)
+	a.ws.Editor.GoTo(lv.Cursor.Pos())
+	a.ws.FocusEditor()
 }
 
 // compile runs the code and records its drawing.

@@ -6,5 +6,9 @@
   "hint": {
     "en": "A scaled bezier with a dashed stroke looks like an electric fan.",
     "zh-Hans": "缩放后的贝塞尔曲线配上虚线描边，像一台风扇。"
+  },
+  "cursor": {
+    "line": 4,
+    "col": 1
   }
 }

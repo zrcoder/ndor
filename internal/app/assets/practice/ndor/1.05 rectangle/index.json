@@ -6,5 +6,9 @@
   "hint": {
     "en": "The fifth `rectangle` argument rounds the corners.",
     "zh-Hans": "`rectangle` 的第五个参数指定圆角半径。"
+  },
+  "cursor": {
+    "line": 2,
+    "col": 1
   }
 }

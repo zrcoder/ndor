@@ -6,5 +6,9 @@
   "hint": {
     "en": "`text \"...\", x, y`; optional 4th arg is the font size.",
     "zh-Hans": "`text \"...\", x, y` 可选第四个参数是字号。"
+  },
+  "cursor": {
+    "line": 3,
+    "col": 1
   }
 }

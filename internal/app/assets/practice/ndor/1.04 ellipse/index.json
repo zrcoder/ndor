@@ -6,5 +6,9 @@
   "hint": {
     "en": "`ellipse x, y, rx, ry` takes center, horizontal radius, vertical radius.",
     "zh-Hans": "`ellipse x, y, rx, ry` 分别是圆心、横半轴、纵半轴。"
+  },
+  "cursor": {
+    "line": 2,
+    "col": 1
   }
 }

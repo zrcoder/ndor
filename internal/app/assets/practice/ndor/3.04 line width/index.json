@@ -6,5 +6,8 @@
   "hint": {
     "en": "Increase `lineWidth` each iteration to grow the strokes.",
     "zh-Hans": "每次循环增大 `lineWidth`，线条就会越来越粗。"
+  },
+  "cursor": {
+    "line": 6
   }
 }
