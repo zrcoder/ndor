@@ -1,8 +1,6 @@
 package ndor
 
 import (
-	"time"
-
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	ndorlib "github.com/zrcoder/ndor/ndor"
@@ -38,10 +36,6 @@ type App struct {
 	ws            *comp.Workspace
 	result        *ndor.Drawing
 	resultSVGData []byte
-	paintUntil    time.Time
-	painting      bool
-	paintImg      *ui.Bitmap
-	codeImg       *ui.Bitmap
 	notice        comp.Notice
 
 	levels   LevelsIndex
@@ -57,8 +51,6 @@ func New() *App {
 		panic(err)
 	}
 	a := &App{
-		paintImg: assets.Bitmap("paint.png"),
-		codeImg:  assets.Bitmap("code.png"),
 		levels:   levels,
 		levelSel: -1,
 	}
@@ -81,20 +73,9 @@ func New() *App {
 }
 
 func (a *App) View() {
+	comp.WatchSketch(a.redraw)
 	a.ws.View()
 	a.hintView()
-
-	// The painting overlay follows the workspace's Bump, and a timer ends it.
-	a.ws.Live(func() {
-		painting := comp.PaintingActive(a.paintUntil)
-		if a.painting && !painting {
-			sound.Play(sound.Success)
-		}
-		a.painting = painting
-		if painting {
-			comp.Painting(a.paintImg, a.codeImg)
-		}
-	})
 	a.notice.View()
 }
 
@@ -103,7 +84,6 @@ func (a *App) Bump() { a.ws.Bump() }
 
 func (a *App) canvas() {
 	m := locales.In(ui.Current().Locale())
-	painting := comp.PaintingActive(a.paintUntil)
 	ui.Themed(ui.LightTheme()).Style(s.Width(s.Percent(50)), s.Height(s.Fill)).Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Height(40)).Children(func() {
 			if a.level != nil {
@@ -118,12 +98,12 @@ func (a *App) canvas() {
 				}
 			} else {
 				ui.Spacer()
-				if a.result != nil && !painting {
+				if a.result != nil {
 					comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("download"), OnClick: a.saveImage})
 				}
 			}
 		})
-		if painting || a.result == nil {
+		if a.result == nil {
 			return
 		}
 		ui.Box().Style(s.Grow(1), s.Width(s.Fill)).DrawOver(func(p *ui.Painter, r ui.Rect) {
@@ -146,24 +126,21 @@ func (a *App) reset() {
 }
 
 func (a *App) runCode() {
-	code := a.ws.Editor.Buffer.String()
-
-	d, lineErr := ndorlib.Compile(code)
-	if lineErr != nil {
-		a.result = nil
-		a.resultSVGData = nil
-		a.ws.MakeError(lineErr.Number, lineErr.Msg)
+	if !a.compile() {
 		a.Bump()
 		return
 	}
-	a.ws.ClearError()
-
-	a.result = d
-	a.resultSVGData = d.SVG()
-	a.paintUntil = ui.Current().Now().Add(comp.PaintingDuration)
 	sound.Play(sound.Swipe)
 	a.Bump()
-	ui.Current().After(comp.PaintingDuration, a.Bump)
+}
+
+// redraw draws the current code again, as when the app starts or stops drawing by sketch.
+func (a *App) redraw() {
+	if a.result == nil {
+		return
+	}
+	a.compile()
+	a.Bump()
 }
 
 // hintView shows the current level's hint with a key button that fills in the
@@ -213,7 +190,6 @@ func (a *App) selectLevel(i int) {
 	}
 	a.levelSel = i
 	a.result, a.resultSVGData = nil, nil
-	a.paintUntil = time.Time{}
 	a.ws.ClearError()
 
 	if i < 0 {
@@ -229,6 +205,24 @@ func (a *App) selectLevel(i int) {
 	lv := &a.levels.Items[i]
 	a.level = lv
 	a.ws.Editor.Buffer.Set(lv.Starter)
+}
+
+// compile runs the code and records its drawing.
+func (a *App) compile() bool {
+	code := a.ws.Editor.Buffer.String()
+
+	d, lineErr := ndorlib.Compile(code)
+	if lineErr != nil {
+		a.result = nil
+		a.resultSVGData = nil
+		a.ws.MakeError(lineErr.Number, lineErr.Msg)
+		return false
+	}
+	a.ws.ClearError()
+
+	a.result = d
+	a.resultSVGData = d.SVG()
+	return true
 }
 
 // saveImage writes the current drawing to a file.

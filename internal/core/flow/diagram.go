@@ -7,32 +7,56 @@ import (
 	"github.com/firede/limu/scene"
 	"github.com/firede/limu/style"
 	limusvg "github.com/firede/limu/svg"
+	"github.com/zrcoder/ndor/internal/font"
+	"github.com/zrcoder/ndor/internal/sketch"
 )
 
 // Diagram is a laid out flow.
 type Diagram struct {
 	Scene *scene.Scene
+	// Fonts are the fonts the scene was measured in, which it is drawn in.
+	Fonts *limumygo.Fonts
 }
 
-// SVG returns the diagram as a standalone SVG document.
+// SVG returns the diagram as a standalone SVG document, drawn in the sketch style when it is.
 func (d *Diagram) SVG() []byte {
 	if d == nil || d.Scene == nil {
 		return []byte(`<svg xmlns="http://www.w3.org/2000/svg"></svg>`)
 	}
-	return []byte(limusvg.Render(d.Scene, &limusvg.Options{
+	o := &limusvg.Options{
 		Look:       style.Look{Theme: style.Kohu()},
 		IconMarkup: iconMarkup,
-	}))
+		MonoFamily: "monospace",
+	}
+	if sketch.On() {
+		o.FontFamily = font.Sketch()
+		look := o.Look
+		o.Draw = func(w *limusvg.Writer, it *scene.Item, st style.Style, next func()) {
+			inkSVG(w, it, st, look)
+		}
+	}
+	svg := limusvg.Render(d.Scene, o)
+	if sketch.On() {
+		// The font goes into the document, so that a machine without it shows the labels
+		// as they are drawn here.
+		svg = inkFont(svg)
+	}
+	return []byte(svg)
 }
 
 func (d *Diagram) View() ui.Element {
 	if d == nil || d.Scene == nil {
 		return ui.Box()
 	}
-	return limumygo.View(d.Scene, &limumygo.Options{
+	o := &limumygo.Options{
 		Look:     style.Look{Theme: style.Kohu()},
+		Fonts:    d.Fonts,
 		DrawIcon: drawIcon,
-	}).Element()
+	}
+	if sketch.On() {
+		o.Draw = sketchDrawn
+	}
+	return limumygo.View(d.Scene, o).Element()
 }
 
 // Built-in icons (same names as limu architecture icons, plus common extras).

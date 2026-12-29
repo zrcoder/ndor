@@ -54,7 +54,7 @@ func (h *Help) View() {
 		ctx := ui.Current()
 		m := locales.In(ctx.Locale())
 		ui.Dialog(h.showDoc, func(panel ui.Element) {
-			panel.Style(s.Radius(12), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Accent), s.Padding(8), s.MaxWidth(860))
+			panel.Style(sketchAttrs(s.Radius(12), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Accent), s.Padding(8), s.MaxWidth(860))...)
 			panel.Children(func() {
 				ui.Row().Style(s.Width(s.Fill), s.Height(40), s.Align(s.Center), s.Gap(8)).Children(func() {
 					AnimatedTabs(h.tab, "Ndor", "Turtle", "Flow")
@@ -101,7 +101,7 @@ func HelpPopover(label, help string) ui.Element {
 		ui.Icon(assets.Icon("circle-question-mark")).Style(s.Width(16), s.Height(16), s.TextColor(s.Palette.TextMuted))
 	})
 	ui.TooltipBase(b, label, func(tip ui.Element) {
-		tip.Style(s.Radius(6), s.Background(s.RGB(30, 30, 30)), s.Padding(8))
+		tip.Style(sketchAttrs(s.Radius(6), s.Background(s.RGB(30, 30, 30)), s.Padding(8))...)
 		tip.Children(func() {
 			ui.Text(help).Style(s.MaxWidth(260), s.TextColor(s.RGB(255, 255, 255)))
 		})

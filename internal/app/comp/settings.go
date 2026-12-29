@@ -18,23 +18,26 @@ import (
 var (
 	themeVals = []string{"system", "light", "dark"}
 	langTags  = []string{"", "en", "zh-Hans"}
-	pref      = prefs{Sound: true, Theme: "system"}
+	pref      = prefs{Sound: true, Theme: "system", Sketch: true}
 )
 
 // prefs are the settings that survive a restart. Practice mode is session
 // only: every launch starts in normal mode.
 type prefs struct {
-	Sound bool   `json:"sound"`
-	Theme string `json:"theme"`
+	Sound  bool   `json:"sound"`
+	Theme  string `json:"theme"`
+	Sketch bool   `json:"sketch"`
 }
 
 const prefsName = "settings.json"
 
-// LoadPrefs reads settings and applies sound and theme. Call once at startup.
+// LoadPrefs reads settings and applies sound, theme and the sketch style. Call once at
+// startup.
 func LoadPrefs() {
 	readPrefs()
 	sound.SetEnabled(pref.Sound)
 	mygo.Theme.SetSource(mygo.ThemeSource(pref.Theme))
+	applySketch(pref.Sketch)
 }
 
 // WatchSettings follows settings signals and applies/saves changes.
@@ -50,6 +53,14 @@ func WatchSettings() {
 	WatchChange(settingsPractice.Get, func(on, _ bool) {
 		practice.Set(on)
 		sound.Play(sound.Toggle)
+	})
+	WatchChange(settingsSketch.Get, func(on, _ bool) {
+		pref.Sketch = on
+		applySketch(on)
+		if !syncing {
+			sound.Play(sound.Toggle)
+		}
+		savePrefs()
 	})
 	WatchChange(settingsTheme.Get, func(i, _ int) {
 		pref.Theme = themeVals[i]
@@ -83,9 +94,16 @@ var (
 	settingsPractice = ui.NewSignal(false)
 	settingsTheme    = ui.NewSignal(0)
 	settingsLang     = ui.NewSignal(0)
+	settingsSketch   = ui.NewSignal(false)
 	practice         = ui.NewSignal(false)
 	syncing          bool
 )
+
+// WatchSketch calls fn after the app starts drawing in its sketch style, or stops. Watch it
+// before the drawings are made, so that the setting is applied first.
+func WatchSketch(fn func()) {
+	WatchChange(settingsSketch.Get, func(_, _ bool) { fn() })
+}
 
 // SettingsDialog renders the settings dialog.
 func SettingsDialog() {
@@ -93,7 +111,7 @@ func SettingsDialog() {
 	ui.Show(open.Get, func() {
 		m := locales.In(ui.Current().Locale())
 		ui.Dialog(open, func(panel ui.Element) {
-			panel.Label(m.Settings()).Style(s.Radius(6), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Padding(12), s.Gap(12))
+			panel.Label(m.Settings()).Style(sketchAttrs(s.Radius(6), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Padding(12), s.Gap(12))...)
 			panel.Children(func() {
 				ui.Row().Style(s.Width(s.Fill), s.Align(s.Center)).Children(func() {
 					ui.Text(m.Settings()).Style(s.FontSize(16))
@@ -102,15 +120,15 @@ func SettingsDialog() {
 						OnClick(func() { open.Set(false) }).
 						Children(func() { ui.Icon(assets.Icon("x")).Style(s.Width(16), s.Height(16), s.TextColor(s.Palette.Text)) })
 				})
+				ui.Row().Style(s.Gap(16), s.Align(s.End)).Children(func() {
+					toggleSetting(m.Sound(), "volume-2", "volume-x", settingsSound)
+					toggleSetting(m.Sketch(), "pencil", "pencil", settingsSketch)
+					toggleSetting(m.Practice(), "book-open", "book-open", settingsPractice)
+				})
+				// The theme and the language share a row: their segments are wide.
 				ui.Row().Style(s.Gap(16), s.Align(s.Start)).Children(func() {
-					ui.Column().Style(s.Gap(8)).Children(func() {
-						toggleSetting(m.Sound(), "volume-2", "volume-x", settingsSound)
-						segments(m.Theme(), settingsTheme, []string{"monitor", "sun", "moon"}, []string{m.System(), m.Light(), m.Dark()})
-					})
-					ui.Column().Style(s.Gap(8)).Children(func() {
-						toggleSetting(m.Practice(), "book-open", "book-open", settingsPractice)
-						segments(m.Language(), settingsLang, []string{"monitor", "", ""}, []string{m.System(), "En", "文"})
-					})
+					segments(m.Theme(), settingsTheme, []string{"monitor", "sun", "moon"}, []string{m.System(), m.Light(), m.Dark()})
+					segments(m.Language(), settingsLang, []string{"monitor", "", ""}, []string{m.System(), "En", "文"})
 				})
 			})
 		})
@@ -141,6 +159,7 @@ func syncSettings() {
 	// syncing keeps the theme/language watchers from playing a cue before any user pick.
 	syncing = true
 	settingsSound.Set(pref.Sound)
+	settingsSketch.Set(pref.Sketch)
 	settingsTheme.Set(max(slices.Index(themeVals, pref.Theme), 0))
 	settingsLang.Set(max(slices.Index(langTags, mygo.App.ChosenLocale()), 0))
 	syncing = false

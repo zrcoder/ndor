@@ -1,10 +1,13 @@
 package turtle
 
 import (
+	"fmt"
 	"math"
+	"strings"
 
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
+	"github.com/zrcoder/ndor/internal/sketch"
 )
 
 // Draw renders the background, grid, level items, trail and the gopher in r.
@@ -66,8 +69,19 @@ func (p *Program) Draw(painter *ui.Painter, r ui.Rect, gopher *ui.Bitmap) {
 		drawObstacles(painter, p.level.Obstacles, cx, cy, scale)
 	}
 
-	strokeSeg := func(sg seg) {
+	strokeSeg := func(sg seg, idx int) {
 		if len(sg.pts) < 2 {
+			return
+		}
+		col := s.RGBA(sg.color[0], sg.color[1], sg.color[2], float32(sg.color[3])/255)
+		if sketch.On() {
+			data := turtleRoughPath(sg.pts, sx, sy)
+			opts := sketch.Options(1, turtleSegmentSeed(sg, idx))
+			d := sketch.Gen.Path(data, opts)
+			ln := ui.Path{}
+			ln.Cap(ui.RoundCap).Join(ui.RoundJoin)
+			sketch.Add(&ln, d, nil)
+			painter.StrokePath(&ln, sg.width, col)
 			return
 		}
 		ln := ui.Path{}
@@ -75,8 +89,7 @@ func (p *Program) Draw(painter *ui.Painter, r ui.Rect, gopher *ui.Bitmap) {
 		for _, q := range sg.pts[1:] {
 			ln.LineTo(sx(q), sy(q))
 		}
-		c := sg.color
-		painter.StrokePath(&ln, sg.width, s.RGBA(c[0], c[1], c[2], float32(c[3])/255))
+		painter.StrokePath(&ln, sg.width, col)
 	}
 	// The planned path shows as a light blue dashed guide until the code runs.
 	if len(p.ghost) > 0 {
@@ -93,11 +106,11 @@ func (p *Program) Draw(painter *ui.Painter, r ui.Rect, gopher *ui.Bitmap) {
 			painter.StrokePath(&ln, 1.5, s.RGBA(120, 180, 240, 0.75))
 		}
 	}
-	for _, sg := range p.state.segments {
-		strokeSeg(sg)
+	for i, sg := range p.state.segments {
+		strokeSeg(sg, i)
 	}
 	if len(p.state.cur) > 0 {
-		strokeSeg(seg{pts: p.state.cur, color: p.state.penColor, width: p.state.penWidth})
+		strokeSeg(seg{pts: p.state.cur, color: p.state.penColor, width: p.state.penWidth}, len(p.state.segments))
 	}
 
 	// Stars go on top of the trail so the line never hides them.
@@ -134,6 +147,31 @@ func drawObstacles(p *ui.Painter, obstacles []Obstacle, cx, cy, scale float32) {
 		p.FillPath(&path, s.RGB(60, 160, 80))
 		p.StrokePath(&path, 1.5, s.RGB(35, 110, 55))
 	}
+}
+
+func turtleRoughPath(pts []pt, sx, sy func(pt) float32) string {
+	var b strings.Builder
+	for i, q := range pts {
+		if i == 0 {
+			fmt.Fprintf(&b, "M%.2f %.2f", sx(q), sy(q))
+		} else {
+			fmt.Fprintf(&b, " L%.2f %.2f", sx(q), sy(q))
+		}
+	}
+	return b.String()
+}
+
+func turtleSegmentSeed(s seg, idx int) uint32 {
+	h := uint32(2166136261)
+	for _, q := range s.pts {
+		h = (h ^ uint32(math.Round(float64(q.X)*8))) * 16777619
+		h = (h ^ uint32(math.Round(float64(q.Y)*8))) * 16777619
+	}
+	h = h ^ uint32(idx+1)*2246822519
+	if h == 0 {
+		return 1
+	}
+	return h
 }
 
 // drawStar fills and outlines stars; collected stars use brighter colors.

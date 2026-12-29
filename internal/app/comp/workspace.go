@@ -6,6 +6,7 @@ import (
 	"github.com/egoist/mygo/ui/editor"
 
 	"github.com/zrcoder/ndor/internal/app/assets"
+	"github.com/zrcoder/ndor/internal/font"
 )
 
 // WorkspaceConfig configures the shared workspace shell.
@@ -105,6 +106,11 @@ func (w *Workspace) View() {
 				CopyButton("Copy", false, w.copy, func() string { return w.Editor.Buffer.String() })
 			})
 			// Kept mounted: remaking the editor freezes its caret blink.
+			if SketchOn.Peek() {
+				w.Editor.Font.Family = font.Sketch()
+			} else {
+				w.Editor.Font.Family = ""
+			}
 			ui.Box().Key("code").Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
 				w.editorEl = editor.View(w.Editor).Style(s.Width(s.Fill), s.Height(s.Fill))
 			})

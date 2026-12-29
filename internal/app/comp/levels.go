@@ -52,6 +52,7 @@ func LevelGroups(n int, id func(int) string) [][]int {
 // LevelsMenu adds one submenu per chapter and marks the selected level.
 func LevelsMenu(menu *ui.Menu, groups [][]int, selected int, name func(int) string, pick func(int)) {
 	m := locales.In(ui.Current().Locale())
+	menu.Style(sketchAttrs()...)
 	for ch, items := range groups {
 		if len(items) == 0 {
 			continue

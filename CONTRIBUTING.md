@@ -43,7 +43,7 @@ task test   # go test ./...
 Split by topic; each commit builds and passes tests on its own. No `Co-authored-by`
 trailers — describe user-visible changes in the pull request body.
 
-Before a pull request: `task gen vet fix test` (they run in that order).
+Before a pull request: `task gen fix vet test` (they run in that order).
 
 ## Issues
 

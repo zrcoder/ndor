@@ -11,10 +11,10 @@ Flow computes node positions and edge routes for you: describe which nodes exist
 ```go
 a := node("Start").shape(diamond)
 b := node("Process").fill(red)
-link link
+link a, b
 ```
 
-`node("...")` creates a node and returns it; `link link` creates an edge from `a` to `b` (label is optional). Use the returned value for further setup.
+`node("...")` creates a node and returns it; `link(a, b, "label")` creates an edge from `a` to `b` (label is optional). Use the returned value for further setup.
 
 ## Chaining
 
@@ -25,7 +25,7 @@ node("Start").shape(circle)
 node("Check").shape(diamond).fill("#fef3c7").stroke("#f59e0b")
 a := node("A")
 b := node("B")
-link link
+link a, b
 ```
 
 `style()` creates a reusable style object. `shape(...)`, `style(...)`, and `body(...)` can be chained.
@@ -86,14 +86,14 @@ For reuse, create a style with `style()` and apply with `.style(s)`; `copy()` cl
 
 ## Connections and labels
 
-`link link` draws an arrowed curve from `a` to `b`. The label may be omitted:
+`link(a, b, "label")` draws an arrowed curve from `a` to `b`. The label may be omitted:
 
 ```go
 a := node("A")
 b := node("B")
 c := node("C")
-link link
-link link
+link a, b
+link b, c, "Next"
 ```
 
 The argument order sets the direction: the arrow points at the second node. A node may have many edges, and many nodes may feed into one.
@@ -107,18 +107,18 @@ var x, y, z *Node
 node("A").body(func() {
     x = node("x")
     y = node("y")
-    link link
+    link x, y, "inner"
 })
 
 b := node("B").body(func() {
     z = node("z")
 })
 
-link link
-link link
+link x, b, "xb"
+link y, z, "yz"
 ```
 
-Nodes can link across containers. Containers/nodes have a transparent background by default; set `fill` in `style` when needed. Calling `direction direction` inside a container `body` sets that container's direction.
+Nodes can link across containers. Containers/nodes have a transparent background by default; set `fill` in `style` when needed. Calling `direction(name)` inside a container `body` sets that container's direction.
 
 ## Layout
 
@@ -129,13 +129,13 @@ Flow lays the diagram out automatically:
 - Nodes with no edges sit in the top layer
 - Cycles and back edges are placed after the nodes already processed, so they may cross
 
-`direction direction` sets the overall flow: `down` (default), `up`, `left` or `right`. With `right`, layers become columns and the first node sits on the left:
+`direction(name)` sets the overall flow: `down` (default), `up`, `left` or `right`. With `right`, layers become columns and the first node sits on the left:
 
 ```go
-direction direction
+direction right
 a := node("Request")
 b := node("Handler")
-link link
+link a, b
 ```
 
 There are no manual coordinates or layout engine choices. To express order, draw an edge.
@@ -182,8 +182,8 @@ Also: `box "name" ... end` groups participants; `note right/left/over, node, "te
 | Command | Description | Arguments |
 | ------- | ----------- | --------- |
 | `node(label)` | Create a node and return it | `label`: node text, a string; `\n` starts a new line |
-| `link link` | Create an edge from `a` to `b` and return it | `label`: optional edge text; omit for no label |
-| `direction direction` | Set overall direction; inside a container `body` it sets that container's direction | `name`: `down` (default), `up`, `left` or `right` |
+| `link(a, b, label...)` | Create an edge from `a` to `b` and return it | `label`: optional edge text; omit for no label |
+| `direction(name)` | Set overall direction; inside a container `body` it sets that container's direction | `name`: `down` (default), `up`, `left` or `right` |
 | `sequence()` | Switch to a sequence diagram | none |
 | `autonumber()` | Show message numbers in sequence diagrams | none |
 

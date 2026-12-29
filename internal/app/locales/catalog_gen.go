@@ -82,6 +82,18 @@ func (msgs Messages) Sound() string {
 	return Catalog.Format(msgs.locale, "sound", nil)
 }
 
+// Sketch says "sketch"
+// in the language the app shows.
+func Sketch() string {
+	return Catalog.Say("sketch", nil)
+}
+
+// Sketch says "sketch"
+// in the language of msgs.
+func (msgs Messages) Sketch() string {
+	return Catalog.Format(msgs.locale, "sketch", nil)
+}
+
 // Theme says "Theme"
 // in the language the app shows.
 func Theme() string {

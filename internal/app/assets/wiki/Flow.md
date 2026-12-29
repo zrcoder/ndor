@@ -11,10 +11,10 @@ Flow 用 XGo 代码描述流程图和时序图：节点、形状、样式和连�
 ```go
 a := node("Start").shape(diamond)
 b := node("Process").fill(red)
-link link
+link a, b
 ```
 
-`node("...")` 新建一个节点并返回它，`link link` 新建一条从 `a` 指向 `b` 的连线（标签可省略）。返回值可用来继续设置。
+`node("...")` 新建一个节点并返回它，`link(a, b, "label")` 新建一条从 `a` 指向 `b` 的连线（标签可省略）。返回值可用来继续设置。
 
 ## 链式调用
 
@@ -25,7 +25,7 @@ node("Start").shape(circle)
 node("Check").shape(diamond).fill("#fef3c7").stroke("#f59e0b")
 a := node("A")
 b := node("B")
-link link
+link a, b
 ```
 
 `style()` 创建可复用样式对象，`shape(...)` / `style(...)` / `body(...)` 可链式调用。
@@ -86,14 +86,14 @@ node("Success").fill("#dcfce7").stroke(green).color("#14532d").strokeWidth(2)
 
 ## 连线与标签
 
-`link link` 画一条从 `a` 到 `b` 的带箭头曲线。标签可以省略：
+`link(a, b, "label")` 画一条从 `a` 到 `b` 的带箭头曲线。标签可以省略：
 
 ```go
 a := node("A")
 b := node("B")
 c := node("C")
-link link
-link link
+link a, b
+link b, c, "Next"
 ```
 
 连线方向由参数顺序决定，箭头指向第二个节点。节点可以连多条线，也可以从多个节点汇聚到同一个节点。
@@ -107,18 +107,18 @@ var x, y, z *Node
 node("A").body(func() {
     x = node("x")
     y = node("y")
-    link link
+    link x, y, "inner"
 })
 
 b := node("B").body(func() {
     z = node("z")
 })
 
-link link
-link link
+link x, b, "xb"
+link y, z, "yz"
 ```
 
-容器内外的节点都可以正常连线。容器/节点默认背景透明；需要时可用 `style` 设置 `fill`。在容器 `body` 内调用 `direction direction` 可单独设置该容器方向。
+容器内外的节点都可以正常连线。容器/节点默认背景透明；需要时可用 `style` 设置 `fill`。在容器 `body` 内调用 `direction(name)` 可单独设置该容器方向。
 
 ## 布局
 
@@ -129,13 +129,13 @@ Flow 根据连线自动做分层布局：
 - 没有连线的节点放在最上层
 - 环形和回边会排在已处理节点的后面，复杂时可能交叉
 
-`direction direction` 指定整体方向：`down`（默认）、`up`、`left`、`right`。设为 `right` 时层级变成列，第一个节点在最左边：
+`direction(name)` 指定整体方向：`down`（默认）、`up`、`left`、`right`。设为 `right` 时层级变成列，第一个节点在最左边：
 
 ```go
-direction direction
+direction right
 a := node("Request")
 b := node("Handler")
-link link
+link a, b
 ```
 
 目前不提供手动坐标或布局引擎选择。想表达先后关系，就连一条边。
@@ -182,8 +182,8 @@ end
 | 命令 | 说明 | 参数 |
 | ---- | ---- | ---- |
 | `node(label)` | 新建节点，返回该节点 | `label`：节点文字，字符串，可用 `\n` 换行 |
-| `link link` | 新建从 `a` 到 `b` 的连线，返回该连线 | `label`：可选连线文字，不传则无标签 |
-| `direction direction` | 设置整体布局方向；在容器 `body` 内调用可设置该容器方向 | `name`：`down`（默认）、`up`、`left`、`right` |
+| `link(a, b, label...)` | 新建从 `a` 到 `b` 的连线，返回该连线 | `label`：可选连线文字，不传则无标签 |
+| `direction(name)` | 设置整体布局方向；在容器 `body` 内调用可设置该容器方向 | `name`：`down`（默认）、`up`、`left`、`right` |
 | `sequence()` | 切换为时序图 | 无 |
 | `autonumber()` | 时序图显示消息序号 | 无 |
 

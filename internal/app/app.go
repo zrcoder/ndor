@@ -1,11 +1,14 @@
 package app
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
+
 	"github.com/zrcoder/ndor/internal/app/comp"
 	"github.com/zrcoder/ndor/internal/app/flow"
 	"github.com/zrcoder/ndor/internal/app/ndor"
 	"github.com/zrcoder/ndor/internal/app/turtle"
+	"github.com/zrcoder/ndor/internal/font"
 )
 
 type App struct {
@@ -27,7 +30,19 @@ func New() *App {
 
 func (a *App) View() {
 	comp.WatchSettings()
-	comp.SettingsDialog()
-	comp.AnimatedTabs(a.selected, "Ndor", "Turtle", "Flow")
-	ui.TabPanels(a.selected, a.ndor.View, a.turtle.View, a.flow.View)
+	// The window is made anew when the sketch style changes: the font of its text is inherited
+	// from the root, and its dialogs, which are made with it, follow the same setting.
+	ui.DynamicOn(comp.SketchOn.Get, func(sketchOn bool) {
+		comp.SettingsDialog()
+		body := func() {
+			comp.AnimatedTabs(a.selected, "Ndor", "Turtle", "Flow")
+			ui.TabPanels(a.selected, a.ndor.View, a.turtle.View, a.flow.View)
+		}
+		root := ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill))
+		if sketchOn {
+			// Text styles are inherited, so the sketch font set here reaches the whole window.
+			root.Style(s.Font(font.Sketch()))
+		}
+		root.Children(body)
+	})
 }

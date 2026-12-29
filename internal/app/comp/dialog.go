@@ -27,8 +27,8 @@ func ShowDialogWithImage(opt DialogOption) {
 	}
 	ui.Show(opt.Open.Get, func() {
 		ui.Dialog(opt.Open, func(panel ui.Element) {
-			panel.Style(s.Radius(6), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border),
-				s.Padding(12), s.Gap(8), s.MaxWidth(420))
+			panel.Style(sketchAttrs(s.Radius(6), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border),
+				s.Padding(12), s.Gap(8), s.MaxWidth(420))...)
 			panel.Children(func() {
 				if opt.Title != "" {
 					ui.Text(opt.Title).Style(s.FontWeight(s.Bold))

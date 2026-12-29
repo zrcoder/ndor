@@ -12,6 +12,8 @@ import (
 
 	"github.com/zrcoder/ndor/internal/core/classfile"
 	"github.com/zrcoder/ndor/internal/core/draw"
+	"github.com/zrcoder/ndor/internal/font"
+	"github.com/zrcoder/ndor/internal/sketch"
 )
 
 // matrix is a 2D affine transform laid out like gg's Matrix.
@@ -101,6 +103,11 @@ func (d *Drawing) SVG() []byte {
 	}
 	var out strings.Builder
 	fmt.Fprintf(&out, `<svg xmlns="http://www.w3.org/2000/svg" width="%s" height="%s" viewBox="%s %s %s %s">`, num(b.W), num(b.H), num(b.X), num(b.Y), num(b.W), num(b.H))
+	if sketch.On() {
+		// The font goes into the document, so that a machine without it shows the text as
+		// it is drawn here.
+		out.WriteString(font.SketchCSS())
+	}
 	start, bg, hasBG := d.renderPlan()
 	var defs strings.Builder
 	for _, op := range d.ops {
@@ -149,15 +156,26 @@ func (d *Drawing) renderPlan() (start int, bg s.Color, hasBG bool) {
 type fillOp struct {
 	path  path
 	color s.Color
+	seed  uint32
 }
 
 func (o fillOp) draw(p *ui.Painter, tf renderXform) {
+	if sketch.On() {
+		path := new(ui.Path)
+		sketch.AddFill(path, sketch.Gen.Path(o.path.d(), sketch.FillOptions(o.seed)), tf.point)
+		p.FillPath(path, o.color)
+		return
+	}
 	path := o.path.ui(tf)
 	p.FillPath(&path, o.color)
 }
 
 func (o fillOp) svg(b *strings.Builder) {
-	fmt.Fprintf(b, `<path d="%s"`, o.path.d())
+	d := o.path.d()
+	if sketch.On() {
+		d = sketch.FillData(sketch.Gen.Path(d, sketch.FillOptions(o.seed)))
+	}
+	fmt.Fprintf(b, `<path d="%s"`, d)
 	svgPaint(b, "fill", o.color)
 	b.WriteString(`/>`)
 }
@@ -167,9 +185,14 @@ type strokeOp struct {
 	color  s.Color
 	width  float32
 	dashes []float32
+	seed   uint32
 }
 
 func (o strokeOp) draw(p *ui.Painter, tf renderXform) {
+	if sketch.On() {
+		inkStroke(p, o, tf)
+		return
+	}
 	path := o.path.ui(tf)
 	dashes := make([]float32, len(o.dashes))
 	for i, d := range o.dashes {
@@ -186,7 +209,11 @@ type drawOp interface {
 }
 
 func (o strokeOp) svg(b *strings.Builder) {
-	fmt.Fprintf(b, `<path d="%s" fill="none"`, o.path.d())
+	d := o.path.d()
+	if sketch.On() {
+		d = inkData(o)
+	}
+	fmt.Fprintf(b, `<path d="%s" fill="none"`, d)
 	svgPaint(b, "stroke", o.color)
 	fmt.Fprintf(b, ` stroke-width="%s" stroke-linecap="round" stroke-linejoin="round"`, num(o.width))
 	if len(o.dashes) > 0 {
@@ -249,9 +276,8 @@ type textOp struct {
 	width  float32
 	height float32
 	// baselines holds each line's baseline, for the SVG export.
-	baselines  []float32
-	baseline   float32
-	fontFamily string
+	baselines []float32
+	baseline  float32
 }
 
 func (o textOp) svg(b *strings.Builder) {
@@ -261,7 +287,11 @@ func (o textOp) svg(b *strings.Builder) {
 		if i < len(o.baselines) {
 			y = o.y - float64(o.baseline) + float64(o.baselines[i])
 		}
-		fmt.Fprintf(b, `<text x="%s" y="%s" font-family="%s" font-size="%s" xml:space="preserve"`, num(float32(o.x)), num(float32(y)), o.fontFamily, num(o.size))
+		family := textFontFamily
+		if sketch.On() {
+			family = font.Sketch()
+		}
+		fmt.Fprintf(b, `<text x="%s" y="%s" font-family="%s" font-size="%s" xml:space="preserve"`, num(float32(o.x)), num(float32(y)), family, num(o.size))
 		svgPaint(b, "fill", o.color)
 		if o.angle != 0 {
 			fmt.Fprintf(b, ` transform="rotate(%s %s %s)"`, num(float32(o.angle*180/math.Pi)), num(float32(o.x)), num(float32(o.y)))
@@ -292,6 +322,9 @@ func (o textOp) draw(p *ui.Painter, tf renderXform) {
 		p.Transform(ui.Scaling(tf.scale, tf.scale), transform)
 	})
 }
+
+// point is a point of the drawing in painter coordinates.
+func (tf renderXform) point(x, y float32) (float32, float32) { return tf.x(x), tf.y(y) }
 
 func (p path) ui(tf renderXform) ui.Path {
 	var out ui.Path
@@ -410,6 +443,7 @@ type Context struct {
 
 	pathBox box // bounds of the path being built
 	clipBox box // bounds of the active clip, if any
+
 }
 
 // NewContext returns a context whose origin is the picture center, +Y up.
@@ -613,7 +647,11 @@ func (c *Context) DrawString(str string, x, y float64, textSize ...float64) {
 	if size < 1 {
 		size = float32(base)
 	}
-	layout := ui.ShapeText(str, s.Of(s.Font(textFontFamily), s.FontSize(size)), 0)
+	family := textFontFamily
+	if sketch.On() {
+		family = font.Sketch()
+	}
+	layout := ui.ShapeText(str, s.Of(s.Font(family), s.FontSize(size)), 0)
 	baselines := make([]float32, len(layout.Lines))
 	for i, ln := range layout.Lines {
 		baselines[i] = ln.Baseline
@@ -624,12 +662,11 @@ func (c *Context) DrawString(str string, x, y float64, textSize ...float64) {
 	}
 	op := textOp{
 		text: str, x: tx, y: ty, color: c.textColor, size: size, angle: angle,
-		paint:      func(p *ui.Painter, x, y float32, col s.Color) { p.Text(layout, x, y, col) },
-		width:      layout.Width,
-		height:     layout.Height,
-		baselines:  baselines,
-		baseline:   baseline,
-		fontFamily: textFontFamily,
+		paint:     func(p *ui.Painter, x, y float32, col s.Color) { p.Text(layout, x, y, col) },
+		width:     layout.Width,
+		height:    layout.Height,
+		baselines: baselines,
+		baseline:  baseline,
 	}
 	c.ops = append(c.ops, op)
 	// Text is painted under the active clip; its ink must be clipped too,
@@ -652,7 +689,7 @@ func (c *Context) FillPreserve() {
 	if r, ok := c.pathRect(0); ok {
 		c.ink.addRect(r)
 	}
-	c.ops = append(c.ops, fillOp{path: c.path, color: c.fillColor})
+	c.ops = append(c.ops, fillOp{path: c.path, color: c.fillColor, seed: inkSeed(c.ops)})
 }
 
 func (c *Context) Stroke() {
@@ -673,6 +710,7 @@ func (c *Context) StrokePreserve() {
 		color:  c.strokeColor,
 		width:  float32(c.lineWidth),
 		dashes: dashes,
+		seed:   inkSeed(c.ops),
 	})
 }
 

@@ -8,6 +8,7 @@ import (
 	"github.com/egoist/mygo/ui/markdown"
 
 	"github.com/zrcoder/ndor/internal/app/assets"
+	"github.com/zrcoder/ndor/internal/font"
 )
 
 type CopyState struct {
@@ -17,7 +18,7 @@ type CopyState struct {
 
 // Markdown renders a doc with icon-only copy buttons on code blocks.
 func Markdown(doc string) *markdown.ViewElement {
-	return markdown.View(doc, &markdown.Options{
+	opts := &markdown.Options{
 		CodeBlock: func(b *markdown.CodeBlockView) {
 			st := NewCopyState()
 			ui.Box().
@@ -28,7 +29,11 @@ func Markdown(doc string) *markdown.ViewElement {
 						Style(s.Position(s.Absolute), s.Top(4), s.Right(4), s.Margin(0), s.Padding(2))
 				})
 		},
-	})
+	}
+	if SketchOn.Peek() {
+		opts.Theme = &markdown.Theme{CodeFont: font.Sketch()}
+	}
+	return markdown.View(doc, opts)
 }
 
 func NewCopyState() *CopyState {

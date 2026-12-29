@@ -61,6 +61,7 @@ func New() *App {
 }
 
 func (a *App) View() {
+	comp.WatchSketch(a.redraw)
 	a.ws.View()
 	a.hintView()
 	a.notice.View()
@@ -90,6 +91,16 @@ func (a *App) useSolution() {
 		return
 	}
 	a.ws.Editor.Buffer.Set(a.level.Solution)
+	a.ws.Bump()
+}
+
+// redraw lays the diagram out again, as when the app starts or stops drawing in the sketch style: the
+// diagram is measured in the font it is drawn in.
+func (a *App) redraw() {
+	if a.diagram == nil {
+		return
+	}
+	a.compile()
 	a.ws.Bump()
 }
 
