@@ -9,7 +9,7 @@ tool (
 
 require (
 	github.com/d2lang/rough-go v0.2.0
-	github.com/egoist/mygo v1.0.0-beta.16
+	github.com/egoist/mygo v1.0.0-beta.18
 	github.com/firede/limu v0.6.0
 	github.com/firede/limu/limumygo v0.6.0
 	github.com/goplus/gogen v1.26.7
@@ -25,7 +25,7 @@ require (
 	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/go-text/typesetting v0.3.5 // indirect
 	github.com/goplus/xgo v1.8.0 // indirect
-	github.com/klauspost/compress v1.18.6 // indirect
+	github.com/klauspost/compress v1.20.5 // indirect
 	github.com/qiniu/x v1.19.3 // indirect
 	github.com/ulikunitz/xz v0.5.15 // indirect
 	github.com/visualfc/funcval v0.1.5 // indirect
