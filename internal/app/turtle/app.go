@@ -40,10 +40,9 @@ branch 12, 0.7, 30, 5
 `
 
 type App struct {
-	ws            *comp.Workspace
-	prog          *turtlelib.Program
-	resultSVGData []byte
-	gopher        []*ui.Bitmap // walk frames; frame 0 is the idle pose
+	ws     *comp.Workspace
+	prog   *turtlelib.Program
+	gopher []*ui.Bitmap // walk frames; frame 0 is the idle pose
 	animStart     time.Time
 	stepTimer     time.Time
 	steps         int
@@ -135,7 +134,7 @@ func (a *App) canvas() {
 				comp.HelpPopover(m.Hint(), a.cfg.Hint.String(ui.Current().Locale()))
 			}
 			ui.Spacer()
-			if a.prog.Done() && a.resultSVGData != nil {
+			if a.prog != nil && a.prog.Done() {
 				comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("download"), OnClick: a.saveImage})
 			}
 			if a.cfg != nil {
@@ -181,7 +180,6 @@ func (a *App) reset() {
 	}
 	a.ws.Editor.Buffer.Set(freeCode)
 	a.prog = turtlelib.New()
-	a.resultSVGData = nil
 }
 
 // selectLevel loads one level and its code; -1 switches to free drawing.
@@ -194,7 +192,6 @@ func (a *App) selectLevel(i int) {
 	}
 	a.levelSel = i
 	a.finished = false
-	a.resultSVGData = nil
 	a.result.Close()
 	a.ws.ClearError()
 
@@ -259,11 +256,11 @@ func (a *App) tickStep(p *ui.Painter) {
 
 	if a.prog.Done() {
 		if a.cfg == nil {
-			a.resultSVGData = a.prog.SVG()
 			sound.Play(sound.Success)
 		} else {
 			a.finish()
 		}
+		a.ws.Bump()
 		return
 	}
 	a.steps++
@@ -287,7 +284,7 @@ func playbackFrame(now, start time.Time, count int) int {
 }
 
 // saveImage writes the current drawing to a file.
-func (a *App) saveImage() { comp.SaveSVG("turtle.svg", a.resultSVGData, &a.notice) }
+func (a *App) saveImage() { comp.SaveSVG("turtle.svg", a.prog.SVG(), &a.notice) }
 
 // runCode compiles the editor's xgo code and starts playback.
 func (a *App) runCode() {
@@ -305,6 +302,7 @@ func (a *App) runCode() {
 	a.startRun(p)
 	if p.Done() {
 		a.finish()
+		a.ws.Bump()
 	}
 }
 
@@ -312,14 +310,13 @@ func (a *App) runFree(code string) {
 	prog, err := turtlelib.Compile(code)
 	if err != nil {
 		a.prog = turtlelib.New()
-		a.resultSVGData = nil
 		a.ws.MakeError(err.Number, err.Msg)
 		return
 	}
 	a.startRun(prog)
-	a.resultSVGData = nil
 	if prog.Done() {
-		a.resultSVGData = prog.SVG()
+		a.finish()
+		a.ws.Bump()
 	}
 }
 

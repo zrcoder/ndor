@@ -33,10 +33,9 @@ fill
 `
 
 type App struct {
-	ws            *comp.Workspace
-	result        *ndor.Drawing
-	resultSVGData []byte
-	notice        comp.Notice
+	ws     *comp.Workspace
+	result *ndor.Drawing
+	notice comp.Notice
 
 	levels   LevelsIndex
 	levelSel int // -1 is free drawing
@@ -121,7 +120,6 @@ func (a *App) reset() {
 		return
 	}
 	a.result = nil
-	a.resultSVGData = nil
 	a.ws.Editor.Buffer.Set(freeCode)
 }
 
@@ -189,7 +187,7 @@ func (a *App) selectLevel(i int) {
 		a.freeBuf = a.ws.Editor.Buffer.String()
 	}
 	a.levelSel = i
-	a.result, a.resultSVGData = nil, nil
+	a.result = nil
 	a.ws.ClearError()
 
 	if i < 0 {
@@ -216,16 +214,14 @@ func (a *App) compile() bool {
 	d, lineErr := ndorlib.Compile(code)
 	if lineErr != nil {
 		a.result = nil
-		a.resultSVGData = nil
 		a.ws.MakeError(lineErr.Number, lineErr.Msg)
 		return false
 	}
 	a.ws.ClearError()
 
 	a.result = d
-	a.resultSVGData = d.SVG()
 	return true
 }
 
 // saveImage writes the current drawing to a file.
-func (a *App) saveImage() { comp.SaveSVG("ndor.svg", a.resultSVGData, &a.notice) }
+func (a *App) saveImage() { comp.SaveSVG("ndor.svg", a.result.SVG(), &a.notice) }
