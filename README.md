@@ -18,9 +18,14 @@ Draw with code, for kids and coders~
 
 Each module has a tutorial mode with levels, hints, and reference solutions.
 
-## XGo usage
+## Download
 
-Ndor is an [XGo](https://github.com/goplus/xgo) classfile framework: draw in `.gox` files (`*_ndor.gox` for canvas, `*_flow.gox` for flow diagrams) and get SVG. See [examples](examples/).
+Download the app from the release page: [GitHub](https://github.com/zrcoder/ndor/releases) | [Gitee](https://gitee.com/rdor/ndor/releases)
+
+## As a library
+
+- Go: `flow.Compile(code).SVG()` — see [examples/go](examples/go).
+- XGo classfile: draw in `*_ndor.gox`, `*_turtle.gox`, `*_flow.gox` — see [examples/classfile](examples/classfile/).
 
 ## Contributing
 

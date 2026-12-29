@@ -18,9 +18,14 @@
 
 每个模块都有教程模式，包含关卡、提示和参考解答。
 
-## XGo 用法
+## 下载
 
-Ndor 是一个 [XGo](https://github.com/goplus/xgo) classfile 框架：在 `.gox` 文件中绘图（`*_ndor.gox` 画布、`*_flow.gox` 流程图），即可得到 SVG。示例见 [examples](examples/)。
+从发布页下载应用：[Gitee](https://gitee.com/rdor/ndor/releases) | [GitHub](https://github.com/zrcoder/ndor/releases)
+
+## 作为库
+
+- Go：`flow.Compile(code).SVG()`，见 [examples/go](examples/go)。
+- XGo classfile：在 `*_ndor.gox`、`*_turtle.gox`、`*_flow.gox` 中绘图，见 [examples/classfile](examples/classfile/)。
 
 ## 参与贡献
 
