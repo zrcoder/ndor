@@ -14,11 +14,11 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	turtleSVG, err := new(turtle).sketch().svg()
+	turtleSVG, err := new(turtle).svg(true)
 	if err != nil {
 		panic(err)
 	}
-	flowerSketchSVG, err := new(flower).sketch().svg()
+	flowerSketchSVG, err := new(flower).svg(true)
 	if err != nil {
 		panic(err)
 	}

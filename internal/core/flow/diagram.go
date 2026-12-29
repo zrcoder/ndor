@@ -19,7 +19,7 @@ type Diagram struct {
 }
 
 // SVG returns the diagram as a standalone SVG document, drawn in the sketch style when it is.
-func (d *Diagram) SVG() []byte {
+func (d *Diagram) SVG(sketchFlag ...bool) []byte {
 	if d == nil || d.Scene == nil {
 		return []byte(`<svg xmlns="http://www.w3.org/2000/svg"></svg>`)
 	}
@@ -28,7 +28,8 @@ func (d *Diagram) SVG() []byte {
 		IconMarkup: iconMarkup,
 		MonoFamily: "monospace",
 	}
-	if sketch.On() {
+	sketchMode := len(sketchFlag) > 0 && sketchFlag[0]
+	if sketchMode {
 		o.FontFamily = font.Sketch()
 		look := o.Look
 		o.Draw = func(w *limusvg.Writer, it *scene.Item, st style.Style, next func()) {
@@ -36,7 +37,7 @@ func (d *Diagram) SVG() []byte {
 		}
 	}
 	svg := limusvg.Render(d.Scene, o)
-	if sketch.On() {
+	if sketchMode {
 		// The font goes into the document, so that a machine without it shows the labels
 		// as they are drawn here.
 		svg = inkFont(svg)

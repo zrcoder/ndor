@@ -9,7 +9,7 @@ import (
 )
 
 // SVG returns the trail as a standalone SVG document; the background is transparent.
-func (p *Program) SVG() []byte {
+func (p *Program) SVG(sketchFlag ...bool) []byte {
 	var minX, minY, maxX, maxY, maxWidth float32
 	has := false
 	add := func(q pt) {
@@ -40,11 +40,12 @@ func (p *Program) SVG() []byte {
 
 	var b strings.Builder
 	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" width="%s" height="%s" viewBox="%s %s %s %s">`, num(w), num(h), num(x), num(y), num(w), num(h))
+	sketchMode := len(sketchFlag) > 0 && sketchFlag[0]
 	write := func(s seg, idx int) {
 		if len(s.pts) < 2 {
 			return
 		}
-		if sketch.On() {
+		if sketchMode {
 			data := turtleRoughSVGPath(s.pts)
 			opts := sketch.Options(1, turtleSegmentSeed(s, idx))
 			d := sketch.Gen.Path(data, opts)

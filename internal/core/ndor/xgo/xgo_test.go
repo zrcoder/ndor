@@ -91,7 +91,7 @@ func TestRunConcurrent(t *testing.T) {
 				t.Errorf("Run(%d): %v", i, err)
 				return
 			}
-			svg := string(c.Drawing.SVG())
+			svg := string(c.Drawing.SVG(false))
 			for j := range n {
 				other := fmt.Sprintf("#%02x%02x%02x", j+1, j+2, j+3)
 				if got := strings.Contains(svg, other); got != (j == i) {

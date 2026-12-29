@@ -29,7 +29,7 @@ func TestPreview(t *testing.T) {
 	if d == nil || d.Scene == nil {
 		t.Fatalf("no scene: %v", d)
 	}
-	if svg := string(d.SVG()); !strings.Contains(svg, "<svg") {
+	if svg := string(d.SVG(false)); !strings.Contains(svg, "<svg") {
 		t.Fatalf("bad SVG: %.120q", svg)
 	}
 }

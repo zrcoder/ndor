@@ -9,6 +9,8 @@ import (
 	"github.com/egoist/mygo/ui"
 	turtlelib "github.com/zrcoder/ndor/internal/core/turtle"
 
+	"github.com/zrcoder/ndor/internal/sketch"
+
 	"github.com/zrcoder/ndor/internal/app/assets"
 	"github.com/zrcoder/ndor/internal/app/comp"
 	"github.com/zrcoder/ndor/internal/app/locales"
@@ -284,7 +286,7 @@ func playbackFrame(now, start time.Time, count int) int {
 }
 
 // saveImage writes the current drawing to a file.
-func (a *App) saveImage() { comp.SaveSVG("turtle.svg", a.prog.SVG(), &a.notice) }
+func (a *App) saveImage() { comp.SaveSVG("turtle.svg", a.prog.SVG(sketch.On()), &a.notice) }
 
 // runCode compiles the editor's xgo code and starts playback.
 func (a *App) runCode() {

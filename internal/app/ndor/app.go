@@ -10,6 +10,7 @@ import (
 	"github.com/zrcoder/ndor/internal/app/locales"
 	"github.com/zrcoder/ndor/internal/app/sound"
 	"github.com/zrcoder/ndor/internal/core/ndor"
+	"github.com/zrcoder/ndor/internal/sketch"
 )
 
 const freeCode = `// spiral
@@ -224,4 +225,4 @@ func (a *App) compile() bool {
 }
 
 // saveImage writes the current drawing to a file.
-func (a *App) saveImage() { comp.SaveSVG("ndor.svg", a.result.SVG(), &a.notice) }
+func (a *App) saveImage() { comp.SaveSVG("ndor.svg", a.result.SVG(sketch.On()), &a.notice) }

@@ -53,7 +53,7 @@ stroke`
 	if lineErr != nil {
 		t.Fatal(lineErr)
 	}
-	if svg := string(d.SVG()); !strings.Contains(svg, `stroke-width="3"`) {
+	if svg := string(d.SVG(false)); !strings.Contains(svg, `stroke-width="3"`) {
 		t.Fatalf("lineWidth was not applied:\n%s", svg)
 	}
 }
@@ -66,7 +66,7 @@ text "small", 0, 40`
 	if lineErr != nil {
 		t.Fatal(lineErr)
 	}
-	svg := string(d.SVG())
+	svg := string(d.SVG(false))
 	if !strings.Contains(svg, `font-size="24"`) || !strings.Contains(svg, `font-size="13"`) {
 		t.Fatalf("text sizes are not independent:\n%s", svg)
 	}
@@ -85,7 +85,7 @@ func TestCompileConcurrent(t *testing.T) {
 				t.Errorf("Compile(%d): %v", i, lineErr)
 				return
 			}
-			svg := string(d.SVG())
+			svg := string(d.SVG(false))
 			for j := range n {
 				other := fmt.Sprintf("#%02x%02x%02x", j+1, j+2, j+3)
 				if got := strings.Contains(svg, other); got != (j == i) {

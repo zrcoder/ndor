@@ -1,8 +1,8 @@
-module example.com/helloworld
+module example.com/ndorlib
 
 go 1.27.5
 
-require github.com/zrcoder/ndor v0.0.0 //xgo:class
+require github.com/zrcoder/ndor v0.0.0
 
 require (
 	github.com/d2lang/rough-go v0.2.0 // indirect

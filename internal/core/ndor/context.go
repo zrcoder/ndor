@@ -95,14 +95,15 @@ func (d *Drawing) Render(p *ui.Painter, r ui.Rect) {
 }
 
 // SVG returns a standalone SVG document with vector paths and live text.
-func (d *Drawing) SVG() []byte {
+func (d *Drawing) SVG(sketchFlag ...bool) []byte {
 	b := d.Bounds()
 	if b.W <= 0 || b.H <= 0 {
 		b = ui.Rect{W: 1, H: 1}
 	}
 	var out strings.Builder
 	fmt.Fprintf(&out, `<svg xmlns="http://www.w3.org/2000/svg" width="%s" height="%s" viewBox="%s %s %s %s">`, num(b.W), num(b.H), num(b.X), num(b.Y), num(b.W), num(b.H))
-	if sketch.On() {
+	sketchMode := len(sketchFlag) > 0 && sketchFlag[0]
+	if sketchMode {
 		// The font goes into the document, so that a machine without it shows the text as
 		// it is drawn here.
 		out.WriteString(font.SketchCSS())
@@ -124,7 +125,7 @@ func (d *Drawing) SVG() []byte {
 		svgPaint(&out, "fill", bg)
 		out.WriteString(`/>`)
 	}
-	writeSVG(&out, d.ops, start)
+	writeSVG(&out, d.ops, start, sketchMode)
 	out.WriteString(`</svg>`)
 	return []byte(out.String())
 }
@@ -169,9 +170,9 @@ func (o fillOp) draw(p *ui.Painter, tf renderXform) {
 	p.FillPath(&path, o.color)
 }
 
-func (o fillOp) svg(b *strings.Builder) {
+func (o fillOp) svg(b *strings.Builder, sketchMode bool) {
 	d := o.path.d()
-	if sketch.On() {
+	if sketchMode {
 		d = sketch.FillData(sketch.Gen.Path(d, sketch.FillOptions(o.seed)))
 	}
 	fmt.Fprintf(b, `<path d="%s"`, d)
@@ -204,12 +205,12 @@ func (o strokeOp) draw(p *ui.Painter, tf renderXform) {
 // drawOp is one recorded command, replayed by Render and written by SVG.
 type drawOp interface {
 	draw(p *ui.Painter, tf renderXform)
-	svg(b *strings.Builder)
+	svg(b *strings.Builder, sketch bool)
 }
 
-func (o strokeOp) svg(b *strings.Builder) {
+func (o strokeOp) svg(b *strings.Builder, sketchMode bool) {
 	d := o.path.d()
-	if sketch.On() {
+	if sketchMode {
 		d = inkData(o)
 	}
 	fmt.Fprintf(b, `<path d="%s" fill="none"`, d)
@@ -263,7 +264,7 @@ type clipOp struct {
 
 func (clipOp) draw(p *ui.Painter, tf renderXform) {}
 
-func (clipOp) svg(b *strings.Builder) {}
+func (clipOp) svg(b *strings.Builder, sketchMode bool) {}
 
 type textOp struct {
 	text   string
@@ -279,7 +280,7 @@ type textOp struct {
 	baseline  float32
 }
 
-func (o textOp) svg(b *strings.Builder) {
+func (o textOp) svg(b *strings.Builder, sketchMode bool) {
 	i := 0
 	for line := range strings.SplitSeq(o.text, "\n") {
 		y := o.y
@@ -287,7 +288,7 @@ func (o textOp) svg(b *strings.Builder) {
 			y = o.y - float64(o.baseline) + float64(o.baselines[i])
 		}
 		family := textFontFamily
-		if sketch.On() {
+		if sketchMode {
 			family = font.Sketch()
 		}
 		fmt.Fprintf(b, `<text x="%s" y="%s" font-family="%s" font-size="%s" xml:space="preserve"`, num(float32(o.x)), num(float32(y)), family, num(o.size))
@@ -306,7 +307,7 @@ type clearOp struct {
 
 func (clearOp) draw(p *ui.Painter, tf renderXform) {}
 
-func (clearOp) svg(b *strings.Builder) {}
+func (clearOp) svg(b *strings.Builder, sketchMode bool) {}
 
 func (o textOp) draw(p *ui.Painter, tf renderXform) {
 	draw := func() { o.paint(p, float32(o.x), float32(o.y)-o.baseline, o.color) }
@@ -465,12 +466,12 @@ func replay(p *ui.Painter, ops []drawOp, start int, tf renderXform) {
 	}, func(op drawOp) { op.draw(p, tf) })
 }
 
-func writeSVG(b *strings.Builder, ops []drawOp, start int) {
+func writeSVG(b *strings.Builder, ops []drawOp, start int, sketchMode bool) {
 	walkOps(ops, start, func(cl clipOp, body func()) {
 		fmt.Fprintf(b, `<g clip-path="url(#ndor-clip-%d)">`, cl.id)
 		body()
 		b.WriteString(`</g>`)
-	}, func(op drawOp) { op.svg(b) })
+	}, func(op drawOp) { op.svg(b, sketchMode) })
 }
 
 // walkOps visits ops in order, nesting clips; drawing starts at start.

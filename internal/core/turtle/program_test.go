@@ -184,7 +184,7 @@ func TestSVG(t *testing.T) {
 	for !p.Done() {
 		p.Advance()
 	}
-	svg := string(p.SVG())
+	svg := string(p.SVG(false))
 	for _, want := range []string{`<polyline`, `stroke="#ff0000"`, `stroke-width="3"`, `stroke-opacity="0.5019608"`} {
 		if !strings.Contains(svg, want) {
 			t.Fatalf("SVG missing %q: %s", want, svg)
@@ -193,7 +193,7 @@ func TestSVG(t *testing.T) {
 	if strings.Contains(svg, `<rect`) {
 		t.Fatalf("SVG has a background rect: %s", svg)
 	}
-	if again := string(p.SVG()); again != svg {
+	if again := string(p.SVG(false)); again != svg {
 		t.Fatal("SVG is not stable")
 	}
 }

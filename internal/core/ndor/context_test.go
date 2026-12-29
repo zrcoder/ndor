@@ -110,7 +110,7 @@ func TestSVG(t *testing.T) {
 	c.Fill()
 	c.SetRGBA255(0, 0, 255, 255)
 	c.DrawString("hi <ink>", 0, 0)
-	svg := string(c.SVG())
+	svg := string(c.SVG(false))
 	for _, want := range []string{
 		`<svg xmlns="http://www.w3.org/2000/svg"`,
 		`fill="#ff0000"`,
@@ -128,12 +128,12 @@ func TestDefaultColorsWhenUnset(t *testing.T) {
 	c := NewContext()
 	c.DrawCircle(0, 0, 10)
 	c.Fill()
-	if svg := string(c.SVG()); !strings.Contains(svg, `fill="#000000"`) {
+	if svg := string(c.SVG(false)); !strings.Contains(svg, `fill="#000000"`) {
 		t.Fatalf("default fill color = %s, want black", svg)
 	}
 	c = NewContext()
 	c.DrawString("hi", 0, 0)
-	if svg := string(c.SVG()); !strings.Contains(svg, `fill="#000000"`) {
+	if svg := string(c.SVG(false)); !strings.Contains(svg, `fill="#000000"`) {
 		t.Fatalf("default text color = %s, want black", svg)
 	}
 }
@@ -146,7 +146,7 @@ func TestSVGClip(t *testing.T) {
 	c.Clip()
 	c.DrawRectangle(-500, -500, 1000, 1000)
 	c.Fill()
-	svg := string(c.SVG())
+	svg := string(c.SVG(false))
 	if got := strings.Count(svg, `<clipPath id="`); got != 2 {
 		t.Errorf("clip defs = %d, want 2: %s", got, svg)
 	}

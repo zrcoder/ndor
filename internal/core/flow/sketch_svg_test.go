@@ -17,7 +17,7 @@ func TestSketchSVGEmbedsFont(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	svg := string(d.SVG())
+	svg := string(d.SVG(sketch.On()))
 	if !strings.Contains(svg, "Fuzzy Bubbles") {
 		t.Fatalf("missing sketch font in SVG:\n%s", svg)
 	}
@@ -34,7 +34,7 @@ func TestSketchSVGEdgeOpacity(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	svg := string(d.SVG())
+	svg := string(d.SVG(sketch.On()))
 	if !strings.Contains(svg, `opacity="0.5"`) {
 		t.Fatalf("missing opacity in sketch SVG:\n%s", svg)
 	}

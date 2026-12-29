@@ -52,7 +52,7 @@ func TestRunConcurrent(t *testing.T) {
 				t.Errorf("Build(%d): %v", i, berr)
 				return
 			}
-			svg := string(d.SVG())
+			svg := string(d.SVG(false))
 			for j := 0; j < n; j += 2 {
 				if got := strings.Contains(svg, fmt.Sprintf("start-%02d", j)); got != (j == i) {
 					t.Errorf("diagram %d contains start-%02d = %v", i, j, got)
@@ -109,5 +109,5 @@ func buildSVG(t *testing.T, code string) string {
 	if err != nil {
 		t.Fatalf("Build: %v", err)
 	}
-	return string(d.SVG())
+	return string(d.SVG(false))
 }

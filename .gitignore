@@ -6,6 +6,6 @@
 /build
 /screenshot
 /deploy_gitee
-/examples/*/xgo_autogen.go
-/examples/*/*.svg
-/examples/*/out/
+xgo_autogen.go
+/examples/**/*.svg
+/examples/**/out/

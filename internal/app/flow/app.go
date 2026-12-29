@@ -10,6 +10,7 @@ import (
 	"github.com/zrcoder/ndor/internal/app/locales"
 	"github.com/zrcoder/ndor/internal/app/sound"
 	"github.com/zrcoder/ndor/internal/core/flow"
+	"github.com/zrcoder/ndor/internal/sketch"
 )
 
 const freeCode = `a := node("Push")
@@ -184,7 +185,7 @@ func (a *App) selectLevel(i int) {
 }
 
 func (a *App) saveImage() {
-	comp.SaveSVG("flow.svg", a.diagram.SVG(), &a.notice)
+	comp.SaveSVG("flow.svg", a.diagram.SVG(sketch.On()), &a.notice)
 }
 
 func (a *App) runCode() {

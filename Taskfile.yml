@@ -24,6 +24,13 @@ tasks:
       - goimports -w .
       # Reorder top-level functions by call graph (callorder).
       - go run github.com/tho/callorder/cmd/callorder@v0.1.3 -function -fix ./...
+  demo:
+    cmds:
+      - rm -f examples/*/*/xgo_autogen.go examples/*/*/*.svg
+      - rm -rf examples/*/*/out
+      - cd examples/go && go run .
+      - cd examples/classfile/helloworld && xgo run .
+      - cd examples/classfile/custom && xgo run .
   dev:
     cmd: go tool mygo dev
   build:
@@ -41,5 +48,5 @@ tasks:
       - rm -rf build .mygo
       - rm -f internal/app/locales/catalog_gen.go
       - rm -f internal/core/prelude/base_gen.go
-      - rm -f examples/*/xgo_autogen.go examples/*/*.svg
-      - rm -rf examples/*/out
+      - rm -f examples/*/*/xgo_autogen.go examples/*/*/*.svg
+      - rm -rf examples/*/*/out

@@ -20,7 +20,7 @@ func TestCompile(t *testing.T) {
 	if d == nil || d.Scene == nil {
 		t.Fatal("no scene")
 	}
-	svg := string(d.SVG())
+	svg := string(d.SVG(false))
 	if !strings.Contains(svg, "<svg") {
 		t.Fatalf("not an SVG: %.120q", svg)
 	}
@@ -44,7 +44,7 @@ func TestShapes(t *testing.T) {
 	if d == nil || d.Scene == nil {
 		t.Fatal("no scene")
 	}
-	svg := string(d.SVG())
+	svg := string(d.SVG(false))
 	if strings.Contains(svg, "NaN") {
 		t.Fatal("SVG contains NaN")
 	}
@@ -206,7 +206,7 @@ func TestCompileConcurrent(t *testing.T) {
 				t.Errorf("Compile(%d): %v", i, lineErr)
 				return
 			}
-			svg := string(d.SVG())
+			svg := string(d.SVG(false))
 			for j := range n {
 				other := fmt.Sprintf("node-%02d", j)
 				if got := strings.Contains(svg, other); got != (j == i) {

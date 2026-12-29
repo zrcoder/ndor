@@ -87,7 +87,7 @@ func TestSequenceSVGLabelsNoExtraQuotes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	svg := string(d.SVG())
+	svg := string(d.SVG(false))
 	for _, want := range []string{"Alice", "Web app", "Worker", "External", `Click &quot;Sign in&quot;`} {
 		if !strings.Contains(svg, want) {
 			t.Fatalf("missing %q in SVG:\n%s", want, svg)
