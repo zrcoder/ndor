@@ -39,7 +39,7 @@
     "zh-Hans": "画一个方块，转一下，再画一个。"
   },
   "cursor": {
-    "line": 1
+    "line": 5
   },
   "limits": {
     "steps": 8,

@@ -39,7 +39,7 @@
     "zh-Hans": "三个小方块，每次转三分之一圈。"
   },
   "cursor": {
-    "line": 1
+    "line": 5
   },
   "limits": {
     "steps": 12,

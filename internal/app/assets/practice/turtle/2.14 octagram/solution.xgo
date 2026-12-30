@@ -1,5 +1,6 @@
-// Draw the shape with as few lines as you can.
+// Draw an eight-pointed star.
 for range 8 {
+	// Step forward, then turn right 135 degrees.
 	step 20
 	right 135
 }

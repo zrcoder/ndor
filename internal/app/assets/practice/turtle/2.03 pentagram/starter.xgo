@@ -1,1 +1,5 @@
-// Draw the shape with as few lines as you can.
+// Draw a five-pointed star.
+for range 5 {
+	// Step forward, then turn right 144 degrees.
+	
+}

@@ -8,7 +8,6 @@
     "zh-Hans": "`clip` 用当前路径裁剪之后的内容；多次 clip 取交集。"
   },
   "cursor": {
-    "line": 2,
-    "col": 1
+    "line": 5
   }
 }

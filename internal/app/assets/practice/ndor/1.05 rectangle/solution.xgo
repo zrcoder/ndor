@@ -1,3 +1,4 @@
-// Draw a 90x40 rectangle with corner radius 10
+// Draw a 90x40 rectangle with corner radius 10.
+// rectangle x, y, width, height, radius
 rectangle 0, 0, 90, 40, 10
 stroke

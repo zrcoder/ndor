@@ -1,8 +1,10 @@
-// Draw the shape with as few lines as you can.
+// Draw a flower from six tiny squares.
 for range 6 {
 	for range 4 {
+		// Step 15, then turn right 90 degrees.
 		step 15
 		right 90
 	}
+	// Turn right 60 degrees before the next square.
 	right 60
 }

@@ -51,7 +51,7 @@
     "zh-Hans": "写一次 polygon(n, side)，下面的调用就会画出三角形、正方形、五边形、六边形和近似圆。"
   },
   "cursor": {
-    "line": 2
+    "line": 3
   },
   "limits": {
     "steps": 60,

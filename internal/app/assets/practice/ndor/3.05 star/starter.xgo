@@ -1,1 +1,27 @@
-// Define genPoints to build 5 vertices, then connect every other one
+// Generate 5 points on a circle, then connect every other vertex.
+type point struct {
+    x, y float64
+}
+
+func genPoints(n int, x, y, r float64) []point {
+    result := make([]point, n)
+    for i, _ in result {
+        // Compute the angle, then set result[i].
+        
+    }
+    return result
+}
+
+n := 5
+points := genPoints(n, 0, 0, 400)
+
+for i in n + 1 {
+    // Pick every other point, then draw from/to.
+    
+}
+
+color 0, 127, 0
+fill preserve
+color 0, 127, 0, 130
+lineWidth 16
+stroke

@@ -1,3 +1,4 @@
-// Draw an ellipse with rx 100 and ry 200
+// Draw an ellipse with rx 100 and ry 200.
+// ellipse x, y, rx, ry
 ellipse 0, 0, 100, 200
 fill

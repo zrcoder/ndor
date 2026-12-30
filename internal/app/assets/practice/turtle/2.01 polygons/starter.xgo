@@ -1,5 +1,6 @@
 func polygon(n int, side float64) {
-	// TODO: repeat n times — step side, then turn 360/n degrees
+	// Repeat n times: step side, then turn 360/n degrees.
+	
 }
 
 func jump(x, y float64) {

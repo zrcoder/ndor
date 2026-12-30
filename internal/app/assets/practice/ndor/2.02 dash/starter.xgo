@@ -1,1 +1,4 @@
-// Stroke a 400x300 rectangle with dashes
+// Stroke a 400x300 rectangle with dashes.
+dash 
+rectangle -200, -120, 400, 240
+stroke

@@ -1,5 +1,12 @@
 color white
 clear
-r := 400.0
+
 colors := ["red", "orange", "yellow", "green", "blue", "violet", "indigo", "white"]
-// for c <- colors { arc 0,0,r,0,180; fill; r -= 50 }
+r := 400.0
+
+// Loop over the colors and draw an arc for each one.
+for c <- colors {
+    color c
+    // Draw an arc with radius r, fill it, then reduce r by 50.
+    
+}

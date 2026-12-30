@@ -1,1 +1,7 @@
-// Draw a horizontal line in steelblue with line width 8
+// Draw a horizontal line in steelblue with line width 8.
+color steelblue
+// Set the line width before drawing.
+lineWidth 
+from -250, 0
+to 250, 0
+stroke

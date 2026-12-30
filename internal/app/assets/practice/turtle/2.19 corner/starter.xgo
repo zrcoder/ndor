@@ -1,1 +1,7 @@
-// Draw the shape with as few lines as you can.
+// Walk along the corner to reach the last star.
+step 10
+right 90
+step 10
+// Turn left and take the last short step.
+left 90
+step 

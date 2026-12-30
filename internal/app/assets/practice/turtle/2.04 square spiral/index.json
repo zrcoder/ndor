@@ -31,7 +31,7 @@
     "zh-Hans": "每次转弯后把步长增加 5。"
   },
   "cursor": {
-    "line": 1
+    "line": 5
   },
   "limits": {
     "steps": 4,

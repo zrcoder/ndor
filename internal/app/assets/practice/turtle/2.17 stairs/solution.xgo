@@ -1,5 +1,6 @@
-// Draw the shape with as few lines as you can.
+// Draw four stairs.
 for range 4 {
+	// Step 5, turn right, step 5, then turn left.
 	step 5
 	right 90
 	step 5

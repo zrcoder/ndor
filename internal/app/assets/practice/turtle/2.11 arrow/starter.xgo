@@ -1,1 +1,8 @@
-// Draw the shape with as few lines as you can.
+// Draw an arrow: go out, then add both barbs.
+step 20
+left 135
+step 10
+// Go home, turn the other way, and draw the second barb.
+home
+right 135
+step 

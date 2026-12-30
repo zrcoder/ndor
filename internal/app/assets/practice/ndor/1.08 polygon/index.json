@@ -8,7 +8,6 @@
     "zh-Hans": "`polygon n, x, y, r` 画正 n 边形；第五个参数是旋转角度。"
   },
   "cursor": {
-    "line": 2,
-    "col": 1
+    "line": 6
   }
 }

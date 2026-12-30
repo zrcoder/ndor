@@ -1,1 +1,4 @@
-// Draw an arc of radius 40 from 45 to 180 degrees
+// Draw an arc of radius 40 from 45 to 180 degrees.
+// arc x, y, r, start, end
+arc 0, 0, 40, 
+stroke

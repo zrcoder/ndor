@@ -1,4 +1,5 @@
 from 0, 0
-// Draw a curve with bezier, then stroke it
+// Draw a curve from (0, 0) through control (0, 35) to (25, 35).
 bezier 0, 35, 25, 35
+// Stroke the curve.
 stroke

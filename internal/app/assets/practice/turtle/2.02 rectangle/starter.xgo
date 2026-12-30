@@ -1,1 +1,5 @@
-// Draw the shape with as few lines as you can.
+// Draw a rectangle by alternating its long and short sides.
+for range 2 {
+	// Step the long side, turn right, step the short side, turn right.
+	
+}

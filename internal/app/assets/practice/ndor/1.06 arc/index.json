@@ -8,7 +8,6 @@
     "zh-Hans": "`arc x, y, r, start angle, end angle` 用度，逆时针为正。"
   },
   "cursor": {
-    "line": 2,
-    "col": 1
+    "line": 3
   }
 }

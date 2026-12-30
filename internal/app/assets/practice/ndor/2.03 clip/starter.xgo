@@ -1,1 +1,8 @@
-// Clip a lens shape from two circles, then fill a rectangle
+// Clip a lens shape from two circles, then fill a rectangle.
+circle -150, 0, 300
+clip
+circle 150, 0, 300
+
+rectangle -500, -500, 1000, 1000
+color black
+fill

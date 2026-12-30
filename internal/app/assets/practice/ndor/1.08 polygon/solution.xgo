@@ -1,5 +1,7 @@
-// Draw a regular pentagon, then a version rotated by 20 degrees
+// Draw a regular pentagon.
 polygon 5, 0, 0, 40
 stroke
+
+// Draw the same pentagon rotated by 20 degrees.
 polygon 5, 0, 0, 40, 20
 fill

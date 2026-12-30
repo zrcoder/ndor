@@ -1,3 +1,4 @@
-// Draw an ellipse arc with rx 40, ry 15, from 0 to 150 degrees
+// Draw an ellipse arc with rx 40, ry 15, from 0 to 150 degrees.
+// ellipseArc x, y, rx, ry, start, end
 ellipseArc 0, 0, 40, 15, 0, 150
 stroke

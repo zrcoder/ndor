@@ -1,6 +1,7 @@
-// Draw the shape with as few lines as you can.
+// Draw a square spiral that grows by 5 after each turn.
 d := 5
 for range 4 {
+	// Step d, turn right 90 degrees, then increase d by 5.
 	step d
 	right 90
 	d = d + 5

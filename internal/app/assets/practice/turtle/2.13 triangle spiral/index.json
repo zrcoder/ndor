@@ -31,7 +31,7 @@
     "zh-Hans": "转 120 度并逐次加长边。"
   },
   "cursor": {
-    "line": 1
+    "line": 5
   },
   "limits": {
     "steps": 4,

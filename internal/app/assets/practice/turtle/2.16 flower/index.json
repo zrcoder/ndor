@@ -39,7 +39,7 @@
     "zh-Hans": "重复画小方块，每次转一点。"
   },
   "cursor": {
-    "line": 1
+    "line": 5
   },
   "limits": {
     "steps": 24,

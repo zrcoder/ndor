@@ -1,1 +1,6 @@
-// Draw the shape with as few lines as you can.
+// Draw a hexagon spiral that grows by 5 after each side.
+d := 5
+for range 5 {
+	// Step d, turn right 60 degrees, then increase d by 5.
+	
+}

@@ -8,7 +8,6 @@
     "zh-Hans": "`from` 之后，`bezier` 带一个控制点就是二次贝塞尔曲线。"
   },
   "cursor": {
-    "line": 3,
-    "col": 1
+    "line": 3
   }
 }

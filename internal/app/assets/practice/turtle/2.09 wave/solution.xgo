@@ -1,5 +1,6 @@
-// Draw the shape with as few lines as you can.
+// Draw a wave with four zigzag repeats.
 for range 4 {
+	// Turn right 45, step 5, turn left 90, step 5, then turn right 45.
 	right 45
 	step 5
 	left 90

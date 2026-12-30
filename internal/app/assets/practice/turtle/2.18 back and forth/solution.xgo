@@ -1,5 +1,6 @@
-// Draw the shape with as few lines as you can.
+// Draw three back-and-forth passes.
 for range 3 {
+	// Walk out 10, walk back 10, then turn right 90 degrees.
 	step 10
 	step -10
 	right 90

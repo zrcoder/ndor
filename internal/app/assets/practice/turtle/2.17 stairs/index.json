@@ -39,7 +39,7 @@
     "zh-Hans": "走一步，转弯，再走一步，再转回来。"
   },
   "cursor": {
-    "line": 1
+    "line": 4
   },
   "limits": {
     "steps": 8,

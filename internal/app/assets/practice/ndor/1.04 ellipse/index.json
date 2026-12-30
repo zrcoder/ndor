@@ -8,7 +8,6 @@
     "zh-Hans": "`ellipse x, y, rx, ry` 分别是圆心、横半轴、纵半轴。"
   },
   "cursor": {
-    "line": 2,
-    "col": 1
+    "line": 3
   }
 }
