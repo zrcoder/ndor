@@ -120,9 +120,6 @@ func (a *App) canvas() {
 			}
 			ui.Spacer()
 			if a.level == nil {
-				if a.diagram != nil {
-					comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("download"), OnClick: a.saveImage})
-				}
 				return
 			}
 			comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("rotate-ccw"), OnClick: a.reset})
@@ -130,6 +127,10 @@ func (a *App) canvas() {
 				comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("arrow-right"), OnClick: func() { a.selectLevel(a.levelSel + 1) }})
 			}
 		})
+		if a.level == nil && a.diagram != nil {
+			comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("download"), OnClick: a.saveImage}).
+				Style(s.Position(s.Absolute), s.Top(8), s.Right(8), s.Margin(0))
+		}
 	})
 }
 

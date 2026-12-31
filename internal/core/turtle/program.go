@@ -108,26 +108,7 @@ func NewLevel(level Level) *Program {
 // Build turns collected classfile commands into a runnable program.
 func Build(cmds []apiturtle.Cmd) *Program {
 	p := New()
-	for _, cmd := range cmds {
-		if cmd.Kind == "step" {
-			p.steps++
-		}
-		val, perFrame := float32(cmd.Val), float64(stepPixelsPerFrame)
-		switch cmd.Kind {
-		case "step":
-			val *= cell
-		case "turn":
-			perFrame = turnDegPerFrame
-		default:
-			p.ops = append(p.ops, op{kind: cmd.Kind, val: float32(cmd.Val), color: cmd.Color})
-			continue
-		}
-		n := max(int(math.Ceil(math.Abs(float64(val))/perFrame)), 1)
-		n = min(n, maxSubOps)
-		for range n {
-			p.ops = append(p.ops, op{kind: cmd.Kind, val: val / float32(n)})
-		}
-	}
+	p.addCmds(cmds)
 	return p
 }
 
@@ -150,26 +131,7 @@ func compile(code string, p *Program) (*Program, *corexgo.LineError) {
 			p.lines++
 		}
 	}
-	for _, cmd := range cmds {
-		if cmd.Kind == "step" {
-			p.steps++
-		}
-		val, perFrame := float32(cmd.Val), float64(stepPixelsPerFrame)
-		switch cmd.Kind {
-		case "step":
-			val *= cell
-		case "turn":
-			perFrame = turnDegPerFrame
-		default:
-			p.ops = append(p.ops, op{kind: cmd.Kind, val: float32(cmd.Val), color: cmd.Color})
-			continue
-		}
-		n := max(int(math.Ceil(math.Abs(float64(val))/perFrame)), 1)
-		n = min(n, maxSubOps)
-		for range n {
-			p.ops = append(p.ops, op{kind: cmd.Kind, val: val / float32(n)})
-		}
-	}
+	p.addCmds(cmds)
 	return p, nil
 }
 
@@ -215,6 +177,9 @@ func (p *Program) Advance() {
 // Done reports whether all queued operations have been applied.
 func (p *Program) Done() bool { return p.idx >= len(p.ops) }
 
+// HasDrawing reports whether the program has drawn at least one stroke.
+func (p *Program) HasDrawing() bool { return len(p.state.segments) > 0 || len(p.state.cur) > 1 }
+
 // Collected reports which stars the path has reached.
 func (p *Program) Collected() []bool { return p.collected }
 
@@ -236,9 +201,9 @@ func (p *Program) AllCollected() bool {
 	}
 	return true
 }
-func (p *Program) Stopped() bool { return p.stopped }
 
-func (p *Program) Steps() int { return p.steps }
+func (p *Program) Stopped() bool { return p.stopped }
+func (p *Program) Steps() int    { return p.steps }
 
 func (p *Program) Lines() int { return p.lines }
 
@@ -278,6 +243,30 @@ func (p *Program) blocked(q pt) bool {
 		}
 	}
 	return false
+}
+
+// addCmds queues commands, splitting each step and turn into per-frame ops.
+func (p *Program) addCmds(cmds []apiturtle.Cmd) {
+	for _, cmd := range cmds {
+		if cmd.Kind == "step" {
+			p.steps++
+		}
+		val, perFrame := float32(cmd.Val), float64(stepPixelsPerFrame)
+		switch cmd.Kind {
+		case "step":
+			val *= cell
+		case "turn":
+			perFrame = turnDegPerFrame
+		default:
+			p.ops = append(p.ops, op{kind: cmd.Kind, val: float32(cmd.Val), color: cmd.Color})
+			continue
+		}
+		n := max(int(math.Ceil(math.Abs(float64(val))/perFrame)), 1)
+		n = min(n, maxSubOps)
+		for range n {
+			p.ops = append(p.ops, op{kind: cmd.Kind, val: val / float32(n)})
+		}
+	}
 }
 
 // apply runs one drawing op on t, using the program's home and pen defaults.

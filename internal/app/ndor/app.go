@@ -85,7 +85,13 @@ func (a *App) Bump() { a.ws.Bump() }
 func (a *App) canvas() {
 	m := locales.In(ui.Current().Locale())
 	ui.Themed(ui.LightTheme()).Style(s.Width(s.Percent(50)), s.Height(s.Fill)).Children(func() {
-		ui.Row().Style(s.Width(s.Fill), s.Height(40)).Children(func() {
+		if a.result != nil {
+			ui.Box().Style(s.Grow(1), s.Width(s.Fill)).DrawOver(func(p *ui.Painter, r ui.Rect) {
+				r.X, r.W = r.X+10, max(r.W-20, 0)
+				a.result.Render(p, r)
+			})
+		}
+		ui.Row().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Height(48)).Children(func() {
 			if a.level != nil {
 				ui.MenuButton(a.level.Name.String(ui.Current().Locale()), func(menu *ui.Menu) {
 					a.buildLevelMenu(menu)
@@ -98,18 +104,12 @@ func (a *App) canvas() {
 				}
 			} else {
 				ui.Spacer()
-				if a.result != nil {
-					comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("download"), OnClick: a.saveImage})
-				}
 			}
 		})
-		if a.result == nil {
-			return
+		if a.level == nil && a.result != nil {
+			comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("download"), OnClick: a.saveImage}).
+				Style(s.Position(s.Absolute), s.Top(8), s.Right(8), s.Margin(0))
 		}
-		ui.Box().Style(s.Grow(1), s.Width(s.Fill)).DrawOver(func(p *ui.Painter, r ui.Rect) {
-			r.X, r.W = r.X+10, max(r.W-20, 0)
-			a.result.Render(p, r)
-		})
 	})
 }
 

@@ -6,9 +6,9 @@ English | [中文](README.zh-CN.md)
 
 Draw with code, for kids and coders~
 
-![ndor](images/ndor.png?v=3)
-![turtle](images/turtle.png?v=3)
-![flow](images/flow.png?v=3)
+![ndor](images/ndor.png?v=4)
+![turtle](images/turtle.png?v=4)
+![flow](images/flow.png?v=4)
 
 ## Modules
 

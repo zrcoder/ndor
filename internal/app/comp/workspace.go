@@ -122,10 +122,6 @@ func (w *Workspace) View() {
 	ui.Row().Key("main").Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
 		w.Live(func() { w.cfg.Canvas() })
 		ui.Column().Style(s.Grow(1), s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
-			ui.Row().Style(s.Width(s.Fill), s.Height(36)).Children(func() {
-				ui.Spacer()
-				CopyButton("Copy", false, w.copy, func() string { return w.Editor.Buffer.String() })
-			})
 			// Kept mounted: remaking the editor freezes its caret blink.
 			if SketchOn.Peek() {
 				w.Editor.Font.Family = font.Sketch()
@@ -134,6 +130,8 @@ func (w *Workspace) View() {
 			}
 			ui.Box().Key("code").Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
 				w.editorEl = editor.View(w.Editor).Style(s.Width(s.Fill), s.Height(s.Fill))
+				CopyButton("Copy", false, w.copy, func() string { return w.Editor.Buffer.String() }).
+					Style(s.Position(s.Absolute), s.Top(8), s.Right(16), s.Margin(0))
 			})
 		})
 	})

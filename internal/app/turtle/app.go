@@ -128,24 +128,6 @@ func (a *App) loadSolution() {
 func (a *App) canvas() {
 	m := locales.In(ui.Current().Locale())
 	ui.Themed(ui.LightTheme()).Style(s.Width(s.Percent(50)), s.Height(s.Fill)).Children(func() {
-		ui.Row().Style(s.Width(s.Fill), s.Height(40)).Children(func() {
-			if a.cfg != nil {
-				ui.MenuButton(a.index.Levels[a.levelSel], func(menu *ui.Menu) {
-					a.buildLevelMenu(menu)
-				}).Style(s.Margin(0, 2, 0, 10))
-				comp.HelpPopover(m.Hint(), a.cfg.Hint.String(ui.Current().Locale()))
-			}
-			ui.Spacer()
-			if a.prog != nil && a.prog.Done() {
-				comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("download"), OnClick: a.saveImage})
-			}
-			if a.cfg != nil {
-				comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("rotate-ccw"), OnClick: func() { a.reset() }})
-				if a.levelSel+1 < len(a.index.Levels) {
-					comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("arrow-right"), OnClick: func() { a.selectLevel(a.levelSel + 1) }})
-				}
-			}
-		})
 		ui.Box().Style(s.Grow(1), s.Width(s.Fill), s.Background(s.RGB(255, 255, 255))).DrawOver(func(p *ui.Painter, r ui.Rect) {
 			a.tickStep(p)
 			// Idle shows frame 0; playback cycles walk frames by time.
@@ -155,7 +137,66 @@ func (a *App) canvas() {
 			}
 			a.prog.Draw(p, r, a.gopher[frame])
 		})
+		ui.Row().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Height(48)).Children(func() {
+			if a.cfg != nil {
+				ui.MenuButton(a.index.Levels[a.levelSel], func(menu *ui.Menu) {
+					a.buildLevelMenu(menu)
+				}).Style(s.Margin(0, 2, 0, 10))
+				comp.HelpPopover(m.Hint(), a.cfg.Hint.String(ui.Current().Locale()))
+				ui.Spacer()
+				comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("rotate-ccw"), OnClick: func() { a.reset() }})
+				if a.levelSel+1 < len(a.index.Levels) {
+					comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("arrow-right"), OnClick: func() { a.selectLevel(a.levelSel + 1) }})
+				}
+			} else {
+				ui.Spacer()
+			}
+		})
+		if a.cfg == nil && a.prog.Done() && a.prog.HasDrawing() {
+			comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("download"), OnClick: a.saveImage}).
+				Style(s.Position(s.Absolute), s.Top(8), s.Right(8), s.Margin(0))
+		}
 	})
+}
+
+// tickStep applies one queued operation per frame.
+func (a *App) tickStep(p *ui.Painter) {
+	if a.prog.Done() || a.hint.IsOpen() {
+		return
+	}
+	now := p.Now()
+	if a.animStart.IsZero() {
+		a.animStart = now
+		a.stepTimer = now.Add(-stepDelay)
+	}
+	if now.Sub(a.stepTimer) < stepDelay {
+		p.AnimationFrame()
+		return
+	}
+
+	a.prog.Advance()
+	a.stepTimer = now
+
+	if a.prog.Done() {
+		if a.cfg == nil {
+			sound.Play(sound.Success)
+		} else {
+			a.finish()
+		}
+		a.ws.Bump()
+		return
+	}
+	a.steps++
+	tickSound(a.steps)
+	p.AnimationFrame()
+}
+
+// playbackFrame returns the sprite frame to draw, never a negative index.
+func playbackFrame(now, start time.Time, count int) int {
+	if count <= 0 {
+		return 0
+	}
+	return max(0, int(now.Sub(start)/gopherFrameDur)) % count
 }
 
 // buildLevelMenu offers chapters as submenus, marking the current choice.
@@ -172,6 +213,13 @@ func (a *App) buildLevelMenu(menu *ui.Menu) {
 // leading digit: 101 is chapter one, 201 is chapter two.
 func (a *App) levelGroups() [][]int {
 	return comp.LevelGroups(len(a.index.Levels), func(i int) string { return a.index.Levels[i] })
+}
+
+// tickSound plays a note every few steps so dense moves do not turn into a buzz.
+func tickSound(steps int) {
+	if steps > 0 && steps%stepSoundEvery == 0 {
+		sound.PlayNote(stepNotes[rand.IntN(len(stepNotes))])
+	}
 }
 
 // reset restores the current level's starter code and canvas, or free code.
@@ -236,53 +284,6 @@ func (a *App) solutionGuide() *turtlelib.Program {
 		g.Advance()
 	}
 	return g
-}
-
-// tickStep applies one queued operation per frame.
-func (a *App) tickStep(p *ui.Painter) {
-	if a.prog.Done() || a.hint.IsOpen() {
-		return
-	}
-	now := p.Now()
-	if a.animStart.IsZero() {
-		a.animStart = now
-		a.stepTimer = now.Add(-stepDelay)
-	}
-	if now.Sub(a.stepTimer) < stepDelay {
-		p.AnimationFrame()
-		return
-	}
-
-	a.prog.Advance()
-	a.stepTimer = now
-
-	if a.prog.Done() {
-		if a.cfg == nil {
-			sound.Play(sound.Success)
-		} else {
-			a.finish()
-		}
-		a.ws.Bump()
-		return
-	}
-	a.steps++
-	tickSound(a.steps)
-	p.AnimationFrame()
-}
-
-// tickSound plays a note every few steps so dense moves do not turn into a buzz.
-func tickSound(steps int) {
-	if steps > 0 && steps%stepSoundEvery == 0 {
-		sound.PlayNote(stepNotes[rand.IntN(len(stepNotes))])
-	}
-}
-
-// playbackFrame returns the sprite frame to draw, never a negative index.
-func playbackFrame(now, start time.Time, count int) int {
-	if count <= 0 {
-		return 0
-	}
-	return max(0, int(now.Sub(start)/gopherFrameDur)) % count
 }
 
 // saveImage writes the current drawing to a file.
