@@ -1,6 +1,8 @@
 {
   "@@locale": "en",
   "settings": "Settings",
+  "general": "General",
+  "key_map": "Key Map",
   "close": "Close",
   "next": "Next level",
   "sound": "Sound",
@@ -25,5 +27,10 @@
   "solution": "Solution",
   "status_passed": "Passed!",
   "status_blocked": "Blocked by an obstacle.",
-  "status_incomplete": "Some stars are still dark."
+  "status_incomplete": "Some stars are still dark.",
+  "reset": "Reset",
+  "shortcut_used": "Already used by {name}",
+  "unset": "Not set",
+  "press_shortcut": "Press shortcut…",
+  "shortcut_system": "Reserved by the system"
 }

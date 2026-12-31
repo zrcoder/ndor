@@ -6,6 +6,7 @@ import (
 	"github.com/egoist/mygo/ui/editor"
 
 	"github.com/zrcoder/ndor/internal/app/assets"
+	"github.com/zrcoder/ndor/internal/app/sound"
 	"github.com/zrcoder/ndor/internal/font"
 )
 
@@ -93,8 +94,28 @@ func (w *Workspace) MakeError(line int, msg string) {
 
 // View renders the workspace.
 func (w *Workspace) View() {
-	ui.Shortcut(ui.Ctrl, ui.KeyH, func() { w.openHelp() })
-	ui.Shortcut(ui.Ctrl, ui.KeyR, w.run)
+	ui.DynamicOn(shortcutRev.Get, func(int) {
+		for _, b := range keyBindings {
+			k := shortcutOf(b.id)
+			if k.IsZero() {
+				continue
+			}
+			ui.Shortcut(k.Mods, k.Key, func() {
+				if settingsRecording.Get() {
+					return
+				}
+				switch b.id {
+				case "settings":
+					sound.Play(sound.Tap)
+					OpenSettings()
+				case "run":
+					w.run()
+				case "help":
+					w.openHelp()
+				}
+			})
+		}
+	})
 
 	w.help.View()
 

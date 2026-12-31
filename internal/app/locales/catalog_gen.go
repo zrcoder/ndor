@@ -46,6 +46,30 @@ func (msgs Messages) Settings() string {
 	return Catalog.Format(msgs.locale, "settings", nil)
 }
 
+// General says "General"
+// in the language the app shows.
+func General() string {
+	return Catalog.Say("general", nil)
+}
+
+// General says "General"
+// in the language of msgs.
+func (msgs Messages) General() string {
+	return Catalog.Format(msgs.locale, "general", nil)
+}
+
+// KeyMap says "Key Map"
+// in the language the app shows.
+func KeyMap() string {
+	return Catalog.Say("key_map", nil)
+}
+
+// KeyMap says "Key Map"
+// in the language of msgs.
+func (msgs Messages) KeyMap() string {
+	return Catalog.Format(msgs.locale, "key_map", nil)
+}
+
 // Close says "Close"
 // in the language the app shows.
 func Close() string {
@@ -344,4 +368,64 @@ func StatusIncomplete() string {
 // in the language of msgs.
 func (msgs Messages) StatusIncomplete() string {
 	return Catalog.Format(msgs.locale, "status_incomplete", nil)
+}
+
+// Reset says "Reset"
+// in the language the app shows.
+func Reset() string {
+	return Catalog.Say("reset", nil)
+}
+
+// Reset says "Reset"
+// in the language of msgs.
+func (msgs Messages) Reset() string {
+	return Catalog.Format(msgs.locale, "reset", nil)
+}
+
+// ShortcutUsed says "Already used by {name}"
+// in the language the app shows.
+func ShortcutUsed(name string) string {
+	return Catalog.Say("shortcut_used", map[string]any{"name": name})
+}
+
+// ShortcutUsed says "Already used by {name}"
+// in the language of msgs.
+func (msgs Messages) ShortcutUsed(name string) string {
+	return Catalog.Format(msgs.locale, "shortcut_used", map[string]any{"name": name})
+}
+
+// Unset says "Not set"
+// in the language the app shows.
+func Unset() string {
+	return Catalog.Say("unset", nil)
+}
+
+// Unset says "Not set"
+// in the language of msgs.
+func (msgs Messages) Unset() string {
+	return Catalog.Format(msgs.locale, "unset", nil)
+}
+
+// PressShortcut says "Press shortcut…"
+// in the language the app shows.
+func PressShortcut() string {
+	return Catalog.Say("press_shortcut", nil)
+}
+
+// PressShortcut says "Press shortcut…"
+// in the language of msgs.
+func (msgs Messages) PressShortcut() string {
+	return Catalog.Format(msgs.locale, "press_shortcut", nil)
+}
+
+// ShortcutSystem says "Reserved by the system"
+// in the language the app shows.
+func ShortcutSystem() string {
+	return Catalog.Say("shortcut_system", nil)
+}
+
+// ShortcutSystem says "Reserved by the system"
+// in the language of msgs.
+func (msgs Messages) ShortcutSystem() string {
+	return Catalog.Format(msgs.locale, "shortcut_system", nil)
 }

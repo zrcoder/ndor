@@ -3,6 +3,7 @@ package comp
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -15,7 +16,7 @@ func TestPrefsPersist(t *testing.T) {
 	old := pref
 	t.Cleanup(func() { pref = old })
 
-	pref = prefs{Sound: false, Theme: "dark"}
+	pref = prefs{Sound: false, Theme: "dark", Keys: map[string]string{"run": "Super+R"}}
 	savePrefs()
 	data, err := os.ReadFile(filepath.Join(dir, prefsName))
 	if err != nil {
@@ -27,7 +28,7 @@ func TestPrefsPersist(t *testing.T) {
 
 	pref = prefs{}
 	readPrefs()
-	if pref != (prefs{Sound: false, Theme: "dark"}) {
+	if !reflect.DeepEqual(pref, prefs{Sound: false, Theme: "dark", Keys: map[string]string{"run": "Super+R"}}) {
 		t.Fatalf("prefs after reload = %+v", pref)
 	}
 }
