@@ -45,70 +45,6 @@ var keyBindings = []keyBinding{
 	{id: "help", label: locales.Messages.Help, defaults: ui.KeyShortcut{Key: ui.KeyF1}},
 }
 
-// reservedShortcut reports whether the system takes k before the window
-// does: Cmd+H hides the app on macOS.
-func reservedShortcut(k ui.KeyShortcut) bool {
-	return ui.Cmd == ui.Super && k.Mods == ui.Cmd &&
-		slices.Contains([]ui.Key{ui.KeyH, ui.KeyM, ui.KeyQ, ui.KeyW, ui.KeySpace, ui.KeyTab}, k.Key)
-}
-
-var (
-	shortcutRev       = ui.NewSignal(0)
-	settingsRecording = ui.NewSignal(false)
-)
-
-func bindingOf(id string) keyBinding {
-	for _, b := range keyBindings {
-		if b.id == id {
-			return b
-		}
-	}
-	return keyBinding{}
-}
-
-func shortcutOf(id string) ui.KeyShortcut {
-	if raw, ok := pref.Keys[id]; ok {
-		if raw == "none" {
-			return ui.KeyShortcut{}
-		}
-		if k, err := ui.ParseKeyShortcut(raw); err == nil && !reservedShortcut(k) {
-			return k
-		}
-	}
-	return bindingOf(id).defaults
-}
-
-func shortcutOwner(id string, k ui.KeyShortcut) string {
-	for _, b := range keyBindings {
-		if b.id != id && shortcutOf(b.id) == k {
-			return b.id
-		}
-	}
-	return ""
-}
-
-func rebindShortcut(id string, k ui.KeyShortcut) {
-	b := bindingOf(id)
-	if b.id == "" {
-		return
-	}
-	if pref.Keys == nil {
-		pref.Keys = map[string]string{}
-	}
-	switch {
-	case k.IsZero():
-		pref.Keys[id] = "none"
-	case k == b.defaults:
-		delete(pref.Keys, id)
-	default:
-		pref.Keys[id] = k.Accelerator()
-	}
-	savePrefs()
-	shortcutRev.Set(shortcutRev.Peek() + 1)
-}
-
-const prefsName = "settings.json"
-
 // LoadPrefs reads settings and applies sound, theme and the sketch style. Call once at
 // startup.
 func LoadPrefs() {
@@ -117,6 +53,11 @@ func LoadPrefs() {
 	mygo.Theme.SetSource(mygo.ThemeSource(pref.Theme))
 	applySketch(pref.Sketch)
 }
+
+var (
+	shortcutRev       = ui.NewSignal(0)
+	settingsRecording = ui.NewSignal(false)
+)
 
 // WatchSettings follows settings signals and applies/saves changes.
 func WatchSettings() {
@@ -168,17 +109,6 @@ func OpenSettings() {
 	settingsDialogOpen.Set(true)
 }
 
-var (
-	settingsSound    = ui.NewSignal(true)
-	settingsPractice = ui.NewSignal(false)
-	settingsTheme    = ui.NewSignal(0)
-	settingsLang     = ui.NewSignal(0)
-	settingsSketch   = ui.NewSignal(false)
-	settingsTab      = ui.NewSignal(0)
-	practice         = ui.NewSignal(false)
-	syncing          bool
-)
-
 // WatchSketch calls fn after the app starts drawing in its sketch style, or stops. Watch it
 // before the drawings are made, so that the setting is applied first.
 func WatchSketch(fn func()) {
@@ -226,6 +156,28 @@ func SettingsDialog() {
 	})
 }
 
+const prefsName = "settings.json"
+
+func readPrefs() {
+	dir, err := mygo.App.Path(mygo.PathUserData)
+	if err != nil {
+		return
+	}
+	if data, err := os.ReadFile(filepath.Join(dir, prefsName)); err == nil {
+		_ = json.Unmarshal(data, &pref)
+	}
+}
+
+func syncSettings() {
+	// syncing keeps the theme/language watchers from playing a cue before any user pick.
+	syncing = true
+	settingsSound.Set(pref.Sound)
+	settingsSketch.Set(pref.Sketch)
+	settingsTheme.Set(max(slices.Index(themeVals, pref.Theme), 0))
+	settingsLang.Set(max(slices.Index(langTags, mygo.App.ChosenLocale()), 0))
+	syncing = false
+}
+
 func settingsNav(m locales.Messages) {
 	ui.Column().Style(s.Width(156), s.Height(s.Fill), s.Padding(12), s.Gap(4)).Children(func() {
 		ui.Text(m.Settings()).Style(s.Padding(4, 6), s.FontSize(15), s.FontWeight(s.Bold))
@@ -236,6 +188,17 @@ func settingsNav(m locales.Messages) {
 		})
 	})
 }
+
+var (
+	settingsSound    = ui.NewSignal(true)
+	settingsPractice = ui.NewSignal(false)
+	settingsTheme    = ui.NewSignal(0)
+	settingsLang     = ui.NewSignal(0)
+	settingsSketch   = ui.NewSignal(false)
+	settingsTab      = ui.NewSignal(0)
+	practice         = ui.NewSignal(false)
+	syncing          bool
+)
 
 func settingsNavItem(label, icon string, tab int, on bool) {
 	attrs := []s.Attr{
@@ -272,6 +235,41 @@ func settingsGeneral(m locales.Messages) {
 		toggleSetting(m.Practice(), "book-open", "book-open", settingsPractice)
 		segments(m.Language(), settingsLang, []string{"monitor", "", ""}, []string{m.System(), "En", "文"})
 		segments(m.Theme(), settingsTheme, []string{"monitor", "sun", "moon"}, []string{m.System(), m.Light(), m.Dark()})
+	})
+}
+
+func toggleSetting(label, iconOn, iconOff string, on *ui.Signal[bool]) {
+	ui.Row().Style(s.Width(s.Fill), s.Height(32), s.Align(s.Center), s.Gap(8)).Children(func() {
+		ui.Text(label).Style(s.Grow(1))
+		ui.Show(on.Get, func() {
+			ui.Icon(assets.Icon(iconOn)).Style(s.Width(16), s.Height(16), s.TextColor(s.Palette.TextMuted))
+		}, func() {
+			ui.Icon(assets.Icon(iconOff)).Style(s.Width(16), s.Height(16), s.TextColor(s.Palette.TextMuted))
+		})
+		ui.Switch(on, " ")
+	})
+}
+
+func segments(label string, selected *ui.Signal[int], icons, labels []string) {
+	ui.Row().Style(s.Width(s.Fill), s.Height(32), s.Align(s.Center), s.Gap(8)).Children(func() {
+		ui.Text(label).Style(s.Grow(1))
+		p := ui.SegmentedBase(selected)
+		p.Group.Style(s.Direction(s.Horizontal), s.Align(s.Stretch), s.Padding(2), s.Gap(2), s.Radius(6),
+			s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+		p.Group.Children(func() {
+			for i, text := range labels {
+				ic := icons[i]
+				p.Segment().Style(s.Direction(s.Horizontal), s.Align(s.Center), s.Justify(s.Center), s.Padding(4, 8), s.Gap(4), s.Radius(4),
+					s.Hover(s.Background(s.Palette.SurfaceHover)), s.Pressed(s.Background(s.Palette.SurfacePressed)),
+					s.Checked(s.Background(s.Palette.SurfacePressed), s.TextColor(s.Palette.Text)),
+				).Label(text).Children(func() {
+					if ic != "" {
+						ui.Icon(assets.Icon(ic)).Style(s.Width(14), s.Height(14))
+					}
+					ui.Text(text).Style(s.SingleLine(true))
+				})
+			}
+		})
 	})
 }
 
@@ -387,14 +385,24 @@ func keyMapRow(m locales.Messages, b keyBinding) {
 	})
 }
 
-func readPrefs() {
-	dir, err := mygo.App.Path(mygo.PathUserData)
-	if err != nil {
+func rebindShortcut(id string, k ui.KeyShortcut) {
+	b := bindingOf(id)
+	if b.id == "" {
 		return
 	}
-	if data, err := os.ReadFile(filepath.Join(dir, prefsName)); err == nil {
-		_ = json.Unmarshal(data, &pref)
+	if pref.Keys == nil {
+		pref.Keys = map[string]string{}
 	}
+	switch {
+	case k.IsZero():
+		pref.Keys[id] = "none"
+	case k == b.defaults:
+		delete(pref.Keys, id)
+	default:
+		pref.Keys[id] = k.Accelerator()
+	}
+	savePrefs()
+	shortcutRev.Set(shortcutRev.Peek() + 1)
 }
 
 func savePrefs() {
@@ -407,49 +415,41 @@ func savePrefs() {
 	_ = os.WriteFile(filepath.Join(dir, prefsName), data, 0o644)
 }
 
-func syncSettings() {
-	// syncing keeps the theme/language watchers from playing a cue before any user pick.
-	syncing = true
-	settingsSound.Set(pref.Sound)
-	settingsSketch.Set(pref.Sketch)
-	settingsTheme.Set(max(slices.Index(themeVals, pref.Theme), 0))
-	settingsLang.Set(max(slices.Index(langTags, mygo.App.ChosenLocale()), 0))
-	syncing = false
+func shortcutOwner(id string, k ui.KeyShortcut) string {
+	for _, b := range keyBindings {
+		if b.id != id && shortcutOf(b.id) == k {
+			return b.id
+		}
+	}
+	return ""
+}
+
+func shortcutOf(id string) ui.KeyShortcut {
+	if raw, ok := pref.Keys[id]; ok {
+		if raw == "none" {
+			return ui.KeyShortcut{}
+		}
+		if k, err := ui.ParseKeyShortcut(raw); err == nil && !reservedShortcut(k) {
+			return k
+		}
+	}
+	return bindingOf(id).defaults
 }
 
 var settingsDialogOpen = ui.NewSignal(false)
 
-func toggleSetting(label, iconOn, iconOff string, on *ui.Signal[bool]) {
-	ui.Row().Style(s.Width(s.Fill), s.Height(32), s.Align(s.Center), s.Gap(8)).Children(func() {
-		ui.Text(label).Style(s.Grow(1))
-		ui.Show(on.Get, func() {
-			ui.Icon(assets.Icon(iconOn)).Style(s.Width(16), s.Height(16), s.TextColor(s.Palette.TextMuted))
-		}, func() {
-			ui.Icon(assets.Icon(iconOff)).Style(s.Width(16), s.Height(16), s.TextColor(s.Palette.TextMuted))
-		})
-		ui.Switch(on, " ")
-	})
+// reservedShortcut reports whether the system takes k before the window
+// does: Cmd+H hides the app on macOS.
+func reservedShortcut(k ui.KeyShortcut) bool {
+	return ui.Cmd == ui.Super && k.Mods == ui.Cmd &&
+		slices.Contains([]ui.Key{ui.KeyH, ui.KeyM, ui.KeyQ, ui.KeyW, ui.KeySpace, ui.KeyTab}, k.Key)
 }
 
-func segments(label string, selected *ui.Signal[int], icons, labels []string) {
-	ui.Row().Style(s.Width(s.Fill), s.Height(32), s.Align(s.Center), s.Gap(8)).Children(func() {
-		ui.Text(label).Style(s.Grow(1))
-		p := ui.SegmentedBase(selected)
-		p.Group.Style(s.Direction(s.Horizontal), s.Align(s.Stretch), s.Padding(2), s.Gap(2), s.Radius(6),
-			s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
-		p.Group.Children(func() {
-			for i, text := range labels {
-				ic := icons[i]
-				p.Segment().Style(s.Direction(s.Horizontal), s.Align(s.Center), s.Justify(s.Center), s.Padding(4, 8), s.Gap(4), s.Radius(4),
-					s.Hover(s.Background(s.Palette.SurfaceHover)), s.Pressed(s.Background(s.Palette.SurfacePressed)),
-					s.Checked(s.Background(s.Palette.SurfacePressed), s.TextColor(s.Palette.Text)),
-				).Label(text).Children(func() {
-					if ic != "" {
-						ui.Icon(assets.Icon(ic)).Style(s.Width(14), s.Height(14))
-					}
-					ui.Text(text).Style(s.SingleLine(true))
-				})
-			}
-		})
-	})
+func bindingOf(id string) keyBinding {
+	for _, b := range keyBindings {
+		if b.id == id {
+			return b
+		}
+	}
+	return keyBinding{}
 }

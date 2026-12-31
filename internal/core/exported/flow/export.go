@@ -13,8 +13,9 @@ import (
 
 func init() {
 	reg.RegisterPackage(&reg.Package{
-		Name: "flow",
-		Path: "flow",
+		Name:     "flow",
+		Path:     "flow",
+		HostPath: "github.com/zrcoder/ndor/internal/core/api/flow",
 		Deps: map[string]string{
 			"github.com/zrcoder/ndor/internal/core/classfile":  "classfile",
 			"github.com/zrcoder/ndor/internal/core/flow/model": "model",

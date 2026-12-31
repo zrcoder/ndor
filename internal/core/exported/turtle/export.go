@@ -13,8 +13,9 @@ import (
 
 func init() {
 	reg.RegisterPackage(&reg.Package{
-		Name: "turtle",
-		Path: "turtle",
+		Name:     "turtle",
+		Path:     "turtle",
+		HostPath: "github.com/zrcoder/ndor/internal/core/api/turtle",
 		Deps: map[string]string{
 			"github.com/zrcoder/ndor/internal/core/classfile": "classfile",
 			"github.com/zrcoder/ndor/internal/core/parse":     "parse",

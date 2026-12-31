@@ -171,6 +171,12 @@ func (w *Workspace) clearError() {
 	w.Editor.Refresh()
 }
 
+func (w *Workspace) run() {
+	if w.cfg.OnRun != nil {
+		w.cfg.OnRun()
+	}
+}
+
 // openHelp runs the help button action: the app's own when it has one.
 func (w *Workspace) openHelp() {
 	if w.cfg.OnHelp != nil {
@@ -220,10 +226,4 @@ func errorBlock(line int, msg string) editor.Block {
 				})
 			})
 		}}
-}
-
-func (w *Workspace) run() {
-	if w.cfg.OnRun != nil {
-		w.cfg.OnRun()
-	}
 }

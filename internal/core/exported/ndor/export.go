@@ -13,8 +13,9 @@ import (
 
 func init() {
 	reg.RegisterPackage(&reg.Package{
-		Name: "ndor",
-		Path: "ndor",
+		Name:     "ndor",
+		Path:     "ndor",
+		HostPath: "github.com/zrcoder/ndor/internal/core/api/ndor",
 		Deps: map[string]string{
 			"github.com/zrcoder/ndor/internal/core/classfile": "classfile",
 			"github.com/zrcoder/ndor/internal/core/draw":      "draw",
