@@ -42,7 +42,10 @@ func (a *App) View() {
 	ui.DynamicOn(comp.SketchOn.Get, func(bool) {
 		comp.SettingsDialog()
 		body := func() {
-			comp.AnimatedTabs(a.selected, "Ndor", "Turtle", "Flow")
+			// The empty space right of the tabs moves the frameless window.
+			ui.Row().Style(s.Width(s.Fill)).DragWindow().Children(func() {
+				comp.AnimatedTabs(a.selected, "Ndor", "Turtle", "Flow")
+			})
 			ui.TabPanels(a.selected, a.ndor.View, a.turtle.View, a.flow.View)
 		}
 		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(body)

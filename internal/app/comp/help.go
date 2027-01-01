@@ -54,7 +54,8 @@ func (h *Help) View() {
 		ctx := ui.Current()
 		m := locales.In(ctx.Locale())
 		ui.Dialog(h.showDoc, func(panel ui.Element) {
-			panel.Style(s.Radius(12), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Accent), s.Padding(8), s.MaxWidth(860))
+			panel.Style(s.Radius(12), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Accent), s.Padding(8),
+				s.Width(s.Percent(90)), s.Height(s.Percent(90)), s.MaxWidth(860), s.MaxHeight(760))
 			panel.Children(func() {
 				ui.Row().Style(s.Width(s.Fill), s.Height(40), s.Align(s.Center), s.Gap(8)).Children(func() {
 					AnimatedTabs(h.tab, "Ndor", "Turtle", "Flow")
@@ -83,8 +84,8 @@ func (h *Help) View() {
 						i = 0
 					}
 					doc := assets.DocLoader(docModules[i])(ui.Current().Locale())
-					ui.ScrollView().Style(s.Width(840), s.Height(560), s.Align(s.Center)).Children(func() {
-						Markdown(doc).Style(s.Width(820))
+					ui.ScrollView().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center)).Children(func() {
+						Markdown(doc).Style(s.Width(s.Fill))
 					})
 				})
 			})

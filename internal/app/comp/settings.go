@@ -122,7 +122,8 @@ func SettingsDialog() {
 		m := locales.In(ui.Current().Locale())
 		ui.Dialog(open, func(panel ui.Element) {
 			panel.Label(m.Settings()).Style(
-				s.Width(620), s.Height(340), s.Radius(6), s.Background(s.Palette.Surface), s.Padding(0),
+				s.Width(s.Percent(90)), s.Height(s.Percent(90)), s.MaxWidth(620), s.MaxHeight(340),
+				s.Radius(6), s.Background(s.Palette.Surface), s.Padding(0),
 				s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Gap(0), s.Overflow(s.Clip),
 			)
 			panel.Children(func() {

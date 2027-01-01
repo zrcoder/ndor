@@ -22,6 +22,8 @@ func main() {
 			Title:     "Ndor",
 			Width:     1600,
 			Height:    1000,
+			MinWidth:  900,
+			MinHeight: 600,
 			Content:   ui.View(ndorApp.View),
 			Frameless: true,
 		})
