@@ -26,11 +26,12 @@ tasks:
       - go run github.com/tho/callorder/cmd/callorder@v0.1.3 -function -fix ./...
   demo:
     cmds:
+      - rm -f examples/*/*.svg
       - rm -f examples/*/*/xgo_autogen.go examples/*/*/*.svg
       - rm -rf examples/*/*/out
-      - cd examples/go && go run .
-      - cd examples/classfile/helloworld && xgo run .
-      - cd examples/classfile/custom && xgo run .
+      - cd examples/go && go mod tidy && go run .
+      - cd examples/classfile/helloworld && xgo mod tidy && xgo run .
+      - cd examples/classfile/custom && xgo mod tidy && xgo run .
   dev:
     cmd: go tool mygo dev
   build:
@@ -48,5 +49,6 @@ tasks:
       - rm -rf build .mygo
       - rm -f internal/app/locales/catalog_gen.go
       - rm -f internal/core/prelude/base_gen.go
+      - rm -f examples/*/*.svg
       - rm -f examples/*/*/xgo_autogen.go examples/*/*/*.svg
       - rm -rf examples/*/*/out
