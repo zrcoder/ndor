@@ -82,37 +82,6 @@ func (a *App) View() {
 // Bump triggers a view rebuild.
 func (a *App) Bump() { a.ws.Bump() }
 
-func (a *App) canvas() {
-	m := locales.In(ui.Current().Locale())
-	ui.Themed(comp.SketchTheme(ui.LightTheme())).Style(s.Width(s.Percent(50)), s.Height(s.Fill)).Children(func() {
-		if a.result != nil {
-			ui.Box().Style(s.Grow(1), s.Width(s.Fill)).DrawOver(func(p *ui.Painter, r ui.Rect) {
-				r.X, r.W = r.X+10, max(r.W-20, 0)
-				a.result.Render(p, r)
-			})
-		}
-		ui.Row().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Height(48)).Children(func() {
-			if a.level != nil {
-				ui.MenuButton(a.level.Name.String(ui.Current().Locale()), func(menu *ui.Menu) {
-					a.buildLevelMenu(menu)
-				}).Style(s.Margin(0, 2, 0, 10))
-				comp.HelpPopover(m.Hint(), a.level.Hint.String(ui.Current().Locale()))
-				ui.Spacer()
-				comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("rotate-ccw"), OnClick: func() { a.reset() }})
-				if a.levelSel+1 < len(a.levels.Items) {
-					comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("arrow-right"), OnClick: func() { a.selectLevel(a.levelSel + 1) }})
-				}
-			} else {
-				ui.Spacer()
-			}
-		})
-		if a.level == nil && a.result != nil {
-			comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("download"), OnClick: a.saveImage}).
-				Style(s.Position(s.Absolute), s.Top(8), s.Right(8), s.Margin(0))
-		}
-	})
-}
-
 // reset restores the current level or free code.
 func (a *App) reset() {
 	a.Bump()
@@ -169,9 +138,49 @@ func (a *App) useSolution() {
 	a.Bump()
 }
 
+// compile runs the code and records its drawing.
+func (a *App) compile() bool {
+	code := a.ws.Editor.Buffer.String()
+
+	d, lineErr := ndorlib.Compile(code)
+	if lineErr != nil {
+		a.result = nil
+		a.ws.MakeError(lineErr.Number, lineErr.Msg)
+		return false
+	}
+	a.ws.ClearError()
+
+	a.result = d
+	return true
+}
+
+func (a *App) canvas() {
+	comp.Canvas(func() {
+		if a.result != nil {
+			ui.Box().Style(s.Grow(1), s.Width(s.Fill)).DrawOver(func(p *ui.Painter, r ui.Rect) {
+				r.X, r.W = r.X+10, max(r.W-20, 0)
+				a.result.Render(p, r)
+			})
+		}
+		bar := comp.LevelBarOption{Menu: a.buildLevelMenu, Reset: a.reset}
+		if a.level != nil {
+			loc := ui.Current().Locale()
+			bar.Name, bar.Hint = a.level.Name.String(loc), a.level.Hint.String(loc)
+			if a.levelSel+1 < len(a.levels.Items) {
+				bar.Next = func() { a.selectLevel(a.levelSel + 1) }
+			}
+		}
+		comp.LevelBar(bar)
+		if a.level == nil && a.result != nil {
+			comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("download"), OnClick: a.saveImage}).
+				Style(s.Position(s.Absolute), s.Top(8), s.Right(8), s.Margin(0))
+		}
+	})
+}
+
 // buildLevelMenu offers chapters as submenus.
 func (a *App) buildLevelMenu(menu *ui.Menu) {
-	comp.LevelsMenu(menu, a.levels.levelGroups(), a.levelSel,
+	comp.LevelsMenu(menu, a.levels.Groups(), a.levelSel,
 		func(i int) string { return a.levels.Items[i].Name.String(ui.Current().Locale()) },
 		func(i int) {
 			a.selectLevel(i)
@@ -206,22 +215,6 @@ func (a *App) selectLevel(i int) {
 	a.ws.Editor.Buffer.Set(lv.Starter)
 	a.ws.Editor.GoTo(lv.Cursor.Pos())
 	a.ws.FocusEditor()
-}
-
-// compile runs the code and records its drawing.
-func (a *App) compile() bool {
-	code := a.ws.Editor.Buffer.String()
-
-	d, lineErr := ndorlib.Compile(code)
-	if lineErr != nil {
-		a.result = nil
-		a.ws.MakeError(lineErr.Number, lineErr.Msg)
-		return false
-	}
-	a.ws.ClearError()
-
-	a.result = d
-	return true
 }
 
 // saveImage writes the current drawing to a file.

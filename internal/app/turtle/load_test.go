@@ -8,6 +8,7 @@ import (
 	"github.com/egoist/mygo/ui/editor"
 
 	"github.com/zrcoder/ndor/internal/app/assets"
+	"github.com/zrcoder/ndor/internal/app/comp"
 	turtlelib "github.com/zrcoder/ndor/internal/core/turtle"
 )
 
@@ -91,15 +92,15 @@ func TestConfigDecodesStart(t *testing.T) {
 
 func TestCursorColDefault(t *testing.T) {
 	var missing Cursor
-	missing.Col = endOfLine
+	missing.Col = comp.EndOfLine
 	if err := json.Unmarshal([]byte(`{"line": 1}`), &missing); err != nil {
 		t.Fatal(err)
 	}
-	if missing.Col != endOfLine {
-		t.Fatalf("default col = %d, want %d", missing.Col, endOfLine)
+	if missing.Col != comp.EndOfLine {
+		t.Fatalf("default col = %d, want %d", missing.Col, comp.EndOfLine)
 	}
 	var zero Cursor
-	zero.Col = endOfLine
+	zero.Col = comp.EndOfLine
 	if err := json.Unmarshal([]byte(`{"line": 1, "col": 0}`), &zero); err != nil {
 		t.Fatal(err)
 	}

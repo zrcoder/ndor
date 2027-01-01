@@ -1,6 +1,7 @@
 package comp
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/zrcoder/ndor/internal/font"
@@ -18,6 +19,12 @@ func SketchTheme(base *ui.Theme) *ui.Theme {
 	t := *base
 	t.Font = font.Sketch()
 	return &t
+}
+
+// Canvas renders the drawing area in the light theme with the sketch font.
+func Canvas(body func()) ui.Element {
+	return ui.Themed(SketchTheme(ui.LightTheme())).
+		Style(s.Width(s.Percent(50)), s.Height(s.Fill)).Children(body)
 }
 
 // applySketch turns the sketch style on or off, and tells the UI to be drawn again.

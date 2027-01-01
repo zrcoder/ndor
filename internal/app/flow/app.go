@@ -106,27 +106,19 @@ func (a *App) redraw() {
 }
 
 func (a *App) canvas() {
-	m := locales.In(ui.Current().Locale())
-	ui.Themed(comp.SketchTheme(ui.LightTheme())).Style(s.Width(s.Percent(50)), s.Height(s.Fill)).Children(func() {
+	comp.Canvas(func() {
 		ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.RGB(255, 255, 255)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 			a.diagram.View()
 		})
-		ui.Row().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Height(48)).Children(func() {
-			if a.level != nil {
-				ui.MenuButton(a.level.Name.String(ui.Current().Locale()), func(menu *ui.Menu) {
-					a.buildLevelMenu(menu)
-				}).Style(s.Margin(0, 2, 0, 10))
-				comp.HelpPopover(m.Hint(), a.level.Hint.String(ui.Current().Locale()))
-			}
-			ui.Spacer()
-			if a.level == nil {
-				return
-			}
-			comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("rotate-ccw"), OnClick: a.reset})
+		bar := comp.LevelBarOption{Menu: a.buildLevelMenu, Reset: a.reset}
+		if a.level != nil {
+			loc := ui.Current().Locale()
+			bar.Name, bar.Hint = a.level.Name.String(loc), a.level.Hint.String(loc)
 			if a.levelSel+1 < len(a.levels.Items) {
-				comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("arrow-right"), OnClick: func() { a.selectLevel(a.levelSel + 1) }})
+				bar.Next = func() { a.selectLevel(a.levelSel + 1) }
 			}
-		})
+		}
+		comp.LevelBar(bar)
 		if a.level == nil && a.diagram != nil {
 			comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("download"), OnClick: a.saveImage}).
 				Style(s.Position(s.Absolute), s.Top(8), s.Right(8), s.Margin(0))
@@ -138,7 +130,7 @@ func (a *App) canvas() {
 
 // buildLevelMenu offers chapters as submenus, marking the current choice.
 func (a *App) buildLevelMenu(menu *ui.Menu) {
-	comp.LevelsMenu(menu, a.levels.levelGroups(), a.levelSel,
+	comp.LevelsMenu(menu, a.levels.Groups(), a.levelSel,
 		func(i int) string { return a.levels.Items[i].Name.String(ui.Current().Locale()) },
 		func(i int) {
 			a.selectLevel(i)

@@ -9,7 +9,7 @@ tool (
 
 require (
 	github.com/d2lang/rough-go v0.2.0
-	github.com/egoist/mygo v1.0.0-beta.19
+	github.com/egoist/mygo v1.0.0-beta.20
 	github.com/firede/limu v0.6.0
 	github.com/firede/limu/limumygo v0.6.0
 	github.com/goplus/gogen v1.26.7

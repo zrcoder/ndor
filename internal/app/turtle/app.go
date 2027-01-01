@@ -126,8 +126,7 @@ func (a *App) loadSolution() {
 
 // canvas draws the turtle graphics.
 func (a *App) canvas() {
-	m := locales.In(ui.Current().Locale())
-	ui.Themed(comp.SketchTheme(ui.LightTheme())).Style(s.Width(s.Percent(50)), s.Height(s.Fill)).Children(func() {
+	comp.Canvas(func() {
 		ui.Box().Style(s.Grow(1), s.Width(s.Fill), s.Background(s.RGB(255, 255, 255))).DrawOver(func(p *ui.Painter, r ui.Rect) {
 			a.tickStep(p)
 			// Idle shows frame 0; playback cycles walk frames by time.
@@ -137,21 +136,15 @@ func (a *App) canvas() {
 			}
 			a.prog.Draw(p, r, a.gopher[frame])
 		})
-		ui.Row().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Height(48)).Children(func() {
-			if a.cfg != nil {
-				ui.MenuButton(a.index.Levels[a.levelSel], func(menu *ui.Menu) {
-					a.buildLevelMenu(menu)
-				}).Style(s.Margin(0, 2, 0, 10))
-				comp.HelpPopover(m.Hint(), a.cfg.Hint.String(ui.Current().Locale()))
-				ui.Spacer()
-				comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("rotate-ccw"), OnClick: func() { a.reset() }})
-				if a.levelSel+1 < len(a.index.Levels) {
-					comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("arrow-right"), OnClick: func() { a.selectLevel(a.levelSel + 1) }})
-				}
-			} else {
-				ui.Spacer()
+		bar := comp.LevelBarOption{Menu: a.buildLevelMenu, Reset: a.reset}
+		if a.cfg != nil {
+			bar.Name = a.index.Levels[a.levelSel]
+			bar.Hint = a.cfg.Hint.String(ui.Current().Locale())
+			if a.levelSel+1 < len(a.index.Levels) {
+				bar.Next = func() { a.selectLevel(a.levelSel + 1) }
 			}
-		})
+		}
+		comp.LevelBar(bar)
 		if a.cfg == nil && a.prog.Done() && a.prog.HasDrawing() {
 			comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("download"), OnClick: a.saveImage}).
 				Style(s.Position(s.Absolute), s.Top(8), s.Right(8), s.Margin(0))

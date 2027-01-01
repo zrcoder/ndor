@@ -6,10 +6,7 @@ import (
 	turtlelib "github.com/zrcoder/ndor/internal/core/turtle"
 )
 
-const (
-	assetDir  = "practice/turtle/"
-	endOfLine = 999 // a column past the line end clamps to the end
-)
+const assetDir = "practice/turtle/"
 
 type (
 	Text   = comp.LevelText
@@ -46,7 +43,7 @@ func LoadLevel(id string) (Config, string, string, error) {
 	// Absent config fields keep these defaults: origin, facing up, end of line.
 	cfg := Config{
 		Start:  turtlelib.Start{Angle: 90},
-		Cursor: Cursor{Col: endOfLine},
+		Cursor: Cursor{Col: comp.EndOfLine},
 	}
 	dir := assetDir + id + "/"
 	if err := assets.DecodeJSON(dir+"index.json", &cfg); err != nil {
