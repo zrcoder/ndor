@@ -107,7 +107,7 @@ func (a *App) redraw() {
 
 func (a *App) canvas() {
 	m := locales.In(ui.Current().Locale())
-	ui.Themed(ui.LightTheme()).Style(s.Width(s.Percent(50)), s.Height(s.Fill)).Children(func() {
+	ui.Themed(comp.SketchTheme(ui.LightTheme())).Style(s.Width(s.Percent(50)), s.Height(s.Fill)).Children(func() {
 		ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.RGB(255, 255, 255)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 			a.diagram.View()
 		})

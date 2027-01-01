@@ -8,7 +8,6 @@ import (
 	"github.com/zrcoder/ndor/internal/app/flow"
 	"github.com/zrcoder/ndor/internal/app/ndor"
 	"github.com/zrcoder/ndor/internal/app/turtle"
-	"github.com/zrcoder/ndor/internal/font"
 )
 
 type App struct {
@@ -30,19 +29,22 @@ func New() *App {
 
 func (a *App) View() {
 	comp.WatchSettings()
-	// The window is made anew when the sketch style changes: the font of its text is inherited
-	// from the root, and its dialogs, which are made with it, follow the same setting.
-	ui.DynamicOn(comp.SketchOn.Get, func(sketchOn bool) {
+	ui.Effect(func() {
+		c := ui.Current()
+		if !comp.SketchOn.Get() {
+			c.SetThemes(nil, nil)
+			return
+		}
+		p := c.Preferences()
+		c.SetThemes(comp.SketchTheme(ui.LightTheme().WithPreferences(p)), comp.SketchTheme(ui.DarkTheme().WithPreferences(p)))
+	})
+	// Remake the window when the sketch style changes, so the editor picks it up.
+	ui.DynamicOn(comp.SketchOn.Get, func(bool) {
 		comp.SettingsDialog()
 		body := func() {
 			comp.AnimatedTabs(a.selected, "Ndor", "Turtle", "Flow")
 			ui.TabPanels(a.selected, a.ndor.View, a.turtle.View, a.flow.View)
 		}
-		root := ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill))
-		if sketchOn {
-			// Text styles are inherited, so the sketch font set here reaches the whole window.
-			root.Style(s.Font(font.Sketch()))
-		}
-		root.Children(body)
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(body)
 	})
 }

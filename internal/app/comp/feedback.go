@@ -48,8 +48,8 @@ func (a *Alert) WatchClose() {
 // View renders the alert; content receives the function that closes it.
 func (a *Alert) View(tone Tone, title, body string, content func(close func())) {
 	ui.Dialog(a.openSignal(), func(panel ui.Element) {
-		panel.Style(sketchAttrs(s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(toneColor(tone)),
-			s.Radius(8), s.Padding(16), s.Gap(8), s.MinWidth(320), s.MaxWidth(520))...)
+		panel.Style(s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(toneColor(tone)),
+			s.Radius(8), s.Padding(16), s.Gap(8), s.MinWidth(320), s.MaxWidth(520))
 		panel.Children(func() {
 			if title != "" {
 				ui.Text(title).Style(s.FontWeight(s.Bold))
@@ -137,8 +137,8 @@ func (n *Notice) sig() *ui.Signal[bool] {
 // alertBox is a tinted message box: tone colored border, title, body.
 func alertBox(tone Tone, title, body string) ui.Element {
 	col := toneColor(tone)
-	root := ui.Column().Style(sketchAttrs(s.Gap(6), s.Padding(12), s.Radius(8),
-		s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(col))...).Role(ui.RoleStatus).Label(title)
+	root := ui.Column().Style(s.Gap(6), s.Padding(12), s.Radius(8),
+		s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(col)).Role(ui.RoleStatus).Label(title)
 	root.Children(func() {
 		if title != "" {
 			ui.Text(title).Style(s.FontWeight(s.Bold))

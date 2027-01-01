@@ -121,10 +121,10 @@ func SettingsDialog() {
 	ui.Show(open.Get, func() {
 		m := locales.In(ui.Current().Locale())
 		ui.Dialog(open, func(panel ui.Element) {
-			panel.Label(m.Settings()).Style(sketchAttrs(
+			panel.Label(m.Settings()).Style(
 				s.Width(620), s.Height(340), s.Radius(6), s.Background(s.Palette.Surface), s.Padding(0),
 				s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Gap(0), s.Overflow(s.Clip),
-			)...)
+			)
 			panel.Children(func() {
 				ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Stretch)).Children(func() {
 					settingsNav(m)

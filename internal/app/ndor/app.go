@@ -84,7 +84,7 @@ func (a *App) Bump() { a.ws.Bump() }
 
 func (a *App) canvas() {
 	m := locales.In(ui.Current().Locale())
-	ui.Themed(ui.LightTheme()).Style(s.Width(s.Percent(50)), s.Height(s.Fill)).Children(func() {
+	ui.Themed(comp.SketchTheme(ui.LightTheme())).Style(s.Width(s.Percent(50)), s.Height(s.Fill)).Children(func() {
 		if a.result != nil {
 			ui.Box().Style(s.Grow(1), s.Width(s.Fill)).DrawOver(func(p *ui.Painter, r ui.Rect) {
 				r.X, r.W = r.X+10, max(r.W-20, 0)

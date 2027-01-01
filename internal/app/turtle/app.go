@@ -127,7 +127,7 @@ func (a *App) loadSolution() {
 // canvas draws the turtle graphics.
 func (a *App) canvas() {
 	m := locales.In(ui.Current().Locale())
-	ui.Themed(ui.LightTheme()).Style(s.Width(s.Percent(50)), s.Height(s.Fill)).Children(func() {
+	ui.Themed(comp.SketchTheme(ui.LightTheme())).Style(s.Width(s.Percent(50)), s.Height(s.Fill)).Children(func() {
 		ui.Box().Style(s.Grow(1), s.Width(s.Fill), s.Background(s.RGB(255, 255, 255))).DrawOver(func(p *ui.Painter, r ui.Rect) {
 			a.tickStep(p)
 			// Idle shows frame 0; playback cycles walk frames by time.
