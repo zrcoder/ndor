@@ -18,16 +18,17 @@ import (
 var (
 	themeVals = []string{"system", "light", "dark"}
 	langTags  = []string{"", "en", "zh-Hans"}
-	pref      = prefs{Sound: true, Theme: "system", Sketch: true}
+	pref      = prefs{Sound: true, Theme: "system", Sketch: false, ShowProcess: false}
 )
 
 // prefs are the settings that survive a restart. Practice mode is session
 // only: every launch starts in normal mode.
 type prefs struct {
-	Sound  bool              `json:"sound"`
-	Theme  string            `json:"theme"`
-	Sketch bool              `json:"sketch"`
-	Keys   map[string]string `json:"keys,omitempty"`
+	Sound       bool              `json:"sound"`
+	Theme       string            `json:"theme"`
+	Sketch      bool              `json:"sketch"`
+	ShowProcess bool              `json:"show_process"`
+	Keys        map[string]string `json:"keys,omitempty"`
 }
 
 // keyBinding is one rebindable shortcut. Keys holds a binding's accelerator
@@ -45,13 +46,14 @@ var keyBindings = []keyBinding{
 	{id: "help", label: locales.Messages.Help, defaults: ui.KeyShortcut{Key: ui.KeyF1}},
 }
 
-// LoadPrefs reads settings and applies sound, theme and the sketch style. Call once at
-// startup.
+// LoadPrefs reads settings and applies sound, theme, the sketch style and process display.
+// Call once at startup.
 func LoadPrefs() {
 	readPrefs()
 	sound.SetEnabled(pref.Sound)
 	mygo.Theme.SetSource(mygo.ThemeSource(pref.Theme))
 	applySketch(pref.Sketch)
+	applyShowProcess(pref.ShowProcess)
 }
 
 var (
@@ -76,6 +78,14 @@ func WatchSettings() {
 	WatchChange(settingsSketch.Get, func(on, _ bool) {
 		pref.Sketch = on
 		applySketch(on)
+		if !syncing {
+			sound.Play(sound.Toggle)
+		}
+		savePrefs()
+	})
+	WatchChange(settingsShowProcess.Get, func(on, _ bool) {
+		pref.ShowProcess = on
+		applyShowProcess(on)
 		if !syncing {
 			sound.Play(sound.Toggle)
 		}
@@ -174,6 +184,7 @@ func syncSettings() {
 	syncing = true
 	settingsSound.Set(pref.Sound)
 	settingsSketch.Set(pref.Sketch)
+	settingsShowProcess.Set(pref.ShowProcess)
 	settingsTheme.Set(max(slices.Index(themeVals, pref.Theme), 0))
 	settingsLang.Set(max(slices.Index(langTags, mygo.App.ChosenLocale()), 0))
 	syncing = false
@@ -191,14 +202,15 @@ func settingsNav(m locales.Messages) {
 }
 
 var (
-	settingsSound    = ui.NewSignal(true)
-	settingsPractice = ui.NewSignal(false)
-	settingsTheme    = ui.NewSignal(0)
-	settingsLang     = ui.NewSignal(0)
-	settingsSketch   = ui.NewSignal(false)
-	settingsTab      = ui.NewSignal(0)
-	practice         = ui.NewSignal(false)
-	syncing          bool
+	settingsSound       = ui.NewSignal(true)
+	settingsPractice    = ui.NewSignal(false)
+	settingsTheme       = ui.NewSignal(0)
+	settingsLang        = ui.NewSignal(0)
+	settingsSketch      = ui.NewSignal(false)
+	settingsShowProcess = ui.NewSignal(false)
+	settingsTab         = ui.NewSignal(0)
+	practice            = ui.NewSignal(false)
+	syncing             bool
 )
 
 func settingsNavItem(label, icon string, tab int, on bool) {
@@ -233,6 +245,7 @@ func settingsGeneral(m locales.Messages) {
 	ui.Column().Style(s.Width(s.Fill), s.Padding(14), s.Gap(8)).Children(func() {
 		toggleSetting(m.Sound(), "volume-2", "volume-x", settingsSound)
 		toggleSetting(m.Sketch(), "pencil", "pencil", settingsSketch)
+		toggleSetting(m.ShowProcess(), "rotate-ccw", "rotate-ccw", settingsShowProcess)
 		toggleSetting(m.Practice(), "book-open", "book-open", settingsPractice)
 		segments(m.Language(), settingsLang, []string{"monitor", "", ""}, []string{m.System(), "En", "文"})
 		segments(m.Theme(), settingsTheme, []string{"monitor", "sun", "moon"}, []string{m.System(), m.Light(), m.Dark()})

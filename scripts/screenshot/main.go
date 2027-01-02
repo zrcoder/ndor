@@ -12,7 +12,9 @@ import (
 
 	"github.com/egoist/mygo/ui"
 	"github.com/zrcoder/ndor/internal/app"
+	"github.com/zrcoder/ndor/internal/app/comp"
 	"github.com/zrcoder/ndor/internal/app/sound"
+	"github.com/zrcoder/ndor/internal/sketch"
 )
 
 func main() {
@@ -23,6 +25,9 @@ func main() {
 
 	a := app.New()
 	sound.SetEnabled(false)
+	// Screenshots use the hand-drawn sketch style.
+	sketch.Set(true)
+	comp.SketchOn.Set(true)
 	tt := ui.NewTester(func() {
 		ui.Current().SetTheme(ui.DarkTheme())
 		a.View()
@@ -30,6 +35,8 @@ func main() {
 	tt.Frame()
 
 	shot := func(tab string, wait time.Duration) {
+		// Turtle screenshots show the drawing process; the others finish at once.
+		comp.ShowProcess.Set(tab == "Turtle")
 		if err := tt.Click(tab); err != nil {
 			die(fmt.Errorf("click tab %s: %w", tab, err))
 		}

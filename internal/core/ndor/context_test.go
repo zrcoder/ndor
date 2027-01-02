@@ -103,6 +103,42 @@ func TestRenderScalesContent(t *testing.T) {
 	}
 }
 
+func TestRenderSteps(t *testing.T) {
+	c := NewContext()
+	c.SetRGBA255(0, 0, 0, 255)
+	c.MoveTo(-100, 0)
+	c.LineTo(0, 0)
+	c.LineTo(100, 0)
+	c.SetLineWidth(20)
+	c.Stroke()
+	c.DrawCircle(0, 100, 10)
+	c.Fill()
+	total := c.Steps()
+	if total <= 3 {
+		t.Fatalf("steps = %d, want fill and stroke commands animated", total)
+	}
+	ink := func(n int) int {
+		img := ui.Render(func() {
+			ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Draw(func(p *ui.Painter, r ui.Rect) {
+				c.RenderSteps(p, r, n)
+			})
+		}, 120, 120, 1)
+		count := 0
+		for y := range 120 {
+			for x := range 120 {
+				if r, _, _, _ := img.RGBAAt(x, y).RGBA(); r < 0x8000 {
+					count++
+				}
+			}
+		}
+		return count
+	}
+	zero, partial, full := ink(0), ink(1), ink(total)
+	if zero != 0 || partial == 0 || partial >= full {
+		t.Fatalf("ink = %d (n=0), %d (n=1), %d (full); want 0 < partial < full", zero, partial, full)
+	}
+}
+
 func TestSVG(t *testing.T) {
 	c := NewContext()
 	c.SetRGBA255(255, 0, 0, 255)

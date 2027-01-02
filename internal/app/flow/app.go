@@ -1,6 +1,8 @@
 package flow
 
 import (
+	"time"
+
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	flowlib "github.com/zrcoder/ndor/flow"
@@ -25,9 +27,11 @@ link b, d, "No"
 
 // App is the flow workspace: code on the right, the diagram on the left.
 type App struct {
-	ws      *comp.Workspace
-	diagram *flow.Diagram
-	notice  comp.Notice
+	ws        *comp.Workspace
+	diagram   *flow.Diagram
+	animTotal int
+	animStart time.Time
+	notice    comp.Notice
 
 	levels   LevelsIndex
 	levelSel int // -1 is free drawing
@@ -107,8 +111,18 @@ func (a *App) redraw() {
 
 func (a *App) canvas() {
 	comp.Canvas(func() {
-		ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.RGB(255, 255, 255)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
-			a.diagram.View()
+		ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.RGB(255, 255, 255))).DrawOver(func(p *ui.Painter, r ui.Rect) {
+			if a.diagram == nil {
+				return
+			}
+			if a.animTotal > 0 && comp.ShowProcess.Peek() {
+				if n, done := comp.AnimateSteps(a.animTotal, &a.animStart, p.Now()); !done {
+					a.diagram.Paint(p, r, n)
+					p.AnimationFrame()
+					return
+				}
+			}
+			a.diagram.Paint(p, r, -1)
 		})
 		bar := comp.LevelBarOption{Menu: a.buildLevelMenu, Reset: a.reset}
 		if a.level != nil {
@@ -122,6 +136,8 @@ func (a *App) canvas() {
 		if a.level == nil && a.diagram != nil {
 			comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("download"), OnClick: a.saveImage}).
 				Style(s.Position(s.Absolute), s.Top(8), s.Right(8), s.Margin(0))
+			comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("rotate-ccw"), OnClick: a.replay}).
+				Style(s.Position(s.Absolute), s.Top(8), s.Right(48), s.Margin(0))
 		}
 	})
 }
@@ -146,6 +162,7 @@ func (a *App) reset() {
 	}
 	a.ws.ClearError()
 	a.diagram = nil
+	a.animTotal, a.animStart = 0, time.Time{}
 	a.ws.Bump()
 	a.ws.Editor.Buffer.Set(freeCode)
 }
@@ -159,6 +176,7 @@ func (a *App) selectLevel(i int) {
 	}
 	a.levelSel = i
 	a.diagram = nil
+	a.animTotal, a.animStart = 0, time.Time{}
 	a.ws.ClearError()
 
 	if i < 0 {
@@ -190,9 +208,21 @@ func (a *App) compile() {
 	diagram, lineErr := flowlib.Compile(a.ws.Editor.Buffer.String())
 	if lineErr != nil {
 		a.diagram = nil
+		a.animTotal, a.animStart = 0, time.Time{}
 		a.ws.MakeError(lineErr.Number, lineErr.Msg)
 		return
 	}
 	a.ws.ClearError()
 	a.diagram = diagram
+	a.replay()
+}
+
+// replay restarts the step-by-step playback of the current diagram.
+func (a *App) replay() {
+	if a.diagram == nil {
+		return
+	}
+	a.animTotal = a.diagram.Steps()
+	a.animStart = time.Time{}
+	a.ws.Bump()
 }

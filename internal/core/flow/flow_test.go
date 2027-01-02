@@ -4,8 +4,32 @@ import (
 	"strings"
 	"testing"
 
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
 	model "github.com/zrcoder/ndor/internal/core/flow/model"
 )
+
+func TestDiagramPaintSteps(t *testing.T) {
+	c := &model.Context{}
+	a := c.NewNode("A")
+	b := c.NewNode("B")
+	c.Link(a, b, "hi")
+	d, err := Build(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	total := d.Steps()
+	if total == 0 {
+		t.Fatal("steps = 0, want drawn items")
+	}
+	for _, n := range []int{0, total / 2, total} {
+		ui.Render(func() {
+			ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Draw(func(p *ui.Painter, r ui.Rect) {
+				d.Paint(p, r, n)
+			})
+		}, 120, 120, 1)
+	}
+}
 
 func TestMermaidEdgeKinds(t *testing.T) {
 	c := &model.Context{}

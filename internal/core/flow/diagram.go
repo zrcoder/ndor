@@ -49,6 +49,57 @@ func (d *Diagram) View() ui.Element {
 	if d == nil || d.Scene == nil {
 		return ui.Box()
 	}
+	return limumygo.View(d.Scene, d.options()).Element()
+}
+
+// Steps returns the number of animation steps of the diagram: one per drawn
+// item, in the order the scene paints them.
+func (d *Diagram) Steps() int {
+	if d == nil || d.Scene == nil {
+		return 0
+	}
+	look := style.Look{Theme: style.Kohu()}
+	n := 0
+	for i := range d.Scene.Items {
+		if look.Draws(string(d.Scene.Items[i].Role)) {
+			n++
+		}
+	}
+	return n
+}
+
+// Paint draws the scene centered in r, revealing only the first limit items.
+// A negative limit draws the whole diagram.
+func (d *Diagram) Paint(p *ui.Painter, r ui.Rect, limit int) {
+	if d == nil || d.Scene == nil {
+		return
+	}
+	o := d.options()
+	if limit >= 0 {
+		shown := 0
+		draw := o.Draw
+		o.Draw = func(pp *limumygo.Painter, it *scene.Item, st style.Resolved, next func()) {
+			i := shown
+			shown++
+			if i >= limit {
+				return
+			}
+			if draw != nil {
+				draw(pp, it, st, next)
+				return
+			}
+			next()
+		}
+	}
+	p.Clip(r, 0, func() {
+		w, h := float32(d.Scene.Width), float32(d.Scene.Height)
+		x := r.X + max((r.W-w)/2, 0)
+		y := r.Y + max((r.H-h)/2, 0)
+		limumygo.Paint(p, d.Scene, x, y, o)
+	})
+}
+
+func (d *Diagram) options() *limumygo.Options {
 	o := &limumygo.Options{
 		Look:     style.Look{Theme: style.Kohu()},
 		Fonts:    d.Fonts,
@@ -57,7 +108,7 @@ func (d *Diagram) View() ui.Element {
 	if sketch.On() {
 		o.Draw = sketchDrawn
 	}
-	return limumygo.View(d.Scene, o).Element()
+	return o
 }
 
 // Built-in icons (same names as limu architecture icons, plus common extras).

@@ -152,9 +152,20 @@ func (a *App) canvas() {
 	})
 }
 
-// tickStep applies one queued operation per frame.
+// tickStep applies one queued operation per frame, or all of them when the
+// show-process setting is off.
 func (a *App) tickStep(p *ui.Painter) {
 	if a.prog.Done() || a.hint.IsOpen() {
+		return
+	}
+	if !comp.ShowProcess.Peek() {
+		for !a.prog.Done() {
+			a.prog.Advance()
+			if a.prog.Stopped() {
+				break
+			}
+		}
+		a.finishRun()
 		return
 	}
 	now := p.Now()
@@ -171,17 +182,22 @@ func (a *App) tickStep(p *ui.Painter) {
 	a.stepTimer = now
 
 	if a.prog.Done() {
-		if a.cfg == nil {
-			sound.Play(sound.Success)
-		} else {
-			a.finish()
-		}
-		a.ws.Bump()
+		a.finishRun()
 		return
 	}
 	a.steps++
 	tickSound(a.steps)
 	p.AnimationFrame()
+}
+
+// finishRun handles the end of playback, once all operations are applied.
+func (a *App) finishRun() {
+	if a.cfg == nil {
+		sound.Play(sound.Success)
+	} else {
+		a.finish()
+	}
+	a.ws.Bump()
 }
 
 // playbackFrame returns the sprite frame to draw, never a negative index.

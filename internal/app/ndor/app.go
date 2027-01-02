@@ -1,6 +1,8 @@
 package ndor
 
 import (
+	"time"
+
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	ndorlib "github.com/zrcoder/ndor/ndor"
@@ -34,9 +36,11 @@ fill
 `
 
 type App struct {
-	ws     *comp.Workspace
-	result *ndor.Drawing
-	notice comp.Notice
+	ws        *comp.Workspace
+	result    *ndor.Drawing
+	animTotal int
+	animStart time.Time
+	notice    comp.Notice
 
 	levels   LevelsIndex
 	levelSel int // -1 is free drawing
@@ -90,6 +94,7 @@ func (a *App) reset() {
 		return
 	}
 	a.result = nil
+	a.animTotal, a.animStart = 0, time.Time{}
 	a.ws.Editor.Buffer.Set(freeCode)
 }
 
@@ -145,13 +150,25 @@ func (a *App) compile() bool {
 	d, lineErr := ndorlib.Compile(code)
 	if lineErr != nil {
 		a.result = nil
+		a.animTotal, a.animStart = 0, time.Time{}
 		a.ws.MakeError(lineErr.Number, lineErr.Msg)
 		return false
 	}
 	a.ws.ClearError()
 
 	a.result = d
+	a.replay()
 	return true
+}
+
+// replay restarts the step-by-step playback of the current drawing.
+func (a *App) replay() {
+	if a.result == nil {
+		return
+	}
+	a.animTotal = a.result.Steps()
+	a.animStart = time.Time{}
+	a.Bump()
 }
 
 func (a *App) canvas() {
@@ -159,6 +176,13 @@ func (a *App) canvas() {
 		if a.result != nil {
 			ui.Box().Style(s.Grow(1), s.Width(s.Fill)).DrawOver(func(p *ui.Painter, r ui.Rect) {
 				r.X, r.W = r.X+10, max(r.W-20, 0)
+				if a.animTotal > 0 && comp.ShowProcess.Peek() {
+					if n, done := comp.AnimateSteps(a.animTotal, &a.animStart, p.Now()); !done {
+						a.result.RenderSteps(p, r, n)
+						p.AnimationFrame()
+						return
+					}
+				}
 				a.result.Render(p, r)
 			})
 		}
@@ -174,6 +198,8 @@ func (a *App) canvas() {
 		if a.level == nil && a.result != nil {
 			comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("download"), OnClick: a.saveImage}).
 				Style(s.Position(s.Absolute), s.Top(8), s.Right(8), s.Margin(0))
+			comp.IconButton(comp.IconButtonOption{Icon: assets.Icon("rotate-ccw"), OnClick: a.replay}).
+				Style(s.Position(s.Absolute), s.Top(8), s.Right(48), s.Margin(0))
 		}
 	})
 }
@@ -198,6 +224,7 @@ func (a *App) selectLevel(i int) {
 	}
 	a.levelSel = i
 	a.result = nil
+	a.animTotal, a.animStart = 0, time.Time{}
 	a.ws.ClearError()
 
 	if i < 0 {

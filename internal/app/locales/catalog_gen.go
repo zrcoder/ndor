@@ -118,6 +118,18 @@ func (msgs Messages) Sketch() string {
 	return Catalog.Format(msgs.locale, "sketch", nil)
 }
 
+// ShowProcess says "Show Process"
+// in the language the app shows.
+func ShowProcess() string {
+	return Catalog.Say("show_process", nil)
+}
+
+// ShowProcess says "Show Process"
+// in the language of msgs.
+func (msgs Messages) ShowProcess() string {
+	return Catalog.Format(msgs.locale, "show_process", nil)
+}
+
 // Theme says "Theme"
 // in the language the app shows.
 func Theme() string {
