@@ -19,7 +19,11 @@ import (
 const XGoPackage = true
 
 // App is the project base class of the ndor XGo class framework.
-type App struct{}
+// Its methods set project options in a *_app.gox classfile.
+type App struct {
+	sketch bool
+	outDir string
+}
 
 // NdorApp is the base class for *_ndor.gox work classfiles.
 type NdorApp struct {
@@ -55,21 +59,28 @@ type Turtle interface {
 }
 
 // XGot_App_Main compiles every work classfile of the project into its SVG.
-func XGot_App_Main(_ any, ndorWorks []Drawing, flowWorks []Diagram, turtleWorks []Turtle) {
+func XGot_App_Main(app any, ndorWorks []Drawing, flowWorks []Diagram, turtleWorks []Turtle) {
+	if entry, ok := app.(interface{ MainEntry() }); ok {
+		entry.MainEntry()
+	}
+	sketch, outDir := false, "."
+	if cfg, ok := app.(interface{ svgConfig() (bool, string) }); ok {
+		sketch, outDir = cfg.svgConfig()
+	}
 	for _, w := range ndorWorks {
-		svg, err := ndorSVG(w)
+		svg, err := ndorSVG(w, sketch)
 		fail(err)
-		fail(writeSVG(w.Classfname()+".svg", svg))
+		fail(writeSVG(outDir, w.Classfname(), svg))
 	}
 	for _, w := range flowWorks {
-		svg, err := flowSVG(w)
+		svg, err := flowSVG(w, sketch)
 		fail(err)
-		fail(writeSVG(w.Classfname()+".svg", svg))
+		fail(writeSVG(outDir, w.Classfname(), svg))
 	}
 	for _, w := range turtleWorks {
-		svg, err := turtleSVG(w)
+		svg, err := turtleSVG(w, sketch)
 		fail(err)
-		fail(writeSVG(w.Classfname()+".svg", svg))
+		fail(writeSVG(outDir, w.Classfname(), svg))
 	}
 }
 
@@ -81,6 +92,12 @@ func (a *FlowApp) Main() { classfile.Bind(a, &model.Context{}) }
 
 // Main binds the turtle command list before user statements run.
 func (a *TurtleApp) Main() { classfile.Bind(a, &[]apiturtle.Cmd{}) }
+
+// Sketch sets the hand-drawn style for all generated SVG files.
+func (a *App) Sketch(v bool) { a.sketch = v }
+
+// OutDir sets the directory for generated SVG files. The default is the current directory.
+func (a *App) OutDir(dir string) { a.outDir = dir }
 
 // XGot_NdorApp_Svg is the template recv method Svg for *_ndor.gox work classes.
 func XGot_NdorApp_Svg[T Drawing](g T, sketchFlag ...bool) ([]byte, error) {
@@ -105,7 +122,8 @@ func fail(err error) {
 	os.Exit(1)
 }
 
-func writeSVG(path string, svg []byte) error {
+func writeSVG(dir, name string, svg []byte) error {
+	path := filepath.Join(dir, name+".svg")
 	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
 		return err
 	}
@@ -146,4 +164,12 @@ func turtleSVG(g Turtle, sketchFlag ...bool) ([]byte, error) {
 	}
 	sketchMode := len(sketchFlag) > 0 && sketchFlag[0]
 	return p.SVG(sketchMode), nil
+}
+
+func (a *App) svgConfig() (sketch bool, outDir string) {
+	outDir = a.outDir
+	if outDir == "" {
+		outDir = "."
+	}
+	return a.sketch, outDir
 }
