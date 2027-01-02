@@ -217,3 +217,35 @@ func TestCompileConcurrent(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+// TestCompileTypeAnnotations locks the re-exported Node/Style/Edge type names:
+// classfiles may declare them explicitly (nil var block, append, init form).
+func TestCompileTypeAnnotations(t *testing.T) {
+	blocks := []string{
+		`var (
+	prev *Node
+	all  []*Node
+	st   *Style
+)
+prev = node("A")
+all = append(all, prev, node("B"))
+st = style().stroke("#1565c0")
+node("C").style(st)
+link(prev, all[1]).style(st)`,
+		`a := node("A")
+var p *Node = a
+b := node("B")
+nodes := []*Node{p, b}
+var e *Edge = link(nodes[0], nodes[1])
+e.thick()`,
+	}
+	for i, src := range blocks {
+		d, lineErr := Compile(src)
+		if lineErr != nil {
+			t.Fatalf("block %d: %v", i, lineErr)
+		}
+		if svg := string(d.SVG(false)); !strings.Contains(svg, "<svg") || strings.Contains(svg, "NaN") {
+			t.Fatalf("block %d: bad svg", i)
+		}
+	}
+}

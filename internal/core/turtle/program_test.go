@@ -185,7 +185,7 @@ func TestSVG(t *testing.T) {
 		p.Advance()
 	}
 	svg := string(p.SVG(false))
-	for _, want := range []string{`<polyline`, `stroke="#ff0000"`, `stroke-width="3"`, `stroke-opacity="0.5019608"`} {
+	for _, want := range []string{`<polyline`, `#ff0000`, `stroke-width:3`, `stroke-opacity:0.5019608`} {
 		if !strings.Contains(svg, want) {
 			t.Fatalf("SVG missing %q: %s", want, svg)
 		}
@@ -195,6 +195,64 @@ func TestSVG(t *testing.T) {
 	}
 	if again := string(p.SVG(false)); again != svg {
 		t.Fatal("SVG is not stable")
+	}
+}
+
+func TestSVGSimplifiesFramePoints(t *testing.T) {
+	p, lineErr := Compile("step 10\n") // 10 units = 100 px, split into 25 animation frames
+	if lineErr != nil {
+		t.Fatal(lineErr)
+	}
+	for !p.Done() {
+		p.Advance()
+	}
+	svg := string(p.SVG(false))
+	if !strings.Contains(svg, `points="0,0 0,-100"`) {
+		t.Fatalf("collinear frame points were not collapsed: %s", svg)
+	}
+	if _, after, ok := strings.Cut(svg, `points="`); ok {
+		points := after
+		points = points[:strings.Index(points, `"`)]
+		if strings.ContainsAny(points, "eE") {
+			t.Fatalf("points contain scientific notation: %s", points)
+		}
+	}
+}
+
+func TestSVGSimplifiesFoldBackExtremum(t *testing.T) {
+	// Forward 10 units (100 px north), then back 3 (30 px south) in one stroke:
+	// the turn-around point is collinear with its neighbours but outside the
+	// a-c segment, so collinearity alone must not delete it.
+	p, lineErr := Compile("step 10\nstep -3\n")
+	if lineErr != nil {
+		t.Fatal(lineErr)
+	}
+	for !p.Done() {
+		p.Advance()
+	}
+	svg := string(p.SVG(false))
+	want := `points="0,0 0,-100 0,-70"`
+	if !strings.Contains(svg, want) {
+		got := svg
+		if i := strings.Index(got, `points="`); i >= 0 {
+			j := strings.Index(got[i+len(`points="`):], `"`)
+			got = got[i : i+len(`points="`)+j+1]
+		}
+		t.Fatalf("fold-back stroke points = %q, want %q (farthest point must survive)", got, want)
+	}
+}
+
+func TestSimplifyKeepsFoldPoint(t *testing.T) {
+	pts := []pt{{0, 0}, {0, 96}, {0, 100}, {0, 96.25}, {0, 70}}
+	got := simplify(pts)
+	found := false
+	for _, q := range got {
+		if q.Y == 100 {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("fold extremum must be kept, got %v", got)
 	}
 }
 

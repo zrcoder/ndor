@@ -58,6 +58,15 @@ type Turtle interface {
 	Classfname() string
 }
 
+// Flow diagram types are re-exported from the public module root so that
+// classfiles can name them (e.g. `var prev *Node`). The aliases keep the
+// canonical model types while avoiding an import of the internal api package.
+type (
+	Node  = apiflow.Node
+	Style = apiflow.Style
+	Edge  = apiflow.Edge
+)
+
 // XGot_App_Main compiles every work classfile of the project into its SVG.
 func XGot_App_Main(app any, ndorWorks []Drawing, flowWorks []Diagram, turtleWorks []Turtle) {
 	if entry, ok := app.(interface{ MainEntry() }); ok {

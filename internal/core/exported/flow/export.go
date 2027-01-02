@@ -26,6 +26,7 @@ func init() {
 			"App": reflect.TypeFor[q.App](),
 		},
 		AliasTypes: map[string]reflect.Type{
+			"Edge":  reflect.TypeFor[q.Edge](),
 			"Node":  reflect.TypeFor[q.Node](),
 			"Style": reflect.TypeFor[q.Style](),
 		},

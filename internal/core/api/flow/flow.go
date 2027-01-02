@@ -4,6 +4,7 @@ import model "github.com/zrcoder/ndor/internal/core/flow/model"
 
 type Node = model.Node
 type Style = model.Style
+type Edge = model.Edge
 
 func (a *App) Node(label string) *Node { return a.context().NewNode(label) }
 
