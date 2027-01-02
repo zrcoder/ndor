@@ -185,7 +185,7 @@ func TestSVG(t *testing.T) {
 		p.Advance()
 	}
 	svg := string(p.SVG(false))
-	for _, want := range []string{`<polyline`, `#ff0000`, `stroke-width:3`, `stroke-opacity:0.5019608`} {
+	for _, want := range []string{`<polyline`, `#ff0000`, `stroke-width:3`, `stroke-opacity:0.5`} {
 		if !strings.Contains(svg, want) {
 			t.Fatalf("SVG missing %q: %s", want, svg)
 		}

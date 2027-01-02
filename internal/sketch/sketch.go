@@ -3,6 +3,8 @@
 package sketch
 
 import (
+	"regexp"
+	"strconv"
 	"strings"
 	"sync/atomic"
 
@@ -79,10 +81,12 @@ func AddFill(path *ui.Path, d rough.Drawable, pt func(x, y float32) (float32, fl
 }
 
 // StrokeData is a drawing of rough as SVG path data of its strokes.
-func StrokeData(d rough.Drawable) string { return setsToPath(d, rough.OpSetPath) }
+func StrokeData(d rough.Drawable) string { return roundPathData(setsToPath(d, rough.OpSetPath)) }
 
 // FillData is a drawing of rough as SVG path data of its fills.
-func FillData(d rough.Drawable) string { return setsToPath(d, rough.OpSetFillPath) }
+func FillData(d rough.Drawable) string { return roundPathData(setsToPath(d, rough.OpSetFillPath)) }
+
+var numberToken = regexp.MustCompile(`-?\d+\.?\d*(?:[eE][-+]?\d+)?`)
 
 // addSets adds the sets of a type of a drawing of rough to a path.
 func addSets(path *ui.Path, d rough.Drawable, typ rough.OpSetType, pt func(x, y float32) (float32, float32)) {
@@ -122,6 +126,27 @@ func addOp(path *ui.Path, op rough.Op, pt func(x, y float32) (float32, float32))
 		x, y := at(2)
 		path.QuadTo(cx, cy, x, y)
 	}
+}
+
+// roundPathData keeps each coordinate in a rough path to two decimals, trimming
+// trailing zeros, so exported SVGs stay small without changing the drawn shape.
+func roundPathData(s string) string {
+	return numberToken.ReplaceAllStringFunc(s, func(tok string) string {
+		v, err := strconv.ParseFloat(tok, 64)
+		if err != nil {
+			return tok
+		}
+		if v > -0.005 && v < 0.005 {
+			return "0"
+		}
+		r := strconv.FormatFloat(v, 'f', 2, 64)
+		r = strings.TrimRight(r, "0")
+		r = strings.TrimRight(r, ".")
+		if r == "-0" {
+			return "0"
+		}
+		return r
+	})
 }
 
 // setsToPath is the sets of a type of a drawing of rough as SVG path data.

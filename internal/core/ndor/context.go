@@ -498,7 +498,18 @@ func svgPaint(b *strings.Builder, name string, c s.Color) {
 	}
 }
 
-func num(v float32) string { return strconv.FormatFloat(float64(v), 'g', -1, 32) }
+func num(v float32) string {
+	if v > -0.005 && v < 0.005 {
+		return "0"
+	}
+	s := strconv.FormatFloat(float64(v), 'f', 2, 32)
+	s = strings.TrimRight(s, "0")
+	s = strings.TrimRight(s, ".")
+	if s == "-0" {
+		return "0"
+	}
+	return s
+}
 
 // SetRGBA255 sets the color for subsequent fills, strokes and text.
 func (c *Context) SetRGBA255(r, g, b, a int) {
